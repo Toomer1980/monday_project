@@ -29,7 +29,7 @@ def load_json(p, default):
 
 
 def main():
-    pdir = sys.argv[1]
+    pdir = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
     snap = load_json(os.path.join(pdir, "audit_inbox", "stripe_live_api_snapshot.json"), {})
     yt_a = load_json(os.path.join(pdir, "data", "youtube_analytics.json"), {})
     yt_st = load_json(os.path.join(pdir, "data", "youtube_publish_state.json"), {})

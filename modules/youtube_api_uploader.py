@@ -89,8 +89,8 @@ def check_quota(quota_path):
 
 
 def main():
-    pdir = sys.argv[1]
-    cfg = json.loads(base64.b64decode(sys.argv[2]).decode("utf-8"))
+    pdir = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
+    cfg = json.loads(base64.b64decode(sys.argv[2] if len(sys.argv) > 2 else "e30=").decode("utf-8"))
 
     qpath  = os.path.join(pdir, "reports", "learning_curve_ranked_queue.json")
     spath  = os.path.join(pdir, "data", "youtube_publish_state.json")

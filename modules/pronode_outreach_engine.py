@@ -93,9 +93,9 @@ def write_demo_checklist(out_dir, domain):
 
 
 def main():
-    db_path = sys.argv[1]
-    out_dir = sys.argv[2]
-    cfg = json.loads(base64.b64decode(sys.argv[3]).decode("utf-8"))
+    db_path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.getcwd(), "data", "pronode_fleet.db")
+    out_dir = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.getcwd(), "deliverables", "outreach")
+    cfg = json.loads(base64.b64decode(sys.argv[3] if len(sys.argv) > 3 else "e30=").decode("utf-8"))
 
     os.makedirs(out_dir, exist_ok=True)
     checklist_path = write_demo_checklist(out_dir, cfg.get("domain", "oraclesystemsllc.com"))

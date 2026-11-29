@@ -64,9 +64,9 @@ def load_existing_crm_emails(db_path):
 
 
 def main():
-    pdir = sys.argv[1]
-    in_csv = sys.argv[2]
-    out_csv = sys.argv[3]
+    pdir = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
+    in_csv = sys.argv[2] if len(sys.argv) > 2 else os.path.join(pdir, "data", "b2b_prospects_verified.csv")
+    out_csv = sys.argv[3] if len(sys.argv) > 3 else os.path.join(pdir, "data", "b2b_prospects_formatted.csv")
     min_score = int(sys.argv[4]) if len(sys.argv) > 4 else 50
 
     if not os.path.exists(in_csv):
@@ -147,7 +147,7 @@ def main():
         print("\nTop Ranked Prospects (Ready for Weekly 20-Lead Sprint):")
         for idx, r in enumerate(accepted[:10], 1):
             print(f"  {idx:2d}. [ICP {r['icp_score']:3d}] {r['company']} ({r['contact']} <{r['email']}>)")
-        top = accepted[0]
+        top = accepted[0] if accepted else None
         print("\n--- SAMPLE PERSONALIZED PRO_NODE ($49,999) OUTREACH PREVIEW ---")
         print(f"To     : {top['contact']} <{top['email']}>")
         print(f"Subject: Dedicated Sovereign AI Node for {top['company']} (3-Min Live Sandbox)")

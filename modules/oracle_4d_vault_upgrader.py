@@ -342,8 +342,8 @@ def render_upgraded_video(src_mp4, loop_mp4, dst_mp4, width, height, target_sec,
 
 
 def main():
-    project_dir = sys.argv[1]
-    cfg = json.loads(base64.b64decode(sys.argv[2]).decode("utf-8"))
+    project_dir = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
+    cfg = json.loads(base64.b64decode(sys.argv[2] if len(sys.argv) > 2 else "e30=").decode("utf-8"))
 
     full_in = os.path.join(project_dir, "Content_Vault_52Weeks")
     short_in = os.path.join(project_dir, "Content_Vault_Shorts")

@@ -131,3 +131,8 @@ data/merch_orders.db
 data/pronode_fleet.db
 deliverables/social_queue/
 deploy_bundle/*.tar.gz
+data/*.db
+data/*.sqlite*
+data/*.jsonl
+static/audio/
+static/card_voices/*.raw.mp3

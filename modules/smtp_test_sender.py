@@ -49,7 +49,7 @@ def send_with_failover(user, pwd, msg):
 
 
 def main():
-    pdir = sys.argv[1]
+    pdir = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
     recip = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] else ""
     env = load_env(pdir)
     user = env.get("GMAIL_USER", "Toomer1980@gmail.com").strip()

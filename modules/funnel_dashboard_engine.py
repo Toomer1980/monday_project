@@ -23,7 +23,7 @@ def load_json(p, default):
 
 def main():
     pdir = safe_item(sys.argv, 1, "")
-    snap_p = (sys.argv[2] if len(sys.argv) > 2 else "")
+    snap_p = ((sys.argv[2] if len(sys.argv) > 2 else "") if len(sys.argv) > 2 else "")
 
     sdata = load_json(snap_p, {})
     yt_a  = load_json(os.path.join(pdir, "data", "youtube_analytics.json"), {})

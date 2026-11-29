@@ -1,6 +1,6 @@
 import os, py_compile, re, shutil, sys
 
-pdir, bdir = sys.argv[1], sys.argv[2]
+pdir = sys.argv[1] if len(sys.argv) > 1 else os.getcwd(); bdir = sys.argv[2] if len(sys.argv) > 2 else os.path.join(pdir, "deliverables")
 dp = os.path.join(pdir, "sovereign_daemon.py")
 os.makedirs(bdir, exist_ok=True)
 shutil.copy2(dp, os.path.join(bdir, "sovereign_daemon.py.bak"))

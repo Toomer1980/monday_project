@@ -6,7 +6,7 @@ import time
 
 
 def main():
-    pdir = sys.argv[1]
+    pdir = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
     send_live = (len(sys.argv) > 2 and sys.argv[2].upper() == "LIVE")
     spacing = int(sys.argv[3]) if len(sys.argv) > 3 else 35
 

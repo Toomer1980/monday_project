@@ -6,10 +6,10 @@ import time
 
 
 def main():
-    pdir = sys.argv[1]
-    limit = int(sys.argv[2])
-    spacing_sec = int(sys.argv[3])
-    send_live = (sys.argv[4].upper() == "LIVE")
+    pdir = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
+    limit = int(sys.argv[2]) if len(sys.argv) > 2 else 10
+    spacing_sec = int(sys.argv[3]) if len(sys.argv) > 3 else 35
+    send_live = (len(sys.argv) > 4 and sys.argv[4].upper() == "LIVE")
 
     sys.path.insert(0, os.path.join(pdir, "Modules"))
     from google_mail_engine import send_oracle_email, load_env

@@ -46,7 +46,7 @@ def get_service(secret_path, token_path):
 
 
 def main():
-    pdir = sys.argv[1]
+    pdir = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
     spath  = os.path.join(pdir, "data", "youtube_publish_state.json")
     apath  = os.path.join(pdir, "data", "youtube_analytics.json")
     acsv   = os.path.join(pdir, "reports", "youtube_analytics_snapshot.csv")

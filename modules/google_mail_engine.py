@@ -107,7 +107,7 @@ def send_oracle_email(pdir, to_addr, subject, body_text):
 
 
 if __name__ == "__main__":
-    pdir = sys.argv[1]
+    pdir = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
     to_addr = sys.argv[2] if len(sys.argv) > 2 else ""
     subj = sys.argv[3] if len(sys.argv) > 3 else "[ORACLE SYSTEMS] Live HTTPS Gmail API Test"
     body = sys.argv[4] if len(sys.argv) > 4 else (

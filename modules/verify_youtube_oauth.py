@@ -10,7 +10,7 @@ SCOPES = [
 
 
 def main():
-    pdir = sys.argv[1]
+    pdir = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
     do_live = (len(sys.argv) > 2 and sys.argv[2] == "LIVE")
     secret = os.path.join(pdir, "config", "youtube_client_secret.json")
     token  = os.path.join(pdir, "config", "youtube_token.json")
