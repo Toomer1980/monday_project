@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-11-29T10:40:17.372316Z",
-  "cycles": 9,
+  "updated_utc": "2026-11-29T10:41:43.717147Z",
+  "cycles": 10,
   "telemetry_snapshot": {
     "clicks_by_tier": {
       "assetpack15": 114,
@@ -17,10 +17,10 @@
   "ucb1_scores": {
     "assetpack15": 0.4656,
     "vaultsub15": 0.4005,
-    "tier29": 0.5561,
-    "auravideo49": 0.6158,
+    "tier29": 0.5562,
+    "auravideo49": 0.6159,
     "fullstorefront": 0.6352,
-    "pro_node": 0.5901
+    "pro_node": 0.5903
   },
   "ranked_tiers": [
     "fullstorefront",
@@ -32,7 +32,7 @@
   ],
   "priority_consumer_tier": "auravideo49",
   "priority_b2b_tier": "fullstorefront",
-  "active_hook_angle": "PROOF_DEMO",
+  "active_hook_angle": "ROI_SPEED",
   "history": [
     {
       "ts": "2026-11-22T08:00:08.066388Z",
@@ -100,6 +100,14 @@
     },
     {
       "ts": "2026-11-29T10:40:17.372316Z",
+      "total_clicks": 380,
+      "yt_views": 358,
+      "stripe_net_usd": 47.28,
+      "top_consumer": "auravideo49",
+      "top_b2b": "fullstorefront"
+    },
+    {
+      "ts": "2026-11-29T10:41:43.717147Z",
       "total_clicks": 380,
       "yt_views": 358,
       "stripe_net_usd": 47.28,

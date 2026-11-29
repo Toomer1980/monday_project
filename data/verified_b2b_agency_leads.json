@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-22T10:33:04.341399Z",
+  "generated_utc": "2026-11-29T10:43:20.859541Z",
   "total_agencies_audited": 55,
   "verified_direct_email_count": 33,
   "contact_form_agency_count": 22,
@@ -691,7 +691,7 @@
       "niche": "Data-Driven Creator & YouTube Campaigns",
       "target_tier": "Pro_Node ($49,999)",
       "icp_score": 90,
-      "mx_status": "DNS_A_VERIFIED",
+      "mx_status": "MX_VERIFIED",
       "site_reachable": true,
       "notes": "Data-Driven Creator & YouTube Campaigns | Ideal fit: Pro_Node ($49,999) | Site: https://theshelf.com"
     },
