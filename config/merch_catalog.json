@@ -1,30 +1,52 @@
-[
-  {
-    "sku": "ORCL-DECK-GOLD",
-    "name": "Oracle Systems Collector Gold-Foil 10-Card Physical Deck",
-    "price_usd": 49.0,
-    "provider": "printify",
-    "margin_est_usd": 31.0
-  },
-  {
-    "sku": "ORCL-HOODIE-5D",
-    "name": "Sovereign 5D Obsidian & Gold Heavyweight Hoodie",
-    "price_usd": 68.0,
-    "provider": "printful",
-    "margin_est_usd": 29.5
-  },
-  {
-    "sku": "ORCL-DESKMAT-3D",
-    "name": "Celestial Astrolabe XL Gaming & Studio Desk Mat",
-    "price_usd": 34.0,
-    "provider": "printful",
-    "margin_est_usd": 17.0
-  },
-  {
-    "sku": "ORCL-MUG-MATTE",
-    "name": "Oracle Systems Matte Black & Gold Ceramic Mug",
-    "price_usd": 22.0,
-    "provider": "printify",
-    "margin_est_usd": 11.5
-  }
-]
+{
+  "updated_utc": "2026-11-29T08:49:13.050118Z",
+  "brand": "Oracle Systems LLC // Sovereign 4D/5D Merch",
+  "print_ready_dir": "C:\\Users\\toome\\Desktop\\SovereignCore\\deliverables\\merch_print_ready",
+  "skus": [
+    {
+      "sku": "ORC-TEE-SOFT",
+      "name": "The Sun 4D Softstyle Unisex Tee",
+      "base_cost_usd": 5.14,
+      "retail_usd": 34.99,
+      "gross_margin_pct": 81.5,
+      "artwork": "ORC_TEE_The_Sun_3600x4800_300DPI.png",
+      "supplier_url": "https://www.vistaprint.com/clothing-bags/t-shirts/gildan-r-softstyle-r-unisex-t-shirt"
+    },
+    {
+      "sku": "ORC-TEE-PREM",
+      "name": "The Magician Bella+Canvas Ultra-Soft Tee",
+      "base_cost_usd": 8.53,
+      "retail_usd": 39.99,
+      "gross_margin_pct": 75.0,
+      "artwork": "ORC_TEE_The_Magician_3600x4800_300DPI.png",
+      "supplier_url": "https://www.vistaprint.com/clothing-bags/t-shirts/bella-canvas-r-ultra-soft-jersey-unisex-t-shirt"
+    },
+    {
+      "sku": "ORC-TEE-BLK",
+      "name": "Wheel of Fortune Obsidian Black Tee",
+      "base_cost_usd": 9.02,
+      "retail_usd": 42.0,
+      "gross_margin_pct": 74.9,
+      "artwork": "ORC_HOODIE_Wheel_Of_Fortune_3600x4800_300DPI.png",
+      "supplier_url": "https://www.vistaprint.com/clothing-bags/t-shirts/soft-touch-mens-t-shirt"
+    },
+    {
+      "sku": "ORC-MUG-11W",
+      "name": "The World 11oz 4D Collector Mug",
+      "base_cost_usd": 2.51,
+      "retail_usd": 19.99,
+      "gross_margin_pct": 83.0,
+      "artwork": "ORC_MUG_The_World_Wrap_2475x1155_300DPI.png",
+      "supplier_url": "https://www.vistaprint.com/photo-gifts/personalized-mugs"
+    },
+    {
+      "sku": "ORC-MUG-11B",
+      "name": "Sovereign Obsidian 11oz Black Mug",
+      "base_cost_usd": 4.2,
+      "retail_usd": 24.99,
+      "gross_margin_pct": 79.1,
+      "artwork": "ORC_MUG_The_World_Wrap_2475x1155_300DPI.png",
+      "supplier_url": "https://www.vistaprint.com/promotional-products/drinkware/mugs/11-oz-traditional-ceramic-coffee-mugs"
+    }
+  ]
+}
