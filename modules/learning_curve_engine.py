@@ -181,9 +181,11 @@ def main():
     for th, sc in sorted(scores.items(), key=lambda x: -x[1]):
         lines.append(f"- {th}: {sc:.4f} (Trials: {trials[th]} | YT Views: {views_by_theme[th]} | UTM Clicks: {clicks_by_theme[th]})")
     if shorts_q:
-        lines.append(f"- Next 4D Short: #{shorts_q[0]['sequence']} {shorts_q[0]['slug']} ({shorts_q[0]['theme']} | {shorts_q[0]['ab_variant']})")
+        if shorts_q:
+            lines.append(f"- Next 4D Short: #{shorts_q[0]['sequence']} {shorts_q[0]['slug']} ({shorts_q[0]['theme']} | {shorts_q[0]['ab_variant']})")
     if full_q:
-        lines.append(f"- Next 4D Full : #{full_q[0]['sequence']} {full_q[0]['slug']} ({full_q[0]['theme']} | {full_q[0]['ab_variant']})")
+        if full_q:
+            lines.append(f"- Next 4D Full : #{full_q[0]['sequence']} {full_q[0]['slug']} ({full_q[0]['theme']} | {full_q[0]['ab_variant']})")
 
     with open(rpath, "w", encoding="utf-8", newline="") as f:
         f.write("\n".join(lines) + "\n")
