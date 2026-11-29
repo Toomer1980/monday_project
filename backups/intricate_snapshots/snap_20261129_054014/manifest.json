@@ -1,0 +1,31 @@
+{
+  "local": "2026-11-29 05:40:15",
+  "utc": "2026-11-29T10:40:15Z",
+  "files": [
+    {
+      "rel": ".env",
+      "stored": ".env",
+      "sha256_16": "c0b979efe61dbe47"
+    },
+    {
+      "rel": "config/merch_catalog.json",
+      "stored": "config_merch_catalog.json",
+      "sha256_16": "f00f9b1e0e325e30"
+    },
+    {
+      "rel": "config/public_url.txt",
+      "stored": "config_public_url.txt",
+      "sha256_16": "32e43c973be0b636"
+    },
+    {
+      "rel": "data/b2b_prospects_verified.csv",
+      "stored": "data_b2b_prospects_verified.csv",
+      "sha256_16": "ec54a76bf29b1715"
+    },
+    {
+      "rel": "data/youtube_ultra_4d5d_uploads.json",
+      "stored": "data_youtube_ultra_4d5d_uploads.json",
+      "sha256_16": "49ce6abca53c7344"
+    }
+  ]
+}
