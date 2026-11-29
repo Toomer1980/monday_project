@@ -182,6 +182,33 @@ def render_custom_aura_mp4(pdir, customer_name, focus_topic, order_id, duration_
     }
     json.dump(meta, open(out_meta, "w", encoding="utf-8"), indent=2)
     print(f"[FULFILLED] {os.path.basename(out_mp4)} ({mb:.2f} MB, {duration_sec}s, {enc}) -> staged in deliverables\\")
+
+    # Auto-email buyer delivery notice via Gmail API (HTTPS 443) when email is present
+    if customer_email and "@" in customer_email:
+        try:
+            sys.path.insert(0, os.path.join(pdir, "Modules"))
+            from google_mail_engine import send_oracle_email
+            purl = ""
+            pf = os.path.join(pdir, "config", "public_url.txt")
+            if os.path.exists(pf):
+                purl = open(pf, "r", encoding="utf-8").read().strip().rstrip("/")
+            portal_link = f"{purl}/portal" if purl else "https://oraclesystemsllc.com/portal"
+            subj = f"Your Custom 4D Aura Reading Is Ready ({order_id}) - Oracle Systems LLC"
+            body = (
+                f"Hi {customer_name},\n\n"
+                f"Your private 4D Tesseract & Mobius Aura Reading ({focus_topic}) has finished rendering!\n\n"
+                f"- Order ID: {order_id}\n"
+                f"- File Ready: {os.path.basename(out_mp4)} ({mb:.2f} MB)\n"
+                f"- Member Download Portal: {portal_link}\n\n"
+                f"Thank you for choosing Oracle Systems LLC.\n"
+            )
+            via = send_oracle_email(pdir, customer_email, subj, body)
+            meta["emailed_utc"] = dt.datetime.utcnow().isoformat() + "Z"
+            meta["email_transport"] = via
+            json.dump(meta, open(out_meta, "w", encoding="utf-8"), indent=2)
+            print(f"[AUTO-EMAILED] Delivered download notice to {customer_email} via {via}")
+        except Exception as em_ex:
+            print(f"[EMAIL-DEFERRED] Rendered MP4 ready, email skipped: {em_ex}")
     return meta
 
 

@@ -1,0 +1,94 @@
+{
+  "updated_utc": "2026-11-29T10:05:33.216196Z",
+  "cycles": 7,
+  "telemetry_snapshot": {
+    "clicks_by_tier": {
+      "assetpack15": 114,
+      "vaultsub15": 88,
+      "tier29": 4,
+      "auravideo49": 113,
+      "fullstorefront": 57,
+      "pro_node": 4
+    },
+    "total_clicks": 380,
+    "yt_views": 358,
+    "stripe_net_usd": 47.28
+  },
+  "ucb1_scores": {
+    "assetpack15": 0.4655,
+    "vaultsub15": 0.4005,
+    "tier29": 0.5558,
+    "auravideo49": 0.6158,
+    "fullstorefront": 0.6351,
+    "pro_node": 0.5899
+  },
+  "ranked_tiers": [
+    "fullstorefront",
+    "auravideo49",
+    "pro_node",
+    "tier29",
+    "assetpack15",
+    "vaultsub15"
+  ],
+  "priority_consumer_tier": "auravideo49",
+  "priority_b2b_tier": "fullstorefront",
+  "active_hook_angle": "PERSONAL_SHIFT",
+  "history": [
+    {
+      "ts": "2026-11-22T08:00:08.066388Z",
+      "total_clicks": 99,
+      "yt_views": 217,
+      "stripe_net_usd": 47.28,
+      "top_consumer": "auravideo49",
+      "top_b2b": "pro_node"
+    },
+    {
+      "ts": "2026-11-22T10:20:12.005469Z",
+      "total_clicks": 264,
+      "yt_views": 315,
+      "stripe_net_usd": 47.28,
+      "top_consumer": "auravideo49",
+      "top_b2b": "pro_node"
+    },
+    {
+      "ts": "2026-11-22T10:22:24.686350Z",
+      "total_clicks": 267,
+      "yt_views": 315,
+      "stripe_net_usd": 47.28,
+      "top_consumer": "auravideo49",
+      "top_b2b": "pro_node"
+    },
+    {
+      "ts": "2026-11-29T08:51:16.245267Z",
+      "total_clicks": 358,
+      "yt_views": 358,
+      "stripe_net_usd": 47.28,
+      "top_consumer": "auravideo49",
+      "top_b2b": "pro_node"
+    },
+    {
+      "ts": "2026-11-29T09:44:53.252002Z",
+      "total_clicks": 380,
+      "yt_views": 358,
+      "stripe_net_usd": 47.28,
+      "top_consumer": "auravideo49",
+      "top_b2b": "fullstorefront"
+    },
+    {
+      "ts": "2026-11-29T09:50:24.987242Z",
+      "total_clicks": 380,
+      "yt_views": 358,
+      "stripe_net_usd": 47.28,
+      "top_consumer": "auravideo49",
+      "top_b2b": "fullstorefront"
+    },
+    {
+      "ts": "2026-11-29T10:05:33.216196Z",
+      "total_clicks": 380,
+      "yt_views": 358,
+      "stripe_net_usd": 47.28,
+      "top_consumer": "auravideo49",
+      "top_b2b": "fullstorefront"
+    }
+  ]
+}

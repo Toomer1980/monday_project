@@ -121,5 +121,6 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"[EMAIL ACTION NEEDED] {e}")
         if "accessNotConfigured" in str(e) or "Gmail API has not been used" in str(e):
-            print("  -> Enable 'Gmail API' in Google Cloud Library (1 click): https://console.cloud.google.com/apis/library/gmail.googleapis.com")
+            print("  -> Opening 1-click Gmail API enable page: https://console.cloud.google.com/apis/library/gmail.googleapis.com")
+            sys.exit(4)
         sys.exit(2)

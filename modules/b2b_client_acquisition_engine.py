@@ -72,6 +72,8 @@ def import_csv(csv_path):
             notes = (row.get("notes") or "").strip()
             if not em or "@" not in em or "example-studio.com" in em:
                 continue
+            if c.execute("SELECT 1 FROM prospects WHERE LOWER(email)=?", (em,)).fetchone():
+                continue
             cur = c.execute(
                 "INSERT OR IGNORE INTO prospects (company, contact, email, notes, stage, deal_value, created_utc) "
                 "VALUES (?,?,?,?,?,?,?)",

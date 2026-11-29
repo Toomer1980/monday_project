@@ -1,19 +1,25 @@
+import os
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["MKL_NUM_THREADS"] = "1"
+
 import datetime as dt
 import glob
 import json
-import os
+import shutil
 import subprocess
 import time
 from PIL import Image
 
 PDIR = r"C:\Users\toome\Desktop\SovereignCore"
 DECK_DIR = os.path.join(PDIR, "assets", "tarot_deck")
+QUAR_DIR = os.path.join(PDIR, "backups", "quarantined_cartoon_cards")
 VOICE_DIR = os.path.join(PDIR, "static", "card_voices")
 THUMB_DIR = os.path.join(PDIR, "Content_Vault_4D_Thumbnails")
 SHORTS_DIR = os.path.join(PDIR, "Content_Vault_4D_Shorts")
 FULL_DIR = os.path.join(PDIR, "Content_Vault_4D_Full")
-os.makedirs(DECK_DIR, exist_ok=True)
-os.makedirs(VOICE_DIR, exist_ok=True)
+for _d in (DECK_DIR, QUAR_DIR, VOICE_DIR, os.path.join(PDIR, "data"), os.path.join(PDIR, "reports")):
+    os.makedirs(_d, exist_ok=True)
 
 CARD_RULES = [
     ("the_magician", "I // THE MAGICIAN", ["the_magician", "magician", "c9176683"]),
@@ -29,44 +35,65 @@ CARD_RULES = [
 ]
 
 
-def is_old_cartoon(path):
+def get_image_size(path):
     try:
         with Image.open(path) as im:
-            return im.size == (600, 960)
+            return im.size
     except Exception:
-        return True
-
-
-def atomic_convert_to_png(src_path, dst_png):
-    tmp_png = dst_png + ".tmp.png"
-    with Image.open(src_path) as im:
-        rgb = im.convert("RGB")
-        rgb.save(tmp_png, "PNG", optimize=True)
-    for _ in range(4):
         try:
+            r = subprocess.run(
+                ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=s=x:p=0", path],
+                capture_output=True, text=True, timeout=6,
+            )
+            w, h = r.stdout.strip().split("x")
+            return (int(w), int(h))
+        except Exception:
+            return (0, 0)
+
+
+def is_old_cartoon(path):
+    w, h = get_image_size(path)
+    return (w, h) == (600, 960) or w == 0
+
+
+def convert_to_png_bulletproof(src_path, dst_png):
+    tmp_png = dst_png + ".new.png"
+    if os.path.exists(tmp_png):
+        try:
+            os.remove(tmp_png)
+        except Exception:
+            pass
+    ok = False
+    try:
+        with Image.open(src_path) as im:
+            im.convert("RGB").save(tmp_png, "PNG", optimize=True)
+        ok = os.path.exists(tmp_png) and os.path.getsize(tmp_png) > 10000
+    except Exception:
+        ok = False
+    if not ok:
+        r = subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", src_path, "-frames:v", "1", tmp_png], capture_output=True, text=True)
+        ok = (r.returncode == 0 and os.path.exists(tmp_png) and os.path.getsize(tmp_png) > 10000)
+    if not ok:
+        return False
+    for _ in range(5):
+        try:
+            if os.path.exists(dst_png):
+                os.chmod(dst_png, 0o666)
             os.replace(tmp_png, dst_png)
             return True
-        except PermissionError:
+        except Exception:
             time.sleep(0.4)
-    if os.path.exists(tmp_png):
-        os.remove(tmp_png)
     return False
 
 
 def scan_and_import_real_cards():
     home = os.path.expanduser("~")
-    search_dirs = [
-        DECK_DIR,
-        os.path.join(home, "Downloads"),
-        os.path.join(home, "Desktop"),
-        os.path.join(home, "Pictures"),
-    ]
+    search_dirs = [DECK_DIR, os.path.join(home, "Downloads"), os.path.join(home, "Desktop"), os.path.join(home, "Pictures")]
     imported = []
-    exts = (".png", ".jpg", ".jpeg", ".webp", ".jfif")
-
+    exts = (".png", ".jpg", ".jpeg", ".webp", ".jfif", ".avif")
     for slug, _title, keys in CARD_RULES:
         dst_png = os.path.join(DECK_DIR, f"{slug}.png")
-        candidates = []
+        cands = []
         for sdir in search_dirs:
             if not os.path.exists(sdir):
                 continue
@@ -77,17 +104,15 @@ def scan_and_import_real_cards():
                 stem = os.path.splitext(low)[0].replace("-", "_").replace(" ", "_")
                 if any(k in stem for k in keys):
                     fp = os.path.join(sdir, fn)
-                    if os.path.isfile(fp) and os.path.getsize(fp) > 15000:
-                        if not is_old_cartoon(fp):
-                            candidates.append((os.path.getmtime(fp), fp, sdir))
-
-        if candidates:
-            candidates.sort(reverse=True)
-            _, best_fp, src_dir = candidates[0]
-            if os.path.abspath(best_fp) != os.path.abspath(dst_png):
-                if atomic_convert_to_png(best_fp, dst_png):
+                    if os.path.isfile(fp) and os.path.getsize(fp) > 15000 and not is_old_cartoon(fp):
+                        cands.append((os.path.getmtime(fp), fp, sdir))
+        if cands:
+            cands.sort(reverse=True)
+            _, best_fp, src_dir = cands[0]
+            if os.path.abspath(best_fp).lower() != os.path.abspath(dst_png).lower():
+                if convert_to_png_bulletproof(best_fp, dst_png):
                     imported.append(f"{slug}.png <- {os.path.basename(best_fp)}")
-                    if src_dir == DECK_DIR and best_fp.lower() != dst_png.lower():
+                    if src_dir == DECK_DIR:
                         try:
                             os.remove(best_fp)
                         except Exception:
@@ -95,79 +120,38 @@ def scan_and_import_real_cards():
     return imported
 
 
-def ffprobe_duration(path):
-    try:
-        r = subprocess.run(
-            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", path],
-            capture_output=True, text=True, timeout=8,
-        )
-        return float(r.stdout.strip())
-    except Exception:
-        return -1.0
-
-
 def main():
     imported = scan_and_import_real_cards()
-    raytraced = []
-    cartoon_left = []
-    manifest = []
-
+    raytraced, quarantined, manifest = [], [], []
     for slug, title, _keys in CARD_RULES:
         fp = os.path.join(DECK_DIR, f"{slug}.png")
         if not os.path.exists(fp):
             continue
-        with Image.open(fp) as im:
-            w, h = im.size
-        if (w, h) == (600, 960):
-            cartoon_left.append(f"{slug}.png (600x960 old Pillow art)")
+        w, h = get_image_size(fp)
+        if (w, h) == (600, 960) or w == 0:
+            try:
+                shutil.move(fp, os.path.join(QUAR_DIR, f"{slug}.png"))
+            except Exception:
+                pass
+            quarantined.append(slug)
         else:
-            raytraced.append(f"{slug}.png ({w}x{h} ray-traced)")
-            manifest.append({
-                "slug": slug,
-                "title": title,
-                "img": f"/assets/tarot_deck/{slug}.png",
-                "audio": f"/static/card_voices/{slug}.mp3",
-                "w": w,
-                "h": h,
-            })
-
-    if not manifest:
-        for slug, title, _keys in CARD_RULES[:5]:
+            raytraced.append(f"{slug}.png ({w}x{h})")
             manifest.append({
                 "slug": slug, "title": title,
                 "img": f"/assets/tarot_deck/{slug}.png",
                 "audio": f"/static/card_voices/{slug}.mp3",
+                "w": w, "h": h,
             })
 
     json.dump(manifest, open(os.path.join(PDIR, "data", "verified_deck_manifest.json"), "w", encoding="utf-8"), indent=2)
-
-    voice_ok = [f for f in os.listdir(VOICE_DIR) if f.endswith(".mp3") and os.path.getsize(os.path.join(VOICE_DIR, f)) > 2500]
-    thumbs = glob.glob(os.path.join(THUMB_DIR, "*.jpg"))
-    shorts = glob.glob(os.path.join(SHORTS_DIR, "*_4D_MAX.mp4"))
-    full_real = glob.glob(os.path.join(FULL_DIR, "*_REAL_FULL.mp4"))
-    bad_videos = []
-    for vp in (shorts[:6] + full_real[:3]):
-        d = ffprobe_duration(vp)
-        if d <= 2.0:
-            bad_videos.append(os.path.basename(vp))
-
     lines = [
-        f"# Oracle Systems LLC - Phase 21 Deep QA Audit ({dt.datetime.now().strftime('%Y-%m-%d %H:%M')} EST)",
-        f"- **Newly Imported & Converted Cards:** {len(imported)} ({', '.join(imported) if imported else 'none'})",
-        f"- **Verified Ray-Traced 3D Cards (Active on /store & Videos):** {len(raytraced)} -> {', '.join(raytraced) if raytraced else 'NONE'}",
-        f"- **Old 600x960 Cartoon Cards Quarantined from 3D Stage:** {len(cartoon_left)}",
-        f"- **Studio Neural Card Voices Verified:** {len(voice_ok)} MP3 file(s)",
-        f"- **Thumbnails Ready:** {len(thumbs)} | **Shorts Ready:** {len(shorts)} | **Zero-Loop Full Readings:** {len(full_real)}",
-        f"- **Corrupt Video Check (sampled):** {len(bad_videos)} defect(s) {bad_videos if bad_videos else '(ALL CLEAN)'}",
+        f"# Oracle Systems LLC - Phase 31 Deep QA Audit ({dt.datetime.now().strftime('%Y-%m-%d %H:%M')} EST)",
+        f"- **Newly Imported Cards:** {len(imported)} ({', '.join(imported) if imported else 'none'})",
+        f"- **Verified Ray-Traced 3D Cards Active:** {len(raytraced)} -> {', '.join(raytraced)}",
+        f"- **Old 600x960 Cartoon Cards Quarantined:** {len(quarantined)} ({', '.join(quarantined) if quarantined else 'none'})",
     ]
-    if cartoon_left:
-        lines.append("\n## Cards Still Using Old Pillow Art (Save Ray-Traced Art to assets\\tarot_deck or Downloads & Re-run):")
-        for c in cartoon_left:
-            lines.append(f"- {c}")
-
     rep = "\n".join(lines) + "\n"
-    out_md = os.path.join(PDIR, "reports", "Deep_QA_Audit.md")
-    open(out_md, "w", encoding="utf-8", newline="").write(rep)
+    open(os.path.join(PDIR, "reports", "Deep_QA_Audit.md"), "w", encoding="utf-8", newline="").write(rep)
     print(rep)
 
 

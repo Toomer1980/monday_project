@@ -209,7 +209,11 @@ def main():
     dr.text((80, H - 82), "Oracle Systems LLC  |  Confidential Executive Telemetry  |  Auto-Synced to Google Drive (Oracle_Audit_2026)", font=load_font(20, False), fill=(100, 116, 139))
 
     pdf_path = os.path.join(pdir, "reports", f"Executive_Weekly_Report_{stamp}.pdf")
-    im.save(pdf_path, "PDF", resolution=200.0)
+    try:
+        im.save(pdf_path, "PDF", resolution=200.0)
+    except PermissionError:
+        pdf_path = os.path.join(pdir, "reports", f"Executive_Weekly_Report_{stamp}_{dt.datetime.now().strftime('%H%M%S')}.pdf")
+        im.save(pdf_path, "PDF", resolution=200.0)
 
     stage_dir = os.path.join(pdir, "Oracle_Audit_2026")
     shutil.copy2(md_path, os.path.join(stage_dir, os.path.basename(md_path)))

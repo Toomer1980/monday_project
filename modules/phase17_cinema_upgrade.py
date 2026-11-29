@@ -83,44 +83,67 @@ def ensure_edge_tts():
             return False
 
 
+ELEVENLABS_DEAD = False
+
+
 def synthesize_cinema_voice(text, out_mp3, voice_name="en-US-AndrewMultilingualNeural"):
-    """Tier 1: ElevenLabs Neural Studio Voice (if active key+quota). Tier 2: Microsoft Neural edge-tts."""
+    global ELEVENLABS_DEAD
     os.makedirs(os.path.dirname(out_mp3), exist_ok=True)
-    el_key = find_elevenlabs_key()
-    if el_key:
-        try:
-            voice_id = "pNInz6obpgDQGcFmaJgB"
-            url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
-            payload = json.dumps({
-                "text": text,
-                "model_id": "eleven_multilingual_v2",
-                "voice_settings": {"stability": 0.48, "similarity_boost": 0.80, "style": 0.35, "use_speaker_boost": True},
-            }).encode("utf-8")
-            req = urllib.request.Request(
-                url, data=payload,
-                headers={"xi-api-key": el_key, "Content-Type": "application/json", "Accept": "audio/mpeg"},
-                method="POST",
-            )
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                data = resp.read()
-                if len(data) > 2000:
-                    open(out_mp3, "wb").write(data)
-                    return "ElevenLabs-Neural (Adam / eleven_multilingual_v2)"
-        except Exception as ex:
-            print(f"[VOICE NOTE] ElevenLabs skipped ({str(ex)[:80]}) -> switching to Microsoft Neural Broadcast Voice...")
+
+    if not ELEVENLABS_DEAD:
+        el_key = find_elevenlabs_key()
+        if el_key:
+            try:
+                voice_id = "pNInz6obpgDQGcFmaJgB"
+                url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
+                payload = json.dumps({
+                    "text": text,
+                    "model_id": "eleven_multilingual_v2",
+                    "voice_settings": {"stability": 0.48, "similarity_boost": 0.80, "style": 0.35, "use_speaker_boost": True},
+                }).encode("utf-8")
+                req = urllib.request.Request(
+                    url, data=payload,
+                    headers={"xi-api-key": el_key, "Content-Type": "application/json", "Accept": "audio/mpeg"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=25) as resp:
+                    data = resp.read()
+                    if len(data) > 2000:
+                        open(out_mp3, "wb").write(data)
+                        return "ElevenLabs-Neural (Adam)"
+            except urllib.error.HTTPError as he:
+                if he.code in (401, 403):
+                    ELEVENLABS_DEAD = True
+                    print(f"[VOICE] ElevenLabs key rejected (HTTP {he.code}) -> locked onto Microsoft Neural Broadcast Voices for full batch.")
+            except Exception:
+                pass
 
     if ensure_edge_tts():
         import edge_tts
 
-        async def _gen():
-            comm = edge_tts.Communicate(text, voice=voice_name, rate="-7%", pitch="-3Hz")
-            await comm.save(out_mp3)
+        voices = [voice_name, "en-US-BrianMultilingualNeural", "en-US-ChristopherNeural", "en-US-GuyNeural"]
+        last_err = None
+        for attempt in range(4):
+            v = voices[attempt % len(voices)]
+            try:
+                if os.path.exists(out_mp3):
+                    os.remove(out_mp3)
 
-        asyncio.run(_gen())
-        if os.path.exists(out_mp3) and os.path.getsize(out_mp3) > 1000:
-            return f"Microsoft-Neural ({voice_name})"
+                async def _gen(vn=v):
+                    comm = edge_tts.Communicate(text, voice=vn, rate="-6%", pitch="-2Hz")
+                    await comm.save(out_mp3)
 
-    raise RuntimeError("No neural TTS engine available. Check internet connection for edge-tts.")
+                asyncio.run(_gen())
+                if os.path.exists(out_mp3) and os.path.getsize(out_mp3) > 1500:
+                    time.sleep(1.8)
+                    return f"Microsoft-Neural ({v})"
+            except Exception as ex:
+                last_err = ex
+                time.sleep(2.5 * (attempt + 1))
+
+        raise RuntimeError(f"edge-tts failed after 4 retries: {last_err}")
+
+    raise RuntimeError("No neural TTS engine available.")
 
 
 def detect_encoder():
@@ -179,8 +202,15 @@ def draw_holographic_card(title, roman, subtitle, c1_hex, c2_hex, cw=290, ch=460
     d.rectangle([18, ch - 118, cw - 18, ch - 24], fill=(5, 9, 22, 230), outline=(250, 204, 21, 180), width=1)
     tb = d.textbbox((0, 0), title, font=f_tit)
     d.text((cx - (tb[2] - tb[0]) // 2, ch - 104), title, font=f_tit, fill=(250, 204, 21, 255))
-    sb = d.textbbox((0, 0), subtitle[:28], font=f_sub)
-    d.text((cx - (sb[2] - sb[0]) // 2, ch - 62), subtitle[:28], font=f_sub, fill=(56, 228, 255, 240))
+    sub_fit = subtitle[:28]
+    for sz in (13, 12, 11, 10, 9):
+        f_try = load_font(sz)
+        sb = d.textbbox((0, 0), sub_fit, font=f_try)
+        if (sb[2] - sb[0]) <= (cw - 48):
+            f_sub = f_try
+            break
+    sb = d.textbbox((0, 0), sub_fit, font=f_sub)
+    d.text((cx - (sb[2] - sb[0]) // 2, ch - 62), sub_fit, font=f_sub, fill=(56, 228, 255, 240))
     return card
 
 
@@ -431,12 +461,14 @@ def upgrade_thumbnails_and_videos(video_limit=5):
             )
             cmd = [
                 "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                "-threads", "2", "-filter_threads", "2", "-filter_complex_threads", "2",
                 "-loop", "1", "-t", "3.5", "-i", t_jpg,
-                "-i", mp4_path,
+                "-threads", "2", "-i", mp4_path,
                 "-i", v_mp3,
                 "-filter_complex", filt,
                 "-map", "[vout]", "-map", "[aout]",
-                "-c:v", enc, "-pix_fmt", "yuv420p",
+                "-c:v", enc, "-threads", "2", "-pix_fmt", "yuv420p",
+                "-max_muxing_queue_size", "1024",
             ]
             cmd += (["-preset", "p4", "-b:v", "3200k"] if enc == "h264_nvenc" else ["-preset", "veryfast", "-crf", "22"])
             cmd += ["-c:a", "aac", "-b:a", "192k", "-t", "31.5", "-movflags", "+faststart", tmp_out]
@@ -445,6 +477,7 @@ def upgrade_thumbnails_and_videos(video_limit=5):
                 shutil.move(tmp_out, mp4_path)
                 done.add(fname)
                 upgraded_now += 1
+                json.dump(sorted(done), open(state_p, "w", encoding="utf-8"), indent=2)
                 print(f"[CINEMA VIDEO PASS {upgraded_now}/{len(todo)}] {fname} -> Studio Voice ({engine_name}) + 3-Card Holo Spread ({enc})")
             else:
                 if os.path.exists(tmp_out):

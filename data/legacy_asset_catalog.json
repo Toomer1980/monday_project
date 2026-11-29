@@ -1,0 +1,3639 @@
+{
+  "scanned_utc": "2026-11-22T08:20:01.438058Z",
+  "total_scripts": 519,
+  "items": [
+    {
+      "workspace": "LocalAI_Core",
+      "file": "autonomous_supervisor.py",
+      "size_bytes": 2627,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "orchestrator.py",
+      "size_bytes": 7524,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\network_telemetry.py",
+      "size_bytes": 1584,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\Acceleration_Patch.ps1",
+      "size_bytes": 470,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\Activate.ps1",
+      "size_bytes": 26199,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\advanced_filters.py",
+      "size_bytes": 1628,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\agent_bus.py",
+      "size_bytes": 108,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\agent_ollama_bridge.py",
+      "size_bytes": 628,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\aigis_deploy.ps1",
+      "size_bytes": 2988,
+      "category": "LEGACY_AIGIS_MARKET",
+      "compatibility": "ISOLATE_FROM_TREASURY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\aigis_hud.ps1",
+      "size_bytes": 654,
+      "category": "LEGACY_AIGIS_MARKET",
+      "compatibility": "ISOLATE_FROM_TREASURY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\aigis_overlay.ps1",
+      "size_bytes": 756,
+      "category": "LEGACY_AIGIS_MARKET",
+      "compatibility": "ISOLATE_FROM_TREASURY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\ai_bridge.py",
+      "size_bytes": 2573,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\alert_bridge.py",
+      "size_bytes": 29,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\alert_sink.ps1",
+      "size_bytes": 1543,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\anticipator.py",
+      "size_bytes": 553,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\api_gateway.py",
+      "size_bytes": 91,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\arbitrage.py",
+      "size_bytes": 1811,
+      "category": "LEGACY_AIGIS_MARKET",
+      "compatibility": "ISOLATE_FROM_TREASURY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\arbitrage_ws.py",
+      "size_bytes": 1237,
+      "category": "LEGACY_AIGIS_MARKET",
+      "compatibility": "ISOLATE_FROM_TREASURY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\archipelago_tracker.ps1",
+      "size_bytes": 1718,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\assimilation.py",
+      "size_bytes": 2768,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\async_arbitrage.py",
+      "size_bytes": 3,
+      "category": "LEGACY_AIGIS_MARKET",
+      "compatibility": "ISOLATE_FROM_TREASURY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\auditor.py",
+      "size_bytes": 939,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\audit_engine.py",
+      "size_bytes": 1018,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\audit_logger.py",
+      "size_bytes": 267,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\auth_gate.py",
+      "size_bytes": 774,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\autonomous_core.py",
+      "size_bytes": 405,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\autonomous_loop.py",
+      "size_bytes": 1214,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\autoscaler.ps1",
+      "size_bytes": 588,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\auto_generator.py",
+      "size_bytes": 1103,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\auto_worker.py",
+      "size_bytes": 45,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\backtest.py",
+      "size_bytes": 2223,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\boot_stack.ps1",
+      "size_bytes": 682,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\btc_analyzer.py",
+      "size_bytes": 715,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\central_hub.py",
+      "size_bytes": 602,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\cloud_bridge.py",
+      "size_bytes": 623,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\cloud_sync_core.py",
+      "size_bytes": 1094,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\code_synthesizer.py",
+      "size_bytes": 875,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\cognitive_core.py",
+      "size_bytes": 769,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\command_console.py",
+      "size_bytes": 768,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\compounder.py",
+      "size_bytes": 1206,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\context_loader.py",
+      "size_bytes": 775,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\corporate_audit.py",
+      "size_bytes": 739,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\corporate_subnet.ps1",
+      "size_bytes": 2293,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\countermeasures.py",
+      "size_bytes": 795,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\crypto_bridge.ps1",
+      "size_bytes": 2096,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\crypto_tracker.py",
+      "size_bytes": 115,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\crypto_validator.ps1",
+      "size_bytes": 2116,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\daemon.py",
+      "size_bytes": 996,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\dark_node.py",
+      "size_bytes": 652,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\dashboard.ps1",
+      "size_bytes": 1350,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\dashboard_server.py",
+      "size_bytes": 1925,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\dashboard_ui.py",
+      "size_bytes": 665,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\data_miner.py",
+      "size_bytes": 807,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\db.py",
+      "size_bytes": 3611,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\db_pressure_test.ps1",
+      "size_bytes": 2636,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\db_sync.ps1",
+      "size_bytes": 2501,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\decision_engine.ps1",
+      "size_bytes": 826,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\decision_matrix.py",
+      "size_bytes": 1022,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\deploy_nginx.ps1",
+      "size_bytes": 2028,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\diagnostic_logger.ps1",
+      "size_bytes": 2051,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\divination_core.py",
+      "size_bytes": 2106,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\docopt.py",
+      "size_bytes": 19946,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\drafting_engine.ps1",
+      "size_bytes": 1585,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\eks.py",
+      "size_bytes": 1050,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\enterprise_outreach_engine.py",
+      "size_bytes": 2287,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\escrow_engine.ps1",
+      "size_bytes": 2122,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\event_listener.py",
+      "size_bytes": 285,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\evolution_manager.py",
+      "size_bytes": 769,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\exchange_bridge.py",
+      "size_bytes": 1081,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\execution_draft.py",
+      "size_bytes": 33,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\executive_core.py",
+      "size_bytes": 489,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\expansion_100.py",
+      "size_bytes": 3494,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\expansion_1100.py",
+      "size_bytes": 2292,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\expansion_50.py",
+      "size_bytes": 2732,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\export_pdf_ledger.py",
+      "size_bytes": 1710,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\export_report.py",
+      "size_bytes": 758,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\fibonacci_matrix.py",
+      "size_bytes": 737,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\financial_manifest.py",
+      "size_bytes": 272,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\Financial_Node.ps1",
+      "size_bytes": 746,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\financial_telemetry.py",
+      "size_bytes": 1547,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\financial_tracker.py",
+      "size_bytes": 1448,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\Fix_Everything.ps1",
+      "size_bytes": 1842,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\fix_imports.py",
+      "size_bytes": 701,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\flask_server.py",
+      "size_bytes": 546,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\force_transfer.py",
+      "size_bytes": 573,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\forecaster_node.py",
+      "size_bytes": 29,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\friday_core.py",
+      "size_bytes": 8308,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\friday_sentinel.ps1",
+      "size_bytes": 428,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\gateway.py",
+      "size_bytes": 601,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\gateway_monitor.py",
+      "size_bytes": 179,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\gemini_bridge.py",
+      "size_bytes": 765,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\gemini_monday_bridge.py",
+      "size_bytes": 3177,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\genetic_optimizer.py",
+      "size_bytes": 747,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\god_mode.py",
+      "size_bytes": 483,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\google_auth_httplib2.py",
+      "size_bytes": 10179,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\governance.py",
+      "size_bytes": 299,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\governor_system.py",
+      "size_bytes": 959,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\guardian.py",
+      "size_bytes": 598,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\hardware_expansion.py",
+      "size_bytes": 1871,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\hud.py",
+      "size_bytes": 2751,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\hud_client.ps1",
+      "size_bytes": 2963,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\hud_dashboard.py",
+      "size_bytes": 2419,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\hud_interface.py",
+      "size_bytes": 2771,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\hydra.py",
+      "size_bytes": 1081,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\hydra_engine.py",
+      "size_bytes": 1290,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\ignite.py",
+      "size_bytes": 1895,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\immune_system.py",
+      "size_bytes": 433,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\indexer.py",
+      "size_bytes": 2552,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\infinite_knowledge_core.py",
+      "size_bytes": 1554,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\ingestor.py",
+      "size_bytes": 557,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\initialize_system.py",
+      "size_bytes": 713,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\init_global_buffer.ps1",
+      "size_bytes": 1929,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\init_matrix_db.ps1",
+      "size_bytes": 2053,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\init_memory_buffer.ps1",
+      "size_bytes": 2321,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\init_sovereign.ps1",
+      "size_bytes": 918,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\inject.py",
+      "size_bytes": 569,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\Integrate-LocalAI (1).ps1",
+      "size_bytes": 36416,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\integrity_watchdog.py",
+      "size_bytes": 499,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\intel_analyst.py",
+      "size_bytes": 861,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\isympy.py",
+      "size_bytes": 11220,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\kernel.py",
+      "size_bytes": 631,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\launch_core.ps1",
+      "size_bytes": 574,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\launch_empire.ps1",
+      "size_bytes": 790,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\launch_matrix.ps1",
+      "size_bytes": 1972,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\launch_monday.ps1",
+      "size_bytes": 792,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\launch_production_empire.ps1",
+      "size_bytes": 662,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\launch_sovereign_stack.ps1",
+      "size_bytes": 1120,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\lead_enrichment_agent.py",
+      "size_bytes": 4539,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\learning_loop.py",
+      "size_bytes": 963,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\ledger_writer.py",
+      "size_bytes": 1816,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\legion.py",
+      "size_bytes": 1371,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\liquidity_arb.py",
+      "size_bytes": 0,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\live_arbitrage.py",
+      "size_bytes": 2855,
+      "category": "LEGACY_AIGIS_MARKET",
+      "compatibility": "ISOLATE_FROM_TREASURY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\logger_service.ps1",
+      "size_bytes": 617,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\logic_engine.py",
+      "size_bytes": 1313,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\main.py",
+      "size_bytes": 3558,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\maintenance.py",
+      "size_bytes": 1324,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\main_orchestrator.py",
+      "size_bytes": 607,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\master_actions.py",
+      "size_bytes": 864,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\matrix_bridge.ps1",
+      "size_bytes": 3810,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\matrix_global_bridge.ps1",
+      "size_bytes": 3449,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\matrix_reader.ps1",
+      "size_bytes": 1681,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\memory_bank.py",
+      "size_bytes": 295,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\memory_core.py",
+      "size_bytes": 1240,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\memory_engine.py",
+      "size_bytes": 663,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\mempool_monitor.ps1",
+      "size_bytes": 575,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\mempool_sync.py",
+      "size_bytes": 251,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\mesh_grid.py",
+      "size_bytes": 3522,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\mesh_grid_100.py",
+      "size_bytes": 4192,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\mesh_grid_1000.py",
+      "size_bytes": 3,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\mesh_grid_cloud.py",
+      "size_bytes": 4151,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\mesh_grid_hardware.py",
+      "size_bytes": 4517,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\mesh_grid_infinite.py",
+      "size_bytes": 3821,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\metamorphic_core.py",
+      "size_bytes": 1144,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\meta_agent.py",
+      "size_bytes": 586,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\meta_lattice.py",
+      "size_bytes": 738,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\meta_supervisor.py",
+      "size_bytes": 600,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\mobile_transmitter.py",
+      "size_bytes": 2268,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\monday.py",
+      "size_bytes": 2368,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\Monday_Agent.py",
+      "size_bytes": 465,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\monday_bridge.py",
+      "size_bytes": 1671,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\monday_chat.py",
+      "size_bytes": 3455,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\Monday_Daemon.ps1",
+      "size_bytes": 2380,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\monday_daemon.py",
+      "size_bytes": 514,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\monday_dashboard.ps1",
+      "size_bytes": 770,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\monday_hud.ps1",
+      "size_bytes": 2093,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\monday_hud.py",
+      "size_bytes": 3172,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\monday_interface.py",
+      "size_bytes": 9822,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\monday_listener.py",
+      "size_bytes": 1445,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\Monday_Nexus.py",
+      "size_bytes": 143,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\monday_node.py",
+      "size_bytes": 133,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\monday_orchestrator.py",
+      "size_bytes": 1089,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\monday_sovereign.py",
+      "size_bytes": 818,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\monday_talisman.py",
+      "size_bytes": 2261,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\monday_v3.py",
+      "size_bytes": 3689,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\monday_voice_chat.py",
+      "size_bytes": 7894,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\monitor.py",
+      "size_bytes": 365,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\mpv.py",
+      "size_bytes": 92910,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\multi_worker.py",
+      "size_bytes": 3678,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\network_client.py",
+      "size_bytes": 779,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\network_core.py",
+      "size_bytes": 3779,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\network_monitor.py",
+      "size_bytes": 1951,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\network_relay.py",
+      "size_bytes": 415,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\network_sync.ps1",
+      "size_bytes": 1606,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\neural_ledger_v2.py",
+      "size_bytes": 816,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\neural_vault.py",
+      "size_bytes": 776,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\nvidia_smi.py",
+      "size_bytes": 37168,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\oauth_refresh.py",
+      "size_bytes": 2135,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\ollama_bridge.py",
+      "size_bytes": 565,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\OMEGA_INIT.ps1",
+      "size_bytes": 1225,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\omni_core_v10.py",
+      "size_bytes": 3006,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\OMNI_NEXUS.py",
+      "size_bytes": 653,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\omni_scanner.py",
+      "size_bytes": 496,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\optimizer.py",
+      "size_bytes": 2673,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\optimizer_node.py",
+      "size_bytes": 28,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\oracle_bridge.py",
+      "size_bytes": 384,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\orchestrator.ps1",
+      "size_bytes": 1232,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\orchestrator.py",
+      "size_bytes": 889,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\orchestrator_master.py",
+      "size_bytes": 562,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\outreach_dispatcher.py",
+      "size_bytes": 1128,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\perimeter_audit.py",
+      "size_bytes": 503,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\phantom.py",
+      "size_bytes": 1194,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\pillar_synthesis.py",
+      "size_bytes": 1595,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\plugins.py",
+      "size_bytes": 1362,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\portfolio_bridge.py",
+      "size_bytes": 856,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\prediction_engine.py",
+      "size_bytes": 517,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\pricing_engine.py",
+      "size_bytes": 743,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\profit_scaler.py",
+      "size_bytes": 1719,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\prophet_core.py",
+      "size_bytes": 2721,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\prophet_engine.ps1",
+      "size_bytes": 1966,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\prophet_pipeline.py",
+      "size_bytes": 2871,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\purchase_pipeline.ps1",
+      "size_bytes": 178,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\pynvml.py",
+      "size_bytes": 56874,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\pythoncom.py",
+      "size_bytes": 143,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\pywin32_postinstall.py",
+      "size_bytes": 25736,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\pywin32_testall.py",
+      "size_bytes": 3847,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\quantum_core.py",
+      "size_bytes": 540,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\quantum_optimizer.py",
+      "size_bytes": 1340,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\quantum_shield.py",
+      "size_bytes": 532,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\query_monday.py",
+      "size_bytes": 375,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\reality_sync.py",
+      "size_bytes": 406,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\reasoning_engine.py",
+      "size_bytes": 448,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\rebalancer.py",
+      "size_bytes": 317,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\recover_address.py",
+      "size_bytes": 372,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\recursive_optimizer.py",
+      "size_bytes": 721,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\relay_bridge.py",
+      "size_bytes": 895,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\remote_bridge.py",
+      "size_bytes": 37,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\revenue_aggregator.py",
+      "size_bytes": 366,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\revenue_engine.py",
+      "size_bytes": 4219,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\revenue_manager.py",
+      "size_bytes": 501,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\router.py",
+      "size_bytes": 1607,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\Run-Tranches-Production.ps1",
+      "size_bytes": 1056,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\Run-Tranches.ps1",
+      "size_bytes": 870,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\run_benchmark.py",
+      "size_bytes": 1231,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\run_lead_cycle.py",
+      "size_bytes": 916,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\run_monday.py",
+      "size_bytes": 1104,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\run_snapshot.ps1",
+      "size_bytes": 562,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\sandbox_guard.py",
+      "size_bytes": 238,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\scraper_bots.py",
+      "size_bytes": 2780,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\secure_vault.py",
+      "size_bytes": 490,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\security_auditor.py",
+      "size_bytes": 645,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\self_evolve.py",
+      "size_bytes": 1293,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\self_healing.py",
+      "size_bytes": 620,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\send_packet.py",
+      "size_bytes": 2039,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\sentinel.py",
+      "size_bytes": 935,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\sentinel_routine.ps1",
+      "size_bytes": 1781,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\setup_app.py",
+      "size_bytes": 3799,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\simulate_swarm.py",
+      "size_bytes": 2434,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\singularity.py",
+      "size_bytes": 436,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\singularity_master.py",
+      "size_bytes": 429,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\six.py",
+      "size_bytes": 34703,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\skills_transfinite.py",
+      "size_bytes": 1931,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\smart_home_bridge.py",
+      "size_bytes": 789,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\snapshot_manager.py",
+      "size_bytes": 592,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\socket_relay.py",
+      "size_bytes": 971,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\sound_array.py",
+      "size_bytes": 2577,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\SovereignCore_Master.ps1",
+      "size_bytes": 1255,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\sovereign_async.py",
+      "size_bytes": 677,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\sovereign_core.py",
+      "size_bytes": 8,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\sovereign_daemon.py",
+      "size_bytes": 15938,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\Sovereign_Ignition.ps1",
+      "size_bytes": 8759,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\sovereign_immortality.py",
+      "size_bytes": 2844,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\SOVEREIGN_KERNEL.ps1",
+      "size_bytes": 332,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\sovereign_logger.py",
+      "size_bytes": 1346,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\sovereign_master.ps1",
+      "size_bytes": 314,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\sovereign_master.py",
+      "size_bytes": 561,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\sovereign_master_daemon.py",
+      "size_bytes": 2939,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\SOVEREIGN_NEXUS.py",
+      "size_bytes": 581,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\sovereign_production_daemon.py",
+      "size_bytes": 9637,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\sovereign_production_engine.py",
+      "size_bytes": 1495,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\sovereign_revenue_engine.py",
+      "size_bytes": 14673,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\sovereign_runtime.ps1",
+      "size_bytes": 539,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\sovereign_setup.ps1",
+      "size_bytes": 5366,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\spawner.py",
+      "size_bytes": 1331,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\speech_tactical_analyzer.py",
+      "size_bytes": 249,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\Start-MondayCore.ps1",
+      "size_bytes": 2418,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\START_ORACLE_SYSTEMS.ps1",
+      "size_bytes": 2140,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\start_sovereign.ps1",
+      "size_bytes": 2037,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\state_manager.py",
+      "size_bytes": 1446,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\state_watcher.py",
+      "size_bytes": 0,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\stripe_payment_service.py",
+      "size_bytes": 396,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\stripe_sync.py",
+      "size_bytes": 1082,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\stripe_webhook_server.py",
+      "size_bytes": 1543,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\supervisor.ps1",
+      "size_bytes": 150,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\swarm_api.py",
+      "size_bytes": 3372,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\swarm_link.py",
+      "size_bytes": 351,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\synthesis_engine.py",
+      "size_bytes": 508,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\tachyon_buffer.py",
+      "size_bytes": 589,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\task_engine.py",
+      "size_bytes": 2989,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\telemetry_daemon (2).py",
+      "size_bytes": 0,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\telemetry_daemon.py",
+      "size_bytes": 2413,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\telemetry_daemon_mmap.py",
+      "size_bytes": 3321,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\telemetry_logger.py",
+      "size_bytes": 550,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\telemetry_stream.py",
+      "size_bytes": 652,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\test_broadcast.py",
+      "size_bytes": 0,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\test_env.py",
+      "size_bytes": 477,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\test_main.py",
+      "size_bytes": 1669,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\test_mesh_execution.py",
+      "size_bytes": 1384,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\test_mic.py",
+      "size_bytes": 963,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\ticker_poll.py",
+      "size_bytes": 502,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\tool_engine.py",
+      "size_bytes": 1001,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\tool_sandbox.py",
+      "size_bytes": 829,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\transcribe.py",
+      "size_bytes": 566,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\transfer_funds.py",
+      "size_bytes": 585,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\trigger.py",
+      "size_bytes": 291,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\typing_extensions.py",
+      "size_bytes": 160429,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\uplink.py",
+      "size_bytes": 557,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\valuation.py",
+      "size_bytes": 1552,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\vault.py",
+      "size_bytes": 2846,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\vault_ingestor.py",
+      "size_bytes": 1015,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\vault_manager.py",
+      "size_bytes": 1528,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\vault_query.py",
+      "size_bytes": 913,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\vector_index.py",
+      "size_bytes": 1447,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\verify_dns.py",
+      "size_bytes": 1340,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\vitals_logger.py",
+      "size_bytes": 501,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\voice_bridge.py",
+      "size_bytes": 1029,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\voice_engine.py",
+      "size_bytes": 790,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\wallet_agent.py",
+      "size_bytes": 775,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\wallet_sync.py",
+      "size_bytes": 702,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\watchdog.py",
+      "size_bytes": 638,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\watchdog_rebooter.ps1",
+      "size_bytes": 3147,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\watchdog_recovery.ps1",
+      "size_bytes": 2901,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\web_gateway.py",
+      "size_bytes": 679,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\worker.py",
+      "size_bytes": 2422,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "LocalAI_Core",
+      "file": "modules\\overnight_Staging\\workspace_indexer.py",
+      "size_bytes": 777,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "activate_missing_gates.ps1",
+      "size_bytes": 2608,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "ai_bridge.py",
+      "size_bytes": 2573,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "audit_engine.py",
+      "size_bytes": 1040,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "audit_revenue_gaps.ps1",
+      "size_bytes": 5291,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "autonomous_youtube_bot.py",
+      "size_bytes": 10797,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "backup_sovereigncore.ps1",
+      "size_bytes": 9891,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "build_4d_asset_pack.ps1",
+      "size_bytes": 4893,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "build_core.ps1",
+      "size_bytes": 85,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "build_pronode_leads.ps1",
+      "size_bytes": 3298,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "create_desktop_shortcuts.ps1",
+      "size_bytes": 2637,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "daemon_watchdog.ps1",
+      "size_bytes": 749,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "dashboard.py",
+      "size_bytes": 9211,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "deploy_all.ps1",
+      "size_bytes": 2031,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Deploy_Autonomous_Revenue_Swarm.ps1",
+      "size_bytes": 39280,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Deploy_B2B_ClientEngine_and_LegacyBridge.ps1",
+      "size_bytes": 25276,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "deploy_digitalocean_tier1.ps1",
+      "size_bytes": 8889,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "deploy_master.py",
+      "size_bytes": 29733,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Deploy_Phases_21_to_30.ps1",
+      "size_bytes": 33188,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Deploy_Phases_32_to_41_Master.ps1",
+      "size_bytes": 51521,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Deploy_Phases_42_to_50_Master.ps1",
+      "size_bytes": 54011,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Deploy_Phase_31_Living3D.ps1",
+      "size_bytes": 118712,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "divination_core.py",
+      "size_bytes": 3,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "finish_100.ps1",
+      "size_bytes": 6505,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "fix_backend.py",
+      "size_bytes": 8451,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Fix_Store3D_and_GitHub.ps1",
+      "size_bytes": 53836,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "fix_stripe_tiers.ps1",
+      "size_bytes": 4471,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "flask_server.py",
+      "size_bytes": 546,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "fulfill_aura49_order.ps1",
+      "size_bytes": 2876,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "funnel_dashboard.ps1",
+      "size_bytes": 2559,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "generate_pronode_outreach.ps1",
+      "size_bytes": 1221,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "generate_weekly_exec_report.ps1",
+      "size_bytes": 2002,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "import_pronode_prospects.ps1",
+      "size_bytes": 2276,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "indexer.py",
+      "size_bytes": 2552,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "install_p11.ps1",
+      "size_bytes": 60082,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "install_p14_100pct.ps1",
+      "size_bytes": 305,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "install_p8.ps1",
+      "size_bytes": 47357,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "install_phase7_suite.ps1",
+      "size_bytes": 386,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "launch_ui.py",
+      "size_bytes": 10281,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "logic_engine.py",
+      "size_bytes": 1313,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "main.py",
+      "size_bytes": 2008,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "master_build.ps1",
+      "size_bytes": 5817,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "mega_millions_qp.py",
+      "size_bytes": 1582,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "monday_hud.py",
+      "size_bytes": 2747,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "monday_interface.py",
+      "size_bytes": 10029,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "morning_briefing.ps1",
+      "size_bytes": 5360,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "network_client.py",
+      "size_bytes": 779,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "network_core.py",
+      "size_bytes": 2939,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "open_visual_showcase.ps1",
+      "size_bytes": 2119,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "optimize_ram_and_boot.ps1",
+      "size_bytes": 6644,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "oracle_3d_renderer.py",
+      "size_bytes": 5114,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "oracle_art_factory.py",
+      "size_bytes": 5383,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "oracle_audio_master.py",
+      "size_bytes": 5150,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "oracle_hub.ps1",
+      "size_bytes": 12507,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "orchestrator.py",
+      "size_bytes": 767,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "p14.ps1",
+      "size_bytes": 0,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "package_youtube_52weeks.ps1",
+      "size_bytes": 6168,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "patch_phase19_webgl_stage.py",
+      "size_bytes": 29280,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "phase18_real_overhaul.py",
+      "size_bytes": 40825,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "phase19_webgl_stage.py",
+      "size_bytes": 29280,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "phase20_cinema_3d_overhaul.py",
+      "size_bytes": 46819,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "preflight_nov27_payout.ps1",
+      "size_bytes": 7698,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "preview_next_4d_upload.ps1",
+      "size_bytes": 1586,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "pronode_crm.ps1",
+      "size_bytes": 3653,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "prophet_pipeline.py",
+      "size_bytes": 949,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "publish_youtube_vault.ps1",
+      "size_bytes": 5397,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "pull_youtube_analytics.ps1",
+      "size_bytes": 467,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "reconcile_stripe_crm.ps1",
+      "size_bytes": 4033,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "relay_bridge.py",
+      "size_bytes": 895,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "repurpose_traffic.py",
+      "size_bytes": 7912,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "run_block10_treasury.ps1",
+      "size_bytes": 11278,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "run_learning_curve.ps1",
+      "size_bytes": 1726,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Run_Nov27_Cloud_Cutover.ps1",
+      "size_bytes": 2689,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "run_pronode_followups.ps1",
+      "size_bytes": 1230,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "run_pronode_sprint.ps1",
+      "size_bytes": 321,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "schedule_youtube_uploads.ps1",
+      "size_bytes": 2311,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "send_pronode_invoice.ps1",
+      "size_bytes": 6897,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "setup_gdrive_sync.ps1",
+      "size_bytes": 4432,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "setup_gmail_smtp.ps1",
+      "size_bytes": 2297,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "sovereign_daemon.py",
+      "size_bytes": 41589,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "sovereign_evolution_engine.py",
+      "size_bytes": 10745,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "sovereign_health_autopilot.ps1",
+      "size_bytes": 3750,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Sovereign_Ignition.ps1",
+      "size_bytes": 8759,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "sovereign_master_autopilot.py",
+      "size_bytes": 8423,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "sovereign_omega_autopilot.ps1",
+      "size_bytes": 6934,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "sovereign_order_verifier.py",
+      "size_bytes": 4709,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "sovereign_revenue_fulfillment.py",
+      "size_bytes": 7423,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "sovereign_setup.ps1",
+      "size_bytes": 5366,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "sovereign_supervisor.ps1",
+      "size_bytes": 2382,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "start_cloudflare_tunnel.ps1",
+      "size_bytes": 4567,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "status_check.ps1",
+      "size_bytes": 860,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "step1_backend.py",
+      "size_bytes": 9118,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "step2_api.py",
+      "size_bytes": 6355,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "step3_ui.py",
+      "size_bytes": 9976,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "swarm_api.py",
+      "size_bytes": 1327,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "sync_git.ps1",
+      "size_bytes": 2072,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "sync_stripe_webhook.ps1",
+      "size_bytes": 4192,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "termux_hud.py",
+      "size_bytes": 2447,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "test_broadcast.py",
+      "size_bytes": 0,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "test_live_store_utm.ps1",
+      "size_bytes": 3203,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "test_stripe_webhook.ps1",
+      "size_bytes": 7528,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "trigger.py",
+      "size_bytes": 291,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "tunnel_watchdog.ps1",
+      "size_bytes": 885,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "update_rclone_oauth.ps1",
+      "size_bytes": 4177,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "upgrade_52week_4d_vault.ps1",
+      "size_bytes": 2099,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "upgrade_storefront_4d.ps1",
+      "size_bytes": 1893,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Upgrade_UltraHD_4D5D_Everything.ps1",
+      "size_bytes": 134255,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "upload_youtube_4d.ps1",
+      "size_bytes": 1838,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "vault_manager.py",
+      "size_bytes": 1569,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "verify_do_tier1_cutover.ps1",
+      "size_bytes": 3849,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "verify_google_oauth.ps1",
+      "size_bytes": 3567,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "voice_switch.py",
+      "size_bytes": 287,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "watch_cloudflare_tunnel.ps1",
+      "size_bytes": 4916,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "deliverables\\pronode_client_kit\\Install-ProNodeClient.ps1",
+      "size_bytes": 604,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "deliverables\\pronode_client_kit\\pronode_heartbeat.py",
+      "size_bytes": 774,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\aura49_custom_renderer.py",
+      "size_bytes": 12759,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\aura49_intake_pipeline.py",
+      "size_bytes": 4311,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\autonomous_learning_swarm.py",
+      "size_bytes": 10964,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\b2b_client_acquisition_engine.py",
+      "size_bytes": 8418,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\batch_short_factory.py",
+      "size_bytes": 1875,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\block10_treasury_engine.py",
+      "size_bytes": 18484,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\cloud_247_swarm_packager.py",
+      "size_bytes": 3607,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\cloud_cutover_packager.py",
+      "size_bytes": 2276,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\create_stripe_fast_tiers.py",
+      "size_bytes": 3084,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\db.py",
+      "size_bytes": 4430,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\disaster_recovery_vault.py",
+      "size_bytes": 1765,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\export_report.py",
+      "size_bytes": 773,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\funnel_dashboard_engine.py",
+      "size_bytes": 5205,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\google_mail_engine.py",
+      "size_bytes": 4620,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\learning_curve_engine.py",
+      "size_bytes": 8644,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\legacy_monday_bridge.py",
+      "size_bytes": 5627,
+      "category": "LEGACY_MONDAY_OLLAMA",
+      "compatibility": "ADAPTER_READY"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\license_fulfillment_engine.py",
+      "size_bytes": 2972,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\merch_store_engine.py",
+      "size_bytes": 1535,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\multiplatform_publisher.py",
+      "size_bytes": 3758,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\nurture_sequence_engine.py",
+      "size_bytes": 4206,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\omega_5d_upgrade.py",
+      "size_bytes": 34524,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\oracle_4d_vault_upgrader.py",
+      "size_bytes": 22455,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\phase17_cinema_upgrade.py",
+      "size_bytes": 30848,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\phase17_holo_cards_and_vault.py",
+      "size_bytes": 53428,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\phase22_fix_webgl.py",
+      "size_bytes": 34395,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\phase32_install_audio.py",
+      "size_bytes": 4776,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\phase38_telemetry_router.py",
+      "size_bytes": 4243,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\phase42_full_deck_sync.py",
+      "size_bytes": 1330,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\phase43_do_cutover_helper.py",
+      "size_bytes": 4562,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\plugins.py",
+      "size_bytes": 1389,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\pronode_crm_engine.py",
+      "size_bytes": 6647,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\pronode_followup_engine.py",
+      "size_bytes": 2997,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\pronode_lead_formatter.py",
+      "size_bytes": 6857,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\pronode_outreach_engine.py",
+      "size_bytes": 7761,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\pronode_proposal_gen.py",
+      "size_bytes": 5198,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\pronode_provisioning_kit.py",
+      "size_bytes": 2749,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\pronode_sprint_engine.py",
+      "size_bytes": 3039,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\qa_deep_audit.py",
+      "size_bytes": 6366,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\rebuild_raytraced_thumbs.py",
+      "size_bytes": 4386,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\render_cinema_short.py",
+      "size_bytes": 13718,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\render_real_full_reading.py",
+      "size_bytes": 22417,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\revenue_engine.py",
+      "size_bytes": 5336,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\revenue_velocity_engine.py",
+      "size_bytes": 4334,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\self_healing_supervisor.py",
+      "size_bytes": 3815,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\smtp_test_sender.py",
+      "size_bytes": 3310,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\sovereign_neural_voice.py",
+      "size_bytes": 6488,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\storefront_4d_patcher.py",
+      "size_bytes": 11990,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\stripe_crm_reconciler.py",
+      "size_bytes": 6080,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\stripe_sync.py",
+      "size_bytes": 1082,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\sync_youtube_cinema.py",
+      "size_bytes": 3104,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\task_engine.py",
+      "size_bytes": 3054,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\treasury_and_4k_burst.py",
+      "size_bytes": 6100,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\upgrade_store_4d5d_webgl.py",
+      "size_bytes": 38652,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\upgrade_thumbnails_4k_4d5d.py",
+      "size_bytes": 6981,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\vault.py",
+      "size_bytes": 2671,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\vault_full_length_queue.py",
+      "size_bytes": 2964,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\vault_membership_gate.py",
+      "size_bytes": 4284,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\verify_youtube_oauth.py",
+      "size_bytes": 3912,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\voice_master_deck.py",
+      "size_bytes": 4457,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\watchdog.py",
+      "size_bytes": 651,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\weekly_exec_pdf_engine.py",
+      "size_bytes": 11700,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\weekly_full_scheduler.py",
+      "size_bytes": 1978,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\youtube_analytics_puller.py",
+      "size_bytes": 6024,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "Modules\\youtube_api_uploader.py",
+      "size_bytes": 9965,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "src\\main.py",
+      "size_bytes": 306,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "src\\core\\autonomous_loop.ps1",
+      "size_bytes": 4159,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "src\\core\\sovereign_engine.py",
+      "size_bytes": 954,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "src\\core\\ledger\\ledger_db.py",
+      "size_bytes": 1265,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "src\\core\\quantum\\neural_controller.py",
+      "size_bytes": 1304,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "src\\core\\security\\zero_trust.py",
+      "size_bytes": 1167,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "src\\infrastructure\\backup\\snapshot_manager.py",
+      "size_bytes": 688,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "src\\revenue\\stripe_gateway.py",
+      "size_bytes": 947,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "src\\revenue\\crm\\lead_scoring.py",
+      "size_bytes": 711,
+      "category": "REVENUE_ENGINE",
+      "compatibility": "ACTIVE"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "src\\revenue\\high_ticket_funnels\\enterprise_gateway.py",
+      "size_bytes": 1316,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "src\\revenue\\reconciler\\billing_tax_reconciler.py",
+      "size_bytes": 427,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "src\\revenue\\webhooks\\enterprise_billing.py",
+      "size_bytes": 697,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "src\\ui\\dashboard\\executive_dashboard.py",
+      "size_bytes": 1031,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "src\\workers\\arbitrage_worker.py",
+      "size_bytes": 597,
+      "category": "LEGACY_AIGIS_MARKET",
+      "compatibility": "ISOLATE_FROM_TREASURY"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "src\\workers\\autonomous_swarm\\swarm_orchestrator.py",
+      "size_bytes": 1402,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    },
+    {
+      "workspace": "SovereignCore",
+      "file": "src\\workers\\supervisors\\system_governor.py",
+      "size_bytes": 921,
+      "category": "CORE",
+      "compatibility": "DIRECT"
+    }
+  ]
+}

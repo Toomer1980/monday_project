@@ -13,12 +13,14 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 def ensure_fpdf():
     try:
-        from fpdf import FPDF  # noqa
+        from fpdf import FPDF
+from fpdf.enums import XPos, YPos  # noqa
         return True
     except ImportError:
         subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "fpdf2"], check=False)
         try:
-            from fpdf import FPDF  # noqa
+            from fpdf import FPDF
+from fpdf.enums import XPos, YPos  # noqa
             return True
         except ImportError:
             return False
@@ -58,6 +60,7 @@ def generate_proposal_pdf(company, contact, email):
 
     if ensure_fpdf():
         from fpdf import FPDF
+from fpdf.enums import XPos, YPos
         pdf = FPDF()
         pdf.set_auto_page_break(auto=True, margin=16)
         pdf.add_page()
@@ -66,11 +69,11 @@ def generate_proposal_pdf(company, contact, email):
         pdf.set_text_color(250, 204, 21)
         pdf.set_font("Helvetica", "B", 18)
         pdf.set_xy(14, 10)
-        pdf.cell(0, 8, "ORACLE SYSTEMS LLC // PRO_NODE EXECUTIVE PROPOSAL", ln=True)
+        pdf.cell(0, 8, "ORACLE SYSTEMS LLC // PRO_NODE EXECUTIVE PROPOSAL", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
         pdf.set_text_color(186, 230, 253)
         pdf.set_font("Helvetica", "", 10)
         pdf.set_x(14)
-        pdf.cell(0, 6, f"Prepared for {company} ({contact})  |  {today}", ln=True)
+        pdf.cell(0, 6, f"Prepared for {company} ({contact})  |  {today}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
         pdf.set_y(44)
         pdf.set_text_color(20, 24, 38)
@@ -84,7 +87,7 @@ def generate_proposal_pdf(company, contact, email):
         ]:
             pdf.set_font("Helvetica", "B", 13)
             pdf.set_text_color(15, 35, 80)
-            pdf.cell(0, 8, title, ln=True)
+            pdf.cell(0, 8, title, new_x=XPos.LMARGIN, new_y=YPos.NEXT)
             pdf.set_font("Helvetica", "", 10.5)
             pdf.set_text_color(35, 40, 52)
             pdf.multi_cell(0, 6, body)

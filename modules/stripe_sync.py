@@ -4,7 +4,7 @@ sys.path.append(os.path.join(BASE_DIR, "modules"))
 import vault
 
 def register_cloud_webhook(cloud_url, stripe_key=None):
-    key = stripe_key or vault.get_secret("STRIPE_SECRET_KEY") or os.environ.get("STRIPE_SECRET_KEY")
+    key = stripe_key or json.load(open('C:/Users/toome/Desktop/SovereignCore/.stripe_env.json'))['STRIPE_SECRET_KEY'] or os.environ.get("STRIPE_SECRET_KEY")
     if not key or "mock" in key:
         raise ValueError("Save your real STRIPE_SECRET_KEY in the Vault first.")
     stripe.api_key = key

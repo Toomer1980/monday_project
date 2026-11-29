@@ -1,0 +1,16 @@
+{
+  "cs_live_a0yFX2Nr82AqmapmpYKVnFXCjd7OEy8iyxvMWiaq77fHd3HZubqhQ4p8Kc": {
+    "session_id": "cs_live_a0yFX2Nr82AqmapmpYKVnFXCjd7OEy8iyxvMWiaq77fHd3HZubqhQ4p8Kc",
+    "sku": "personal_3d_video",
+    "email": "toomer1980@gmail.com",
+    "amount_cents": 4900,
+    "payment_intent": "pi_3UdkhaF1Upevu6Sl02Wo1nbH",
+    "product_name": "Oracle 3D/4K Personalized Aura Reading Video",
+    "license_key": "ORACLE-4CB60F5A-5FE4D94A",
+    "download_token": "tok_da11e49fb9c78c6dbe5b2a07f9e0dffc",
+    "invoice_number": "CPHAMCTV-0001",
+    "receipt_number": "2352-8553",
+    "stripe_payment_status": "paid",
+    "verified_at": "2026-11-20T01:15:14.053908"
+  }
+}

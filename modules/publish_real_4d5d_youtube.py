@@ -4,7 +4,9 @@ import io
 import json
 import os
 import re
+import subprocess
 import time
+import requests
 from PIL import Image
 
 PDIR = r"C:\Users\toome\Desktop\SovereignCore"
@@ -38,6 +40,20 @@ def get_pub_url():
         if u.startswith("http"):
             return u
     return "https://oraclesystemsllc.com"
+
+
+def get_fresh_access_token():
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+
+    creds = Credentials.from_authorized_user_file(TOK_P)
+    if not creds.valid or creds.expired or not creds.token:
+        creds.refresh(Request())
+        try:
+            open(TOK_P, "w", encoding="utf-8").write(creds.to_json())
+        except Exception:
+            pass
+    return creds.token
 
 
 def load_chapters_for(slug_hint):
@@ -84,71 +100,47 @@ def build_thumb_bytes(match_keywords):
         return buf.getvalue(), os.path.basename(chosen)
 
 
-def set_custom_thumbnail(yt, video_id, match_keywords):
-    from googleapiclient.http import MediaIoBaseUpload
+def set_custom_thumbnail_http(token, video_id, match_keywords):
     data, tname = build_thumb_bytes(match_keywords)
     if not data:
         return False, "No thumbnail file found"
-    try:
-        media = MediaIoBaseUpload(io.BytesIO(data), mimetype="image/jpeg", resumable=False)
-        yt.thumbnails().set(videoId=video_id, media_body=media).execute()
+    url = f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={video_id}&uploadType=media"
+    headers = {"Authorization": f"Bearer {token}", "Content-Type": "image/jpeg"}
+    r = requests.post(url, headers=headers, data=data, timeout=(20, 90))
+    if r.status_code in (200, 201):
         return True, f"Uploaded {tname} ({len(data)//1024} KB)"
-    except Exception as ex:
-        msg = str(ex)
-        if "forbidden" in msg.lower() or "403" in msg or "thumbnail" in msg.lower():
-            return False, "NEEDS_PHONE_VERIFY (verify once at https://www.youtube.com/verify to unlock custom API thumbnails)"
-        return False, msg[:160]
+    if r.status_code == 403:
+        return False, "NEEDS_PHONE_VERIFY (verify once at https://www.youtube.com/verify to unlock custom API thumbnails)"
+    return False, f"HTTP {r.status_code}: {r.text[:140]}"
 
 
-def get_yt_client():
-    from google.auth.transport.requests import Request
-    from google.oauth2.credentials import Credentials
-    from googleapiclient.discovery import build
-
-    creds = Credentials.from_authorized_user_file(TOK_P)
-    if creds.expired and creds.refresh_token:
-        creds.refresh(Request())
-    return build("youtube", "v3", credentials=creds)
-
-
-def cleanup_old_wireframe_uploads(yt, st, keep_ids):
-    """Unlist legacy 0-5 view black-wireframe uploads so visitors ONLY see the new Ultra-HD 4D/5D ray-traced videos."""
-    ch = yt.channels().list(part="contentDetails", mine=True).execute()
-    items = ch.get("items") or []
-    if not items:
-        return 0
-    pl_id = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
-    pl_items = yt.playlistItems().list(part="snippet", playlistId=pl_id, maxResults=35).execute().get("items") or []
-    vids = [it["snippet"]["resourceId"]["videoId"] for it in pl_items]
-    if not vids:
-        return 0
-
-    details = yt.videos().list(part="snippet,status,statistics", id=",".join(vids)).execute().get("items") or []
-    unlisted_now = 0
-    for v in details:
-        vid = v["id"]
-        if vid in keep_ids:
-            continue
-        views = int((v.get("statistics") or {}).get("viewCount", 0))
-        priv = (v.get("status") or {}).get("privacyStatus", "")
-        title = (v.get("snippet") or {}).get("title", "")
-        # Unlist legacy 0-5 view wireframe clips (preserves the 3 older Shorts with 79-102 views!)
-        if priv == "public" and views <= 5:
-            try:
-                yt.videos().update(part="status", body={"id": vid, "status": {"privacyStatus": "unlisted"}}).execute()
-                if vid not in st["unlisted_old_ids"]:
-                    st["unlisted_old_ids"].append(vid)
-                unlisted_now += 1
-                print(f"  [CLEANED OLD WIREFRAME] Unlisted {vid} ({views} views) -> {title[:55]}")
-            except Exception as ex:
-                print(f"  [CLEANUP NOTE] Could not unlist {vid}: {str(ex)[:110]}")
-    save_state(st)
-    return unlisted_now
+def prepare_dsl_upload_file(src_mp4, max_mb=140.0):
+    mb = os.path.getsize(src_mp4) / (1024.0 ** 2)
+    if mb <= max_mb:
+        return src_mp4
+    opt_mp4 = src_mp4.replace(".mp4", "_YT_OPT.mp4")
+    if os.path.exists(opt_mp4) and os.path.getsize(opt_mp4) > 5 * 1024 * 1024:
+        print(f"  [DSL-OPT CACHED] Using {os.path.basename(opt_mp4)} ({os.path.getsize(opt_mp4)/(1024**2):.1f} MB)")
+        return opt_mp4
+    print(f"  [DSL-OPT] Compressing {os.path.basename(src_mp4)} ({mb:.1f} MB) -> crisp 1080p/30fps YouTube bitrate...")
+    cmd = [
+        "ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-threads", "2",
+        "-i", src_mp4,
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+        "-maxrate", "2200k", "-bufsize", "4400k", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", opt_mp4,
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode == 0 and os.path.exists(opt_mp4) and os.path.getsize(opt_mp4) > 5 * 1024 * 1024:
+        print(f"  [DSL-OPT PASS] Ready -> {os.path.basename(opt_mp4)} ({os.path.getsize(opt_mp4)/(1024**2):.1f} MB)")
+        return opt_mp4
+    return src_mp4
 
 
-def upload_video(yt, file_path, title, description, tags):
-    from googleapiclient.http import MediaFileUpload
-    body = {
+def upload_video_requests_resumable(token, file_path, title, description, tags):
+    """Pure requests/urllib3 Google Resumable Upload (1MB chunks, true HTTP 308 handling, zero httplib2 bug)."""
+    total_size = os.path.getsize(file_path)
+    meta = {
         "snippet": {
             "title": title[:98],
             "description": description[:4900],
@@ -160,163 +152,220 @@ def upload_video(yt, file_path, title, description, tags):
             "selfDeclaredMadeForKids": False,
         },
     }
-    media = MediaFileUpload(file_path, mimetype="video/mp4", chunksize=8 * 1024 * 1024, resumable=True)
-    req = yt.videos().insert(part="snippet,status", body=body, media_body=media)
-    resp = None
-    while resp is None:
-        status, resp = req.next_chunk()
-        if status:
-            print(f"    -> Uploading {os.path.basename(file_path)}: {int(status.progress() * 100)}%", flush=True)
-    return resp["id"]
+    init_url = "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status"
+    init_headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json; charset=UTF-8",
+        "X-Upload-Content-Length": str(total_size),
+        "X-Upload-Content-Type": "video/mp4",
+    }
+    init_r = requests.post(init_url, headers=init_headers, data=json.dumps(meta).encode("utf-8"), timeout=(20, 60))
+    if init_r.status_code not in (200, 201) or "Location" not in init_r.headers:
+        raise RuntimeError(f"Resumable init failed (HTTP {init_r.status_code}): {init_r.text[:220]}")
+    session_uri = init_r.headers["Location"]
+
+    chunk_size = 1024 * 1024  # 1 MB (exact multiple of 256 KB)
+    offset = 0
+    last_printed_pct = -10
+    retries = 0
+    max_retries = 12
+    sess = requests.Session()
+
+    with open(file_path, "rb") as f:
+        while offset < total_size:
+            f.seek(offset)
+            chunk = f.read(chunk_size)
+            if not chunk:
+                break
+            end_byte = offset + len(chunk) - 1
+            headers = {
+                "Content-Length": str(len(chunk)),
+                "Content-Type": "video/mp4",
+                "Content-Range": f"bytes {offset}-{end_byte}/{total_size}",
+            }
+            try:
+                r = sess.put(session_uri, headers=headers, data=chunk, allow_redirects=False, timeout=(25, 180))
+                if r.status_code in (200, 201):
+                    data = r.json()
+                    print(f"    -> Uploading {os.path.basename(file_path)}: 100%", flush=True)
+                    return data["id"]
+                if r.status_code == 308:
+                    retries = 0
+                    rng = r.headers.get("Range", "")
+                    m = re.search(r"bytes=0-(\d+)", rng)
+                    offset = int(m.group(1)) + 1 if m else (end_byte + 1)
+                    pct = int((offset / float(total_size)) * 100)
+                    if pct >= last_printed_pct + 10:
+                        print(f"    -> Uploading {os.path.basename(file_path)}: {pct}% ({offset//(1024*1024)}/{total_size//(1024*1024)} MB)", flush=True)
+                        last_printed_pct = pct
+                    continue
+                if r.status_code in (500, 502, 503, 504) and retries < max_retries:
+                    retries += 1
+                    wait = min(25, 3 * retries)
+                    print(f"    [RETRY {retries}/{max_retries}] HTTP {r.status_code}, probing offset in {wait}s...", flush=True)
+                    time.sleep(wait)
+                    probe = sess.put(session_uri, headers={"Content-Range": f"bytes */{total_size}"}, allow_redirects=False, timeout=(20, 45))
+                    if probe.status_code == 308:
+                        m = re.search(r"bytes=0-(\d+)", probe.headers.get("Range", ""))
+                        offset = int(m.group(1)) + 1 if m else 0
+                    continue
+                raise RuntimeError(f"Chunk upload failed HTTP {r.status_code}: {r.text[:220]}")
+            except requests.RequestException as ex:
+                if retries < max_retries:
+                    retries += 1
+                    wait = min(25, 3 * retries)
+                    print(f"    [NET RETRY {retries}/{max_retries}] {str(ex)[:90]} -> probing offset in {wait}s...", flush=True)
+                    time.sleep(wait)
+                    try:
+                        probe = sess.put(session_uri, headers={"Content-Range": f"bytes */{total_size}"}, allow_redirects=False, timeout=(20, 45))
+                        if probe.status_code in (200, 201):
+                            return probe.json()["id"]
+                        if probe.status_code == 308:
+                            m = re.search(r"bytes=0-(\d+)", probe.headers.get("Range", ""))
+                            offset = int(m.group(1)) + 1 if m else 0
+                    except Exception:
+                        pass
+                else:
+                    raise
+    raise RuntimeError("Upload loop ended without YouTube video ID")
+
+
+def relink_live_shorts_http(token, st, flagship_url, pub):
+    short_keys = ["Short_01_Sudden_Breakthrough_4D_MAX.mp4", "Short_13_Abundance_Magnet_4D_MAX.mp4"]
+    hdrs = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+    updated = 0
+    for sk in short_keys:
+        vid = (st.get("uploaded_files") or {}).get(sk)
+        if not vid:
+            continue
+        try:
+            g = requests.get(f"https://www.googleapis.com/youtube/v3/videos?part=snippet&id={vid}", headers=hdrs, timeout=20)
+            items = g.json().get("items") or []
+            if not items:
+                continue
+            snip = items[0]["snippet"]
+            snip["description"] = (
+                f"WATCH THE FULL 10-MINUTE 1080p 4D TESSERACT & 5D MOBIUS READING:\n{flagship_url}\n\n"
+                f"-- LIVE INTERACTIVE 4D TESSERACT & 5D MOBIUS TAROT PORTAL:\n{pub}/store\n\n"
+                f"-- ORDER YOUR CUSTOM PERSONALIZED 5D AURA READING ($49):\n{pub}/go/auravideo49?utm_source=yt_ultra_short&utm_medium=desc&utm_campaign={sk}\n\n"
+                f"-- $15 4D/5D CREATOR ASSET PACK (Tesseract + Mobius Loops & 2K Templates):\n{pub}/go/assetpack15?utm_source=yt_ultra_short&utm_medium=desc&utm_campaign={sk}\n\n"
+                f"-- $15/MO SOVEREIGN 5D MEMBER VAULT:\n{pub}/go/vaultsub15?utm_source=yt_ultra_short&utm_medium=desc&utm_campaign={sk}\n\n"
+                "Comment I CLAIM THIS 5D SHIFT below.\n"
+                "#Shorts #TarotReading #4DTesseract #5DMobius #OracleSystems"
+            )
+            p = requests.put("https://www.googleapis.com/youtube/v3/videos?part=snippet", headers=hdrs, data=json.dumps({"id": vid, "snippet": snip}).encode("utf-8"), timeout=25)
+            if p.status_code == 200:
+                updated += 1
+                print(f"  [SHORT RE-LINKED] https://youtu.be/{vid} -> now points straight to {flagship_url}")
+        except Exception as ex:
+            print(f"  [SHORT RE-LINK NOTE] {vid}: {str(ex)[:110]}")
+    return updated
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--thumbs-only", action="store_true", help="Retry pushing custom thumbnails onto already uploaded Ultra-HD full videos")
-    ap.add_argument("--skip-cleanup", action="store_true")
+    ap.add_argument("--thumbs-only", action="store_true")
     args = ap.parse_args()
 
     if not os.path.exists(TOK_P):
         print("[ERROR] config\\youtube_token.json not found!")
         return
 
-    yt = get_yt_client()
+    token = get_fresh_access_token()
     st = load_state()
     pub = get_pub_url()
 
-    # Exact Ultra-HD 4D/5D videos already rendered on disk (staying within 10,000 daily YouTube API quota units = max 4 uploads)
-    release_queue = [
-        {
-            "key": "Week_01_Sudden_Breakthrough_4D_MAX.mp4",
-            "path": os.path.join(FULL_DIR, "Week_01_Sudden_Breakthrough_4D_MAX.mp4"),
-            "is_short": False,
-            "title": "Sudden Breakthrough & Financial Shift | Full 10-Min 4D Tesseract & 5D Mobius Tarot Reading",
-            "thumb_keys": ["week_01", "sudden_breakthrough"],
-            "chapter_hint": "Week_01",
-            "tags": ["tarot reading", "timeless tarot", "4D tesseract", "5D mobius", "financial breakthrough", "Oracle Systems", "collective tarot"],
-        },
+    full_queue = [
         {
             "key": "Week_02_Silent_Abundance_Financial_Breakthrough_REAL_FULL.mp4",
             "path": os.path.join(FULL_DIR, "Week_02_Silent_Abundance_Financial_Breakthrough_REAL_FULL.mp4"),
-            "is_short": False,
             "title": "Silent Abundance & Financial Breakthrough | Full 4D/5D Living Tarot Reading (Timeless)",
             "thumb_keys": ["week_02", "silent_abundance"],
             "chapter_hint": "Week_02",
             "tags": ["tarot reading", "silent abundance", "financial breakthrough", "4D tesseract", "5D mobius", "Oracle Systems", "timeless tarot"],
         },
         {
-            "key": "Short_01_Sudden_Breakthrough_4D_MAX.mp4",
-            "path": os.path.join(SHORTS_DIR, "Short_01_Sudden_Breakthrough_4D_MAX.mp4"),
-            "is_short": True,
-            "title": "Sudden Breakthrough Unlocked | Live 4D Tesseract & 5D Mobius Tarot #Shorts",
-            "thumb_keys": ["short_01", "sudden_breakthrough"],
-            "chapter_hint": "",
-            "tags": ["Shorts", "TarotShorts", "4D tesseract", "5D mobius", "tarot reading", "Oracle Systems"],
-        },
-        {
-            "key": "Short_13_Abundance_Magnet_4D_MAX.mp4",
-            "path": os.path.join(SHORTS_DIR, "Short_13_Abundance_Magnet_4D_MAX.mp4"),
-            "is_short": True,
-            "title": "Abundance Magnet Activated | Living 3D Ray-Traced Tarot Reading #Shorts",
-            "thumb_keys": ["short_13", "abundance_magnet"],
-            "chapter_hint": "",
-            "tags": ["Shorts", "TarotShorts", "abundance tarot", "4D tesseract", "Oracle Systems"],
+            "key": "Week_01_Sudden_Breakthrough_4D_MAX.mp4",
+            "path": os.path.join(FULL_DIR, "Week_01_Sudden_Breakthrough_4D_MAX.mp4"),
+            "title": "Sudden Breakthrough & Financial Shift | Full 10-Min 4D Tesseract & 5D Mobius Tarot Reading",
+            "thumb_keys": ["week_01", "sudden_breakthrough"],
+            "chapter_hint": "Week_01",
+            "tags": ["tarot reading", "timeless tarot", "4D tesseract", "5D mobius", "financial breakthrough", "Oracle Systems", "collective tarot"],
         },
     ]
 
     if args.thumbs_only:
-        print("[THUMBS-ONLY] Retrying custom 2K->1080p thumbnails on uploaded Full Episodes...")
-        for item in release_queue:
-            if not item["is_short"] and item["key"] in st["uploaded_files"]:
-                vid = st["uploaded_files"][item["key"]]
-                ok, note = set_custom_thumbnail(yt, vid, item["thumb_keys"])
+        for item in full_queue:
+            vid = (st.get("uploaded_files") or {}).get(item["key"])
+            if vid:
+                ok, note = set_custom_thumbnail_http(token, vid, item["thumb_keys"])
                 print(f"  [{'PASS' if ok else 'NOTE'}] https://youtu.be/{vid} -> {note}")
         return
 
-    lines = ["# Oracle Systems LLC - Live Ultra-HD 4D/5D YouTube Publish Report", ""]
-    flagship_url = f"{pub}/store"
-    uploaded_now = []
+    lines = ["# Oracle Systems LLC - Full-Length 16:9 4D/5D YouTube Publish Report", ""]
+    flagship_url = ""
     needs_verify = False
+    uploaded_now = 0
 
-    # 1. Upload Full 16:9 Episodes first so Shorts can link straight to the brand-new 10-minute 4D/5D episode!
-    for item in release_queue:
+    for item in full_queue:
         if not os.path.exists(item["path"]):
-            print(f"[SKIP] Missing local render: {item['path']}")
+            print(f"[SKIP] Missing: {item['path']}")
             continue
-
-        if item["key"] in st["uploaded_files"]:
+        if item["key"] in st.get("uploaded_files", {}):
             vid = st["uploaded_files"][item["key"]]
-            print(f"[ALREADY LIVE] {item['key']} -> https://youtu.be/{vid}")
-            if not item["is_short"] and flagship_url == f"{pub}/store":
-                flagship_url = f"https://youtu.be/{vid}"
+            url = f"https://youtu.be/{vid}"
+            print(f"[ALREADY LIVE] {item['key']} -> {url}")
+            if "Week_01" in item["key"] or not flagship_url:
+                flagship_url = url
             continue
 
-        if item["is_short"]:
-            desc = (
-                f"WATCH THE FULL 10-MINUTE 1080p 4D TESSERACT & 5D MOBIUS READING:\n{flagship_url}\n\n"
-                f"-- LIVE INTERACTIVE 4D TESSERACT & 5D MOBIUS TAROT PORTAL:\n{pub}/store\n\n"
-                f"-- ORDER YOUR CUSTOM PERSONALIZED 5D AURA READING ($49):\n{pub}/go/auravideo49?utm_source=yt_ultra_short&utm_medium=desc&utm_campaign={item['key']}\n\n"
-                f"-- $15 4D/5D CREATOR ASSET PACK (Tesseract + Mobius Loops & 2K Templates):\n{pub}/go/assetpack15?utm_source=yt_ultra_short&utm_medium=desc&utm_campaign={item['key']}\n\n"
-                f"-- $15/MO SOVEREIGN 5D MEMBER VAULT:\n{pub}/go/vaultsub15?utm_source=yt_ultra_short&utm_medium=desc&utm_campaign={item['key']}\n\n"
-                "Comment I CLAIM THIS 5D SHIFT below.\n"
-                "#Shorts #TarotReading #4DTesseract #5DMobius #OracleSystems"
-            )
-        else:
-            chaps = load_chapters_for(item["chapter_hint"])
-            desc = (
-                f"{item['title']}\n"
-                "Full-length 1080p/30fps living 4D Tesseract and 5D Mobius ray-traced tarot reading with warm Irish studio narration.\n\n"
-                "CHAPTERS:\n"
-                f"{chaps}\n\n"
-                f"-- STEP INTO THE LIVE 4D TESSERACT & 5D MOBIUS TAROT PORTAL:\n{pub}/store\n\n"
-                f"-- ORDER YOUR CUSTOM PERSONALIZED 5D AURA READING ($49):\n{pub}/go/auravideo49?utm_source=yt_ultra_full&utm_medium=desc&utm_campaign={item['key']}\n\n"
-                f"-- $15 4D/5D CREATOR ASSET PACK (Loops + 2K QHD Templates):\n{pub}/go/assetpack15?utm_source=yt_ultra_full&utm_medium=desc&utm_campaign={item['key']}\n\n"
-                f"-- $15/MO SOVEREIGN 5D MEMBER VAULT:\n{pub}/go/vaultsub15?utm_source=yt_ultra_full&utm_medium=desc&utm_campaign={item['key']}\n\n"
-                f"-- $1,500 TURNKEY 4D/5D CREATOR STACK & $49,999 PRO_NODE:\n{pub}/go/fullstorefront?utm_source=yt_ultra_full&utm_medium=desc&utm_campaign={item['key']}\n\n"
-                "Comment I CLAIM THIS 5D ALIGNMENT below.\n"
-                "#TarotReading #TimelessTarot #4DTesseract #5DMobius #OracleSystems #Abundance"
-            )
+        upload_path = prepare_dsl_upload_file(item["path"], max_mb=140.0)
+        chaps = load_chapters_for(item["chapter_hint"])
+        desc = (
+            f"{item['title']}\n"
+            "Full-length 1080p/30fps living 4D Tesseract and 5D Mobius ray-traced tarot reading with warm Irish studio narration.\n\n"
+            "CHAPTERS:\n"
+            f"{chaps}\n\n"
+            f"-- STEP INTO THE LIVE 4D TESSERACT & 5D MOBIUS TAROT PORTAL:\n{pub}/store\n\n"
+            f"-- ORDER YOUR CUSTOM PERSONALIZED 5D AURA READING ($49):\n{pub}/go/auravideo49?utm_source=yt_ultra_full&utm_medium=desc&utm_campaign={item['key']}\n\n"
+            f"-- $15 4D/5D CREATOR ASSET PACK (Loops + 2K QHD Templates):\n{pub}/go/assetpack15?utm_source=yt_ultra_full&utm_medium=desc&utm_campaign={item['key']}\n\n"
+            f"-- $15/MO SOVEREIGN 5D MEMBER VAULT:\n{pub}/go/vaultsub15?utm_source=yt_ultra_full&utm_medium=desc&utm_campaign={item['key']}\n\n"
+            f"-- $1,500 TURNKEY 4D/5D CREATOR STACK & $49,999 PRO_NODE:\n{pub}/go/fullstorefront?utm_source=yt_ultra_full&utm_medium=desc&utm_campaign={item['key']}\n\n"
+            "Comment I CLAIM THIS 5D ALIGNMENT below.\n"
+            "#TarotReading #TimelessTarot #4DTesseract #5DMobius #OracleSystems #Abundance"
+        )
 
-        print(f"\n>>> [UPLOADING REAL ULTRA-HD 4D/5D VIDEO] {item['key']} ({os.path.getsize(item['path'])/(1024**2):.1f} MB)...")
+        print(f"\n>>> [PURE-HTTP RESUMABLE UPLOAD] {os.path.basename(upload_path)} ({os.path.getsize(upload_path)/(1024**2):.1f} MB)...")
         try:
-            vid = upload_video(yt, item["path"], item["title"], desc, item["tags"])
-            st["uploaded_files"][item["key"]] = vid
+            token = get_fresh_access_token()
+            vid = upload_video_requests_resumable(token, upload_path, item["title"], desc, item["tags"])
+            st.setdefault("uploaded_files", {})[item["key"]] = vid
             save_state(st)
             url = f"https://youtu.be/{vid}"
-            uploaded_now.append((item["key"], url, item["is_short"]))
-            if not item["is_short"] and flagship_url == f"{pub}/store":
+            uploaded_now += 1
+            if "Week_01" in item["key"] or not flagship_url:
                 flagship_url = url
-            print(f"  [LIVE ON YOUTUBE] {url}")
+            print(f"  [LIVE ON YOUTUBE VIDEOS TAB] {url}")
 
-            thumb_note = "Short auto-frame (real 4D/5D ray-traced card)"
-            if not item["is_short"]:
-                time.sleep(2)
-                ok_t, thumb_note = set_custom_thumbnail(yt, vid, item["thumb_keys"])
-                if "NEEDS_PHONE_VERIFY" in thumb_note:
-                    needs_verify = True
-                print(f"  [THUMBNAIL {'PASS' if ok_t else 'ACTION NEEDED'}] {thumb_note}")
-
-            lines.append(f"- **LIVE `{item['key']}`** -> {url} | Thumbnail: {thumb_note}")
+            time.sleep(2)
+            ok_t, thumb_note = set_custom_thumbnail_http(token, vid, item["thumb_keys"])
+            if "NEEDS_PHONE_VERIFY" in thumb_note:
+                needs_verify = True
+            print(f"  [THUMBNAIL {'PASS' if ok_t else 'ACTION NEEDED'}] {thumb_note}")
+            lines.append(f"- **LIVE 16:9 FULL `{item['key']}`** -> {url} | Thumbnail: {thumb_note}")
         except Exception as ex:
             print(f"  [UPLOAD ERROR] {item['key']}: {str(ex)[:220]}")
             lines.append(f"- **FAILED `{item['key']}`**: {str(ex)[:220]}")
 
-    # 2. Clean up old 0-5 view black-wireframe uploads so channel page ONLY showcases the new Ultra-HD 4D/5D videos!
-    keep_ids = set(st["uploaded_files"].values())
-    unlisted_cnt = 0
-    if not args.skip_cleanup:
-        print("\n>>> [CHANNEL CLEANUP] Unlisting old 0-5 view black wireframe uploads...")
-        unlisted_cnt = cleanup_old_wireframe_uploads(yt, st, keep_ids)
-
-    lines.append(f"\n- **Newly Published Ultra-HD 4D/5D Videos:** {len(uploaded_now)}")
-    lines.append(f"- **Old Black-Wireframe Videos Unlisted:** {unlisted_cnt}")
-    if needs_verify:
-        lines.append("- **ACTION FOR CUSTOM LONG-FORM THUMBNAILS:** Complete 15-second phone verification at https://www.youtube.com/verify then run `python .\\Modules\\publish_real_4d5d_youtube.py --thumbs-only`")
+    if flagship_url:
+        print(f"\n>>> [CROSS-LINKING LIVE SHORTS] Pointing Short_01 & Short_13 -> {flagship_url} ...")
+        relinked = relink_live_shorts_http(get_fresh_access_token(), st, flagship_url, pub)
+        lines.append(f"- **Live Shorts Cross-Linked to Flagship Full Episode:** {relinked} -> {flagship_url}")
 
     open(REP_OUT, "w", encoding="utf-8", newline="").write("\n".join(lines) + "\n")
-    print(f"\n[PUBLISH COMPLETE] Live Ultra-HD uploads: {len(uploaded_now)} | Old wireframes unlisted: {unlisted_cnt} | Report: {REP_OUT}")
+    print(f"\n[FULL-EPISODE PUBLISH COMPLETE] Newly Live Full Episodes: {uploaded_now} | Flagship: {flagship_url or 'pending'}")
     if needs_verify:
-        print("[THUMBNAIL ACTION] Verify your YouTube account once at https://www.youtube.com/verify then run:")
+        print("[THUMBNAIL ACTION] Verify once at https://www.youtube.com/verify then run:")
         print("  python .\\Modules\\publish_real_4d5d_youtube.py --thumbs-only")
 
 

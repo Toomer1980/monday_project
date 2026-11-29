@@ -1,0 +1,41 @@
+{
+  "published_full": [
+    "Week_01_Sudden_Breakthrough.mp4"
+  ],
+  "published_shorts": [
+    "Short_01_Sudden_Breakthrough.mp4",
+    "Short_02_Silent_Abundance.mp4",
+    "Short_09_Sudden_Windfall.mp4",
+    "Short_11_Karmic_Harvest.mp4"
+  ],
+  "uploaded_ids": {
+    "Short_02_Silent_Abundance": {
+      "video_id": "Wxxxgco7AX4",
+      "url": "https://youtu.be/Wxxxgco7AX4",
+      "type": "Short",
+      "theme": "Financial_Windfall",
+      "ab_variant": "B_AUTHORITY",
+      "privacy": "public",
+      "uploaded_utc": "2026-11-21T23:24:01.152525Z"
+    },
+    "Short_09_Sudden_Windfall": {
+      "video_id": "kBpD-10RNaQ",
+      "url": "https://youtu.be/kBpD-10RNaQ",
+      "type": "Short",
+      "theme": "Financial_Windfall",
+      "ab_variant": "A_URGENCY",
+      "privacy": "public",
+      "uploaded_utc": "2026-11-21T23:28:24.038192Z"
+    },
+    "Short_11_Karmic_Harvest": {
+      "video_id": "VTrX_5QQts8",
+      "url": "https://youtu.be/VTrX_5QQts8",
+      "type": "Short",
+      "theme": "Financial_Windfall",
+      "ab_variant": "C_CURIOSITY",
+      "privacy": "public",
+      "uploaded_utc": "2026-11-22T03:37:30.899300Z"
+    }
+  },
+  "last_updated": "2026-11-22T03:37:30.899300Z"
+}

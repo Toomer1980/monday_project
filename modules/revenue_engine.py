@@ -1,3 +1,16 @@
+import os
+
+def _get_live_base_url():
+    for p in (
+        os.path.join(os.path.dirname(os.path.dirname(__file__)), "config", "public_url.txt"),
+        os.path.join(os.path.dirname(os.path.dirname(__file__)), "public_url.txt"),
+        os.path.join(os.path.dirname(os.path.dirname(__file__)), "tunnel_url.txt"),
+    ):
+        if os.path.exists(p):
+            u = open(p, "r", encoding="utf-8").read().strip().rstrip("/")
+            if u.startswith("http"): return u
+    return os.environ.get("PUBLIC_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+
 import os, sys, uuid, json, zipfile, logging
 from datetime import datetime
 BASE = "C:/Users/toome/Desktop/SovereignCore"
@@ -39,3 +52,32 @@ def process_successful_checkout(sess):
     build_customer_bundle(info)
     logging.info(f"[REVENUE ENGINE] Fulfilled {prod['name']} (${amt/100:.2f}) | Key: {lkey}")
     return info
+
+import smtplib as _smtplib, threading as _threading
+from email.message import EmailMessage as _EmailMessage
+def _send_license_email(info):
+    try:
+        env = {}
+        if os.path.exists(".env"):
+            for ln in open(".env", encoding="utf-8", errors="ignore"):
+                if "=" in ln and not ln.strip().startswith("#"):
+                    k, v = ln.strip().split("=", 1)
+                    env[k.strip()] = v.strip()
+        pw = env.get("SMTP_PASS", "")
+        user = env.get("SMTP_USER", "Toomer1980@gmail.com")
+        if "your_" in user: user = "Toomer1980@gmail.com"
+        to_addr = info.get("email", "Toomer1980@gmail.com")
+        if not pw or "your_" in pw: return
+        msg = _EmailMessage()
+        msg["Subject"] = f"Oracle Systems LLC - License & Download ({info.get('product_name', 'Order')})"
+        msg["From"] = user
+        msg["To"] = to_addr
+        tok = info.get("download_token", "")
+        lic = info.get("license_key", "")
+        body = f"Thank you for your purchase from Oracle Systems LLC.\n\nProduct: {info.get('product_name')}\nLicense Key: {lic}\nDownload Token: {tok}\n\nAccess your instant download portal here:\n{_get_live_base_url()}/portal?token={tok}\n"
+        msg.set_content(body)
+        with _smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=10) as s:
+            s.login(user, pw)
+            s.send_message(msg)
+    except Exception:
+        pass

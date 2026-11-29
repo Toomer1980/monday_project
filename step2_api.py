@@ -24,7 +24,7 @@ def is_real_key(k):
     return bool(k and k.startswith("sk_live_") and "YOUR_" not in k)
 
 def get_readiness():
-    sk = vault.get_secret("STRIPE_SECRET_KEY") or ""
+    sk = json.load(open('C:/Users/toome/Desktop/SovereignCore/.stripe_env.json'))['STRIPE_SECRET_KEY'] or ""
     su = vault.get_secret("SMTP_USER") or ""
     sp = vault.get_secret("SMTP_PASS") or ""
     return {
@@ -105,7 +105,7 @@ def api_checkout():
     sku = d.get("sku", "pro_node")
     em = (d.get("email") or "client@oraclesystems.io").strip()
     pr = revenue_engine.CATALOG.get(sku, revenue_engine.CATALOG["pro_node"])
-    sk = vault.get_secret("STRIPE_SECRET_KEY") or ""
+    sk = json.load(open('C:/Users/toome/Desktop/SovereignCore/.stripe_env.json'))['STRIPE_SECRET_KEY'] or ""
     if not is_real_key(sk):
         ev = {"id": f"ord_{int(time.time())}", "amount_total": pr["price_cents"],
               "customer_details": {"email": em}, "metadata": {"sku": sku, "email": em}}
@@ -115,7 +115,7 @@ def api_checkout():
     stripe.api_key = sk
     bu = request.host_url.rstrip("/")
     s = stripe.checkout.Session.create(
-        payment_method_types=["card"], customer_email=em, mode="payment",
+         customer_email=em, mode="payment",
         line_items=[{"price_data": {"currency": "usd", "unit_amount": pr["price_cents"],
                      "product_data": {"name": pr["name"]}}, "quantity": 1}],
         metadata={"sku": sku, "email": em},
