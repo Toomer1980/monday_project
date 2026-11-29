@@ -591,6 +591,9 @@ def _oracle_inject_store_router(resp):
 
 
 
+
+
+
 # === ORACLE_4D_STOREFRONT_HOOK_START ===
 @app.before_request
 def _oracle_handle_fast_cash_tiers():
