@@ -136,3 +136,7 @@ data/*.sqlite*
 data/*.jsonl
 static/audio/
 static/card_voices/*.raw.mp3
+backups/
+deliverables/
+data/*.json
+data/*.csv
