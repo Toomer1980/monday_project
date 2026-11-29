@@ -1,0 +1,26 @@
+{
+  "local": "2026-11-29 05:10:45",
+  "utc": "2026-11-29T10:10:45Z",
+  "files": [
+    {
+      "file": ".env",
+      "stored_as": ".env",
+      "sha256_16": "c0b979efe61dbe47"
+    },
+    {
+      "file": "config/merch_catalog.json",
+      "stored_as": "config_merch_catalog.json",
+      "sha256_16": "30be05d58b7c8c20"
+    },
+    {
+      "file": "config/public_url.txt",
+      "stored_as": "config_public_url.txt",
+      "sha256_16": "32e43c973be0b636"
+    },
+    {
+      "file": "data/b2b_prospects_verified.csv",
+      "stored_as": "data_b2b_prospects_verified.csv",
+      "sha256_16": "ec54a76bf29b1715"
+    }
+  ]
+}

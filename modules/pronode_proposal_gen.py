@@ -1,4 +1,4 @@
-﻿import datetime as dt
+import datetime as dt
 import os
 import re
 import sqlite3
@@ -14,13 +14,11 @@ os.makedirs(OUT_DIR, exist_ok=True)
 def ensure_fpdf():
     try:
         from fpdf import FPDF
-from fpdf.enums import XPos, YPos  # noqa
         return True
     except ImportError:
         subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "fpdf2"], check=False)
         try:
             from fpdf import FPDF
-from fpdf.enums import XPos, YPos  # noqa
             return True
         except ImportError:
             return False
@@ -60,7 +58,6 @@ def generate_proposal_pdf(company, contact, email):
 
     if ensure_fpdf():
         from fpdf import FPDF
-from fpdf.enums import XPos, YPos
         pdf = FPDF()
         pdf.set_auto_page_break(auto=True, margin=16)
         pdf.add_page()
