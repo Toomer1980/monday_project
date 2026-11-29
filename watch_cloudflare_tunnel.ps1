@@ -15,7 +15,7 @@ $StartPs    = "$ProjectDir\start_cloudflare_tunnel.ps1"
 
 function Write-WLog([string]$msg, [string]$col = "Gray") {
     $ln = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') [CF-WATCH] $msg"
-    Add-Content -Path $LogFile -Value $ln
+    try { Add-Content -Path $LogFile -Value $ln -ErrorAction SilentlyContinue } catch {}
     Write-Host $ln -ForegroundColor $col
 }
 
