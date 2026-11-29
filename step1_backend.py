@@ -1,7 +1,7 @@
 import os, sys
 
-CORE = r"C:\Users\toome\Desktop\SovereignCore"
-PROJ = r"C:\Users\toome\monday_project"
+CORE = r"C:\\Users\toome\\Desktop\\SovereignCore"
+PROJ = r"C:\\Users\toome\\monday_project"
 for b in [CORE, PROJ]:
     for s in ["data", "data/backups", "data/reports", "data/assets", "config", "modules", "logs", ".github/workflows"]:
         os.makedirs(os.path.join(b, s), exist_ok=True)
@@ -14,7 +14,7 @@ def wboth(rel, txt):
 wboth("modules/db.py", '''
 import os, json, sqlite3
 from datetime import datetime
-BASE_DIR = r"C:\Users\toome\Desktop\SovereignCore" if os.name == "nt" and os.path.exists(r"C:\Users\toome\Desktop\SovereignCore") else os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+BASE_DIR = r"C:\\Users\toome\\Desktop\\SovereignCore" if os.name == "nt" and os.path.exists(r"C:\\Users\toome\\Desktop\\SovereignCore") else os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DB_PATH = os.path.join(BASE_DIR, "data", "sovereign_tasks.db")
 def get_connection():
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
@@ -105,7 +105,7 @@ wboth("modules/revenue_engine.py", '''
 import os, sys, uuid, json, zipfile, logging, smtplib
 from email.message import EmailMessage
 from datetime import datetime
-BASE_DIR = r"C:\Users\toome\Desktop\SovereignCore" if os.name == "nt" and os.path.exists(r"C:\Users\toome\Desktop\SovereignCore") else os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+BASE_DIR = r"C:\\Users\toome\\Desktop\\SovereignCore" if os.name == "nt" and os.path.exists(r"C:\\Users\toome\\Desktop\\SovereignCore") else os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.append(os.path.join(BASE_DIR, "modules"))
 import db, vault
 ASSET_DIR = os.path.join(BASE_DIR, "data", "assets")
