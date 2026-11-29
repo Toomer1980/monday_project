@@ -1,52 +1,34 @@
 {
-  "updated_utc": "2026-11-29T10:40:14.184440Z",
-  "brand": "Oracle Systems LLC // Sovereign 4D/5D Merch",
-  "print_ready_dir": "C:\\Users\\toome\\Desktop\\SovereignCore\\deliverables\\merch_print_ready",
+  "updated_utc": "2026-11-29T13:20:09Z",
+  "brand": "Oracle Systems LLC",
   "skus": [
     {
       "sku": "ORC-TEE-SOFT",
-      "name": "The Sun 4D Softstyle Unisex Tee",
+      "name": "4D Softstyle Unisex Tee",
       "base_cost_usd": 5.14,
       "retail_usd": 34.99,
-      "gross_margin_pct": 81.5,
-      "artwork": "ORC_TEE_The_Sun_3600x4800_300DPI.png",
-      "supplier_url": "https://www.vistaprint.com/clothing-bags/t-shirts/gildan-r-softstyle-r-unisex-t-shirt"
+      "url": "https://www.vistaprint.com/clothing-bags/t-shirts/gildan-r-softstyle-r-unisex-t-shirt"
     },
     {
       "sku": "ORC-TEE-PREM",
-      "name": "The Magician Bella+Canvas Ultra-Soft Tee",
+      "name": "Bella+Canvas Ultra-Soft Tee",
       "base_cost_usd": 8.53,
       "retail_usd": 39.99,
-      "gross_margin_pct": 75.0,
-      "artwork": "ORC_TEE_The_Magician_3600x4800_300DPI.png",
-      "supplier_url": "https://www.vistaprint.com/clothing-bags/t-shirts/bella-canvas-r-ultra-soft-jersey-unisex-t-shirt"
-    },
-    {
-      "sku": "ORC-TEE-BLK",
-      "name": "Wheel of Fortune Obsidian Black Tee",
-      "base_cost_usd": 9.02,
-      "retail_usd": 42.0,
-      "gross_margin_pct": 74.9,
-      "artwork": "ORC_HOODIE_Wheel_Of_Fortune_3600x4800_300DPI.png",
-      "supplier_url": "https://www.vistaprint.com/clothing-bags/t-shirts/soft-touch-mens-t-shirt"
+      "url": "https://www.vistaprint.com/clothing-bags/t-shirts/bella-canvas-r-ultra-soft-jersey-unisex-t-shirt"
     },
     {
       "sku": "ORC-MUG-11W",
-      "name": "The World 11oz 4D Collector Mug",
+      "name": "11oz Custom Ceramic Mug",
       "base_cost_usd": 2.51,
       "retail_usd": 19.99,
-      "gross_margin_pct": 83.0,
-      "artwork": "ORC_MUG_The_World_Wrap_2475x1155_300DPI.png",
-      "supplier_url": "https://www.vistaprint.com/photo-gifts/personalized-mugs"
+      "url": "https://www.vistaprint.com/photo-gifts/personalized-mugs"
     },
     {
       "sku": "ORC-MUG-11B",
-      "name": "Sovereign Obsidian 11oz Black Mug",
+      "name": "11oz Traditional Black Mug",
       "base_cost_usd": 4.2,
       "retail_usd": 24.99,
-      "gross_margin_pct": 79.1,
-      "artwork": "ORC_MUG_The_World_Wrap_2475x1155_300DPI.png",
-      "supplier_url": "https://www.vistaprint.com/promotional-products/drinkware/mugs/11-oz-traditional-ceramic-coffee-mugs"
+      "url": "https://www.vistaprint.com/promotional-products/drinkware/mugs/11-oz-traditional-ceramic-coffee-mugs"
     }
   ]
 }

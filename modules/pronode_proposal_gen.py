@@ -66,11 +66,11 @@ def generate_proposal_pdf(company, contact, email):
         pdf.set_text_color(250, 204, 21)
         pdf.set_font("Helvetica", "B", 18)
         pdf.set_xy(14, 10)
-        pdf.cell(0, 8, "ORACLE SYSTEMS LLC // PRO_NODE EXECUTIVE PROPOSAL", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        pdf.cell(0, 8, "ORACLE SYSTEMS LLC // PRO_NODE EXECUTIVE PROPOSAL", new_x=10, new_y=10)
         pdf.set_text_color(186, 230, 253)
         pdf.set_font("Helvetica", "", 10)
         pdf.set_x(14)
-        pdf.cell(0, 6, f"Prepared for {company} ({contact})  |  {today}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        pdf.cell(0, 6, f"Prepared for {company} ({contact})  |  {today}", new_x=10, new_y=10)
 
         pdf.set_y(44)
         pdf.set_text_color(20, 24, 38)
@@ -84,7 +84,7 @@ def generate_proposal_pdf(company, contact, email):
         ]:
             pdf.set_font("Helvetica", "B", 13)
             pdf.set_text_color(15, 35, 80)
-            pdf.cell(0, 8, title, new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+            pdf.cell(0, 8, title, new_x=10, new_y=10)
             pdf.set_font("Helvetica", "", 10.5)
             pdf.set_text_color(35, 40, 52)
             pdf.multi_cell(0, 6, body)
@@ -111,5 +111,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-

@@ -1,3 +1,9 @@
+def safe_item(seq, idx, default=None):
+    try:
+        return seq[idx]
+    except (IndexError, KeyError, TypeError):
+        return default
+
 import datetime as dt
 import json
 import os
@@ -16,8 +22,8 @@ def load_json(p, default):
 
 
 def main():
-    pdir = sys.argv[1]
-    snap_p = sys.argv[2]
+    pdir = safe_item(sys.argv, 1, "")
+    snap_p = (sys.argv[2] if len(sys.argv) > 2 else "")
 
     sdata = load_json(snap_p, {})
     yt_a  = load_json(os.path.join(pdir, "data", "youtube_analytics.json"), {})

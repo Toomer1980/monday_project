@@ -218,7 +218,7 @@ def run_reconciliation():
     if live_api and live_api.get("charge_count", 0) > 0:
         verified_tx_count = int(live_api["charge_count"])
         verified_gross = float(live_api["charges_gross_usd"])
-        verified_fees = float(live_api["charges_fees_usd"])
+        verified_fees = float(live_api.get("charges_fees_usd", 0.0))
         verified_net = float(live_api["charges_net_usd"])
         max_single_payment = float(live_api.get("max_single_charge_usd", verified_gross))
         stripe_available_usd = float(live_api.get("available_usd", 0.0))

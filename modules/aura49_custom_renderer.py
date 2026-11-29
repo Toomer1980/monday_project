@@ -1,3 +1,9 @@
+def safe_item(seq, idx, default=None):
+    try:
+        return seq[idx]
+    except (IndexError, KeyError, TypeError):
+        return default
+
 import base64
 import datetime as dt
 import json
@@ -213,8 +219,8 @@ def render_custom_aura_mp4(pdir, customer_name, focus_topic, order_id, duration_
 
 
 def main():
-    pdir = sys.argv[1]
-    cfg = json.loads(base64.b64decode(sys.argv[2]).decode("utf-8"))
+    pdir = safe_item(sys.argv, 1, "")
+    cfg = json.loads(base64.b64decode((sys.argv[2] if len(sys.argv) > 2 else "")).decode("utf-8"))
     state_p = os.path.join(pdir, "data", "aura49_fulfillment_state.json")
     state = {"fulfilled_orders": {}}
     if os.path.exists(state_p):

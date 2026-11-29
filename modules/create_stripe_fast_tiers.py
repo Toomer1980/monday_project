@@ -1,6 +1,12 @@
+def safe_item(seq, idx, default=None):
+    try:
+        return seq[idx]
+    except (IndexError, KeyError, TypeError):
+        return default
+
 import base64, json, os, sys, urllib.error, urllib.parse, urllib.request
 
-pdir = sys.argv[1]
+pdir = safe_item(sys.argv, 1, "")
 tpath = os.path.join(pdir, "config", "stripe_new_tiers.json")
 tiers = {"assetpack15": "", "vaultsub15": ""}
 if os.path.exists(tpath):
