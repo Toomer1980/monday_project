@@ -6,34 +6,83 @@ from flask import Flask, Response, jsonify, request
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CATALOG_PATH = os.path.join(BASE_DIR, "data", "revenue_streams_10_catalog.json")
-ENV_PATH = os.path.join(BASE_DIR, ".env")
-PUBLIC_URL_PATH = os.path.join(BASE_DIR, "config", "public_url.txt")
 B2B_LEADS_PATH = os.path.join(BASE_DIR, "data", "verified_b2b_agency_leads.json")
 DRAFTS_DIR = os.path.join(BASE_DIR, "deliverables", "b2b_drafts")
 
 app = Flask(__name__)
 
 
-def load_env_key(key_name: str) -> str:
-    val = os.environ.get(key_name, "").strip()
-    if val:
-        return val
-    if os.path.exists(ENV_PATH):
-        for ln in open(ENV_PATH, encoding="utf-8-sig", errors="replace").read().splitlines():
-            ln = ln.strip()
-            if not ln or ln.startswith("#") or "=" not in ln:
-                continue
-            k, v = ln.split("=", 1)
-            if k.strip() == key_name:
-                return v.strip().strip('"').strip("'")
-    return ""
+def _extract_sk_from_obj(obj):
+    live_hit, test_hit = "", ""
+    if isinstance(obj, dict):
+        for v in obj.values():
+            l, t = _extract_sk_from_obj(v)
+            live_hit = live_hit or l
+            test_hit = test_hit or t
+    elif isinstance(obj, list):
+        for item in obj:
+            l, t = _extract_sk_from_obj(item)
+            live_hit = live_hit or l
+            test_hit = test_hit or t
+    elif isinstance(obj, str):
+        s = obj.strip().strip('"').strip("'")
+        if s.startswith("sk_live_") and len(s) > 20:
+            live_hit = s
+        elif s.startswith("sk_test_") and len(s) > 20:
+            test_hit = s
+    return live_hit, test_hit
+
+
+def load_stripe_key():
+    # Priority: live key first, then test key, across env vars, .env files, and .stripe_env.json
+    candidates = []
+    for k in ("STRIPE_SECRET_KEY", "STRIPE_API_KEY", "STRIPE_LIVE_KEY", "STRIPE_LIVE_SECRET_KEY"):
+        v = os.environ.get(k, "").strip()
+        if v.startswith(("sk_live_", "sk_test_")):
+            candidates.append((v, f"env:{k}"))
+
+    for rel in (".stripe_env.json", "config/stripe_env.json", "config/stripe.json"):
+        fp = os.path.join(BASE_DIR, rel)
+        if os.path.exists(fp):
+            try:
+                obj = json.load(open(fp, encoding="utf-8-sig", errors="replace"))
+                l, t = _extract_sk_from_obj(obj)
+                if l:
+                    candidates.append((l, rel))
+                if t:
+                    candidates.append((t, rel))
+            except Exception:
+                pass
+
+    for rel in (".env", "(2).env", "env.txt"):
+        fp = os.path.join(BASE_DIR, rel)
+        if os.path.exists(fp):
+            for ln in open(fp, encoding="utf-8-sig", errors="replace").read().splitlines():
+                ln = ln.strip()
+                if not ln or ln.startswith("#") or "=" not in ln:
+                    continue
+                _, v = ln.split("=", 1)
+                v = v.strip().strip('"').strip("'")
+                if v.startswith(("sk_live_", "sk_test_")) and len(v) > 20:
+                    candidates.append((v, rel))
+
+    for val, src in candidates:
+        if val.startswith("sk_live_"):
+            return val, "LIVE", src
+    for val, src in candidates:
+        if val.startswith("sk_test_"):
+            return val, "TEST", src
+    return "", "UNCONFIGURED", "none"
 
 
 def get_public_base_url() -> str:
-    if os.path.exists(PUBLIC_URL_PATH):
-        u = open(PUBLIC_URL_PATH, encoding="utf-8-sig", errors="replace").read().strip().rstrip("/")
-        if u.startswith("http"):
-            return u
+    url_re = re.compile(r"^https?://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?::\d+)?(?:/[^\s]*)?$")
+    for rel in ("CURRENT_STORE_URL.txt", "config/public_url.txt"):
+        fp = os.path.join(BASE_DIR, rel)
+        if os.path.exists(fp):
+            u = open(fp, encoding="utf-8-sig", errors="replace").read().strip().rstrip("/")
+            if url_re.match(u):
+                return re.sub(r"/(?:store|catalog|portal|dashboard)$", "", u)
     return "http://127.0.0.1:8010"
 
 
@@ -41,22 +90,22 @@ def load_catalog() -> dict:
     return json.load(open(CATALOG_PATH, encoding="utf-8-sig"))
 
 
-
 @app.route("/favicon.ico")
 def favicon():
     svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#030712"/><circle cx="32" cy="32" r="20" fill="none" stroke="#34d399" stroke-width="5"/></svg>'
     return Response(svg, mimetype="image/svg+xml")
 
+
 @app.route("/api/streams/status")
 def api_status():
     cat = load_catalog()
-    sk = load_env_key("STRIPE_SECRET_KEY")
-    mode = "LIVE" if sk.startswith("sk_live_") else ("TEST" if sk.startswith("sk_test_") else "UNCONFIGURED")
+    _, mode, src = load_stripe_key()
     return jsonify({
         "org": cat.get("org"),
         "port": 8010,
         "streams_count": len(cat.get("streams") or []),
         "stripe_key_mode": mode,
+        "stripe_key_source": src,
         "public_url": get_public_base_url(),
         "ts_utc": datetime.now(timezone.utc).isoformat(),
     })
@@ -77,9 +126,9 @@ def api_checkout():
     if not item:
         return jsonify({"ok": False, "error": f"Unknown SKU: {sku}"}), 404
 
-    sk = load_env_key("STRIPE_SECRET_KEY")
-    if not sk or not sk.startswith("sk_"):
-        return jsonify({"ok": False, "error": "STRIPE_SECRET_KEY not configured in .env"}), 400
+    sk, mode, _ = load_stripe_key()
+    if not sk:
+        return jsonify({"ok": False, "error": "No Stripe key found in env, .env, or .stripe_env.json"}), 400
 
     try:
         import stripe
@@ -104,7 +153,13 @@ def api_checkout():
             kwargs["customer_email"] = email
 
         sess = stripe.checkout.Session.create(**kwargs)
-        return jsonify({"ok": True, "checkout_url": sess.url, "session_id": sess.id, "sku": sku})
+        return jsonify({
+            "ok": True,
+            "mode": mode,
+            "checkout_url": sess.url,
+            "session_id": sess.id,
+            "sku": sku,
+        })
     except Exception as ex:
         return jsonify({"ok": False, "error": str(ex)}), 500
 
@@ -118,6 +173,7 @@ def api_b2b_drafts():
     leads = b2b.get("direct_email_leads") or []
     created = []
     pub = get_public_base_url()
+    outreach_url = pub if "127.0.0.1" not in pub else "https://oraclesystemsllc.com"
     for idx, lead in enumerate(leads[:10], 1):
         agency = lead.get("agency") or lead.get("name") or lead.get("company") or f"Agency_{idx:02d}"
         email = lead.get("email") or lead.get("direct_email") or ""
@@ -133,22 +189,23 @@ def api_b2b_drafts():
             "- M.O.N.D.A.Y. Team Operations Workspace ($499/mo)\n"
             "- Done-For-You Autonomous AI & Stripe Fulfillment Build ($3,500)\n"
             "- White-Label SovereignCore Agency Reseller License ($7,500)\n\n"
-            f"Catalog & details: {pub}/catalog\n\n"
+            f"Catalog & details: {outreach_url}/catalog\n\n"
             "Open to a 10-minute walkthrough this week?\n\n"
             "Best,\nThomas Toomer II\nOracle Systems LLC\nToomer1980@gmail.com\n"
         )
         with open(fp, "w", encoding="utf-8", newline="\n") as f:
             f.write(body)
         created.append({"agency": agency, "email": email, "file": os.path.relpath(fp, BASE_DIR)})
-    return jsonify({"ok": True, "drafts_created": len(created), "files": created})
+    return jsonify({"ok": True, "drafts_created": len(created), "outreach_url": outreach_url, "files": created})
 
 
 @app.route("/")
 @app.route("/catalog")
 def web_catalog():
     cat = load_catalog()
-    sk = load_env_key("STRIPE_SECRET_KEY")
-    stripe_badge = "STRIPE LIVE" if sk.startswith("sk_live_") else ("STRIPE TEST" if sk.startswith("sk_test_") else "STRIPE KEY MISSING")
+    _, mode, _ = load_stripe_key()
+    stripe_badge = f"STRIPE {mode}"
+    badge_color = "#34d399" if mode == "LIVE" else ("#f59e0b" if mode == "TEST" else "#f87171")
     cards = []
     for s in cat.get("streams", []):
         amt = s["price_cents"] / 100.0
@@ -184,7 +241,7 @@ def web_catalog():
 </head>
 <body>
   <div class="top">
-    <div><b style="color:#34d399;font-size:16px;">ORACLE SYSTEMS LLC // 10-STREAM REVENUE HUB</b> <span style="margin-left:10px;color:#38bdf8;font-size:12px;">[{stripe_badge}]</span></div>
+    <div><b style="color:#34d399;font-size:16px;">ORACLE SYSTEMS LLC // 10-STREAM REVENUE HUB</b> <span style="margin-left:10px;color:{badge_color};font-size:12px;font-weight:bold;">[{stripe_badge}]</span></div>
     <div>
       <input id="custEmail" placeholder="Customer email (optional)" value="Toomer1980@gmail.com" />
       <button style="background:#0284c7;margin-left:8px;" onclick="genDrafts()">Generate 10 B2B Drafts</button>
@@ -213,7 +270,7 @@ async function genDrafts() {{
   el.textContent = 'Generating B2B outreach drafts from verified_b2b_agency_leads.json...';
   const r = await fetch('/api/streams/generate-b2b-drafts', {{ method: 'POST' }});
   const j = await r.json();
-  el.textContent = j.ok ? ('Created ' + j.drafts_created + ' B2B drafts in deliverables/b2b_drafts/') : ('Error: ' + j.error);
+  el.textContent = j.ok ? ('Created ' + j.drafts_created + ' B2B drafts -> ' + j.outreach_url + '/catalog') : ('Error: ' + j.error);
 }}
 </script>
 </body>
