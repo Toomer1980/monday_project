@@ -31,6 +31,12 @@ SERVICES = [
         "script": os.path.join(BASE_DIR, "Modules", "monday_holo_entity.py"),
         "cmd": [sys.executable, os.path.join(BASE_DIR, "Modules", "monday_holo_entity.py")],
     },
+    {
+        "name": "revenue_streams_hub",
+        "health_url": "http://127.0.0.1:8010/api/streams/status",
+        "script": os.path.join(BASE_DIR, "modules", "revenue_streams_hub.py"),
+        "cmd": [sys.executable, os.path.join(BASE_DIR, "modules", "revenue_streams_hub.py")],
+    },
 ]
 
 
