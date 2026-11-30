@@ -313,7 +313,7 @@ def api_status():
     return jsonify(
         {
             "entity": "M.O.N.D.A.Y.",
-            "version": "4.0",
+            "version": "4.1",
             "renderer": "WebGL2 GLSL 300 es // 3D-10D Dekeract + Mobius + 2.5D Depth-Parallax Face + Optical Bloom",
             "dimensions_supported": [3, 4, 5, 6, 7, 8, 9, 10],
             "custom_avatar_loaded": os.path.exists(AVATAR_PATH),
@@ -496,7 +496,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>M.O.N.D.A.Y. v4.0 // WebGL2 GPU Hologram Superposition</title>
+<title>M.O.N.D.A.Y. v4.1 // WebGL2 GPU Hologram Superposition</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -606,6 +606,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
     color: #6ee7b7;
     border-color: #34d399;
   }
+  .stage.clean-hud .hud-top, .stage.clean-hud .hud-bottom { opacity: 0.05; transition: opacity 0.25s ease; }
+  .stage.clean-hud .hud-top:hover, .stage.clean-hud .hud-bottom:hover { opacity: 1.0; }
   canvas { width: 100%; height: 100%; display: block; cursor: grab; }
   canvas:active { cursor: grabbing; }
   .panel {
@@ -683,7 +685,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <body>
   <div class="stage" id="stageWrap">
     <div class="hud-top">
-      <div class="badge">M.O.N.D.A.Y. v4.0 // <span id="dimLabel" style="color:#38bdf8">4D TESSERACT</span> <span id="shaderTag" style="color:#f472b6">[SUPERPOSITION]</span></div>
+      <div class="badge">M.O.N.D.A.Y. v4.1 // <span id="dimLabel" style="color:#38bdf8">4D TESSERACT</span> <span id="shaderTag" style="color:#f472b6">[SUPERPOSITION]</span></div>
       <div class="badge" id="geoStats">WebGL2 GPU // Initializing...</div>
     </div>
     <canvas id="glcanvas"></canvas>
@@ -694,6 +696,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         <button class="mode-btn toggle-on" id="togSuperpos">SUPERPOS: ON</button>
         <button class="mode-btn toggle-on" id="togEntity">FACE CORE: ON</button>
         <button class="mode-btn toggle-on" id="togBloom">GPU BLOOM: ON</button>
+        <button class="mode-btn" id="togCleanHud" title="Fade controls until hover (Hotkey: H)">CLEAN HUD</button>
         <button class="mode-btn" id="uploadAvatarBtn" style="border-color:#f472b6;color:#fbcfe8;">LOAD AVATAR</button>
         <button class="mode-btn" id="clearAvatarBtn" style="display:none;">3D SDF BUST</button>
         <input type="file" id="avatarFile" accept="image/*" style="display:none;" />
@@ -742,7 +745,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
 <script>
 // ============================================================================
-// M.O.N.D.A.Y. v4.0 // HARDWARE WEBGL2 GLSL 300 ES HOLOGRAM ENGINE
+// M.O.N.D.A.Y. v4.1 // HARDWARE WEBGL2 GLSL 300 ES HOLOGRAM ENGINE
 // ============================================================================
 const canvas = document.getElementById("glcanvas");
 const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
@@ -1009,8 +1012,8 @@ vec3 paletteColor(float t, int mode) {
 // Live 2.5D Depth-Displaced Holographic Portrait Shader (for uploaded flagship face)
 vec3 renderAvatarHologram(vec2 p) {
   float hover = sin(uTime * 1.9) * 0.018;
-  vec2 center = vec2(0.0, 0.07 + hover);
-  float scale = 0.68 * uZoom * (1.0 + uPulse * 0.032);
+  vec2 center = vec2(0.0, 0.135 + hover);
+  float scale = 0.62 * uZoom * (1.0 + sin(uTime * 1.55) * 0.008 + uPulse * 0.026);
   vec2 lp = (p - center) / scale;
   float r2 = dot(lp, lp);
   if (r2 > 1.15) return vec3(0.0);
@@ -1086,7 +1089,7 @@ vec3 renderAvatarHologram(vec2 p) {
 // Fallback Real-Time Raymarched 3D Sculpted Holographic Entity
 vec3 renderSdfBust(vec2 p) {
   vec3 ro = vec3(0.0, 0.02, 2.45 / uZoom);
-  vec3 rd = normalize(vec3(p.x, p.y - 0.04, -1.55));
+  vec3 rd = normalize(vec3(p.x, p.y - 0.11, -1.68));
 
   float yaw = -(uYaw * 0.75 + uMouse.x * 0.38 + sin(uTime * 0.55) * 0.14);
   float pitch = -(uPitch * 0.45 + uMouse.y * 0.18);
@@ -1111,8 +1114,10 @@ vec3 renderSdfBust(vec2 p) {
   float spec = pow(max(dot(reflect(-normalize(vec3(0.4, 0.7, 0.9)), n), -rd), 0.0), 18.0);
 
   // Flowing 3D neural circuit veins etched across the bust
-  float cGrid = abs(sin(lp.x * 38.0 + sin(lp.y * 16.0 - uTime * 1.4)) * cos(lp.y * 44.0 - uTime * 2.1));
-  float circuits = smoothstep(0.86, 0.99, cGrid);
+  vec2 cg = abs(fract(vec2(lp.x * 11.5 + sin(lp.y * 5.0) * 0.22, lp.y * 11.5 - uTime * 0.35)) - 0.5);
+  float traceLine = smoothstep(0.042, 0.010, min(cg.x, cg.y));
+  float pulseNode = smoothstep(0.052, 0.014, length(cg)) * (0.5 + 0.5 * sin(uTime * 4.0 + lp.y * 12.0));
+  float circuits = traceLine * 0.48 + pulseNode * 0.72;
   float scan = 0.78 + 0.22 * sin(lp.y * 140.0 - uTime * 8.0);
 
   // Glowing irises inside the sculpted eye sockets
@@ -1141,14 +1146,14 @@ void main() {
   vec3 col = bg;
 
   // Perspective Emitter Base + Volumetric Upward Holographic Beam
-  vec2 padP = (p - vec2(0.0, -0.405)) * vec2(1.0, 5.4);
+  vec2 padP = (p - vec2(0.0, -0.315)) * vec2(1.0, 5.6);
   float padR = length(padP);
   float rings = smoothstep(0.03, 0.0, abs(fract(padR * 4.5 - uTime * 0.6) - 0.5) - 0.42) * smoothstep(0.45, 0.05, padR);
   float emitterCore = exp(-padR * padR * 22.0) * (1.35 + uPulse * 0.65);
 
-  float beamY = clamp((p.y + 0.405) / 0.88, 0.0, 1.0);
+  float beamY = clamp((p.y + 0.315) / 0.84, 0.0, 1.0);
   float coneHalfW = mix(0.08, 0.58 + uPulse * 0.04, beamY);
-  float inCone = smoothstep(coneHalfW, coneHalfW * 0.25, abs(p.x)) * step(-0.405, p.y) * smoothstep(0.54, -0.35, p.y);
+  float inCone = smoothstep(coneHalfW, coneHalfW * 0.25, abs(p.x)) * step(-0.315, p.y) * smoothstep(0.58, -0.26, p.y);
   float rays = 0.55 + 0.45 * sin((p.x / max(coneHalfW, 0.05)) * 18.0 + sin(uTime * 1.1) * 1.5);
   vec3 beamCol = paletteColor(beamY * 0.6, uShaderMode);
 
@@ -1230,7 +1235,7 @@ void main() {
     for (int i = 0; i < 8; i++) {
       vec3 s1 = texture(uSceneTex, vUv + OFF[i] * uTexel * 3.5).rgb;
       vec3 s2 = texture(uSceneTex, vUv + OFF[i] * uTexel * 9.0).rgb;
-      bloom += max(s1 - 0.35, 0.0) * 0.11 + max(s2 - 0.30, 0.0) * 0.08;
+      bloom += max(s1 - 0.58, 0.0) * 0.082 + max(s2 - 0.52, 0.0) * 0.058;
     }
     // Anamorphic horizontal optical streak
     vec3 streak = vec3(0.0);
@@ -1239,7 +1244,7 @@ void main() {
       vec3 sk = texture(uSceneTex, vUv + vec2(fk * uTexel.x * 7.5, 0.0)).rgb;
       streak += max(sk - 0.58, 0.0) * (0.045 / (1.0 + abs(fk) * 0.35));
     }
-    col += bloom * (0.85 + uPulse * 0.35) + streak * vec3(0.55, 0.92, 1.15);
+    col += bloom * (0.68 + uPulse * 0.30) + streak * vec3(0.45, 0.85, 1.10);
   }
   // Subtle cinematic vignette + ACES tone map
   vec2 vc = vUv * 2.0 - 1.0;
@@ -1402,7 +1407,7 @@ function pushPolytopeToBuffers(lineCursor, ptCursor, tPhase, scale, yaw, pitch, 
   const cCross = Math.cos(tPhase * 0.39), sCross = Math.sin(tPhase * 0.39);
   const cy = Math.cos(yaw), sy = Math.sin(yaw);
   const cp = Math.cos(pitch), sp = Math.sin(pitch);
-  const yCenter = 0.08;
+  const yCenter = 0.16;
 
   for (let i = 0; i < vertCount; i++) {
     const base = i * n;
@@ -1490,7 +1495,7 @@ function pushMobiusToBuffer(lineCursor, ms, scale, yaw, pitch, aspect) {
   const cy = Math.cos(yaw + t * 0.45), sy = Math.sin(yaw + t * 0.45);
   const cp = Math.cos(pitch + 0.42 + Math.sin(t * 0.65) * 0.18);
   const sp = Math.sin(pitch + 0.42 + Math.sin(t * 0.65) * 0.18);
-  const yCenter = 0.08;
+  const yCenter = 0.16;
 
   function evalPt(u, v) {
     const twist = u * 0.5 + t * 0.85;
@@ -1533,7 +1538,7 @@ function pushMotesToBuffer(ptCursor, ms, aspect) {
     if (ptCursor >= 2490) break;
     const m = motes[i];
     const t = ms * 0.001;
-    const yy = -0.78 + ((m.y + 0.5 + t * m.spd * 0.35) % 1.48);
+    const yy = -0.60 + ((m.y + 0.5 + t * m.spd * 0.35) % 1.38);
     const coneW = (0.14 + Math.max(0, yy + 0.78) * 0.46) * m.rad;
     const ang = m.angle + t * m.spd * 0.7;
     const xx = (Math.cos(ang) * coneW) / aspect;
@@ -1716,6 +1721,8 @@ document.getElementById("togMobius").onclick = () => { showMobius = !showMobius;
 document.getElementById("togSuperpos").onclick = () => { showSuperpos = !showSuperpos; syncToggleBtns(); };
 document.getElementById("togEntity").onclick = () => { showEntity = !showEntity; syncToggleBtns(); };
 document.getElementById("togBloom").onclick = () => { showBloom = !showBloom; syncToggleBtns(); };
+document.getElementById("togCleanHud").onclick = () => { stageWrap.classList.toggle("clean-hud"); };
+window.addEventListener("keydown", e => { if (e.key.toLowerCase() === "h" && document.activeElement.tagName !== "INPUT") stageWrap.classList.toggle("clean-hud"); });
 
 document.getElementById("uploadAvatarBtn").onclick = () => document.getElementById("avatarFile").click();
 document.getElementById("avatarFile").onchange = e => {
@@ -1817,7 +1824,7 @@ async function refreshStatus() {
 
   document.getElementById("statusBar").innerHTML =
     "<b>Engine:</b> " + (j.ollama_online ? "<span style='color:#34d399'>ONLINE</span> (" + (sel.value || j.active_model) + ")" : "<span style='color:#f87171'>OFFLINE</span>") +
-    " | <b>v4.0 WebGL2</b> | <b>Profile:</b> " + (j.profile_fields || 0) +
+    " | <b>v4.1 WebGL2</b> | <b>Profile:</b> " + (j.profile_fields || 0) +
     " | <b>Memory:</b> " + j.memory_messages +
     " | <b>Rules:</b> " + j.learned_rules_count;
 }
@@ -1923,5 +1930,5 @@ def index():
 
 if __name__ == "__main__":
     init_db()
-    print("[+] M.O.N.D.A.Y. v4.0 (WebGL2 GPU Hologram Superposition) starting on http://127.0.0.1:8008")
+    print("[+] M.O.N.D.A.Y. v4.1 (WebGL2 GPU Hologram Superposition) starting on http://127.0.0.1:8008")
     app.run(host="127.0.0.1", port=8008, debug=False)
