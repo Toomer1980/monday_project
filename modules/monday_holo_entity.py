@@ -10,7 +10,7 @@ import time
 from datetime import datetime, timezone
 import edge_tts
 import requests
-from flask import Flask, Response, jsonify, request, send_file
+from flask import Flask, Response, jsonify, request
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH = os.path.join(BASE_DIR, "data", "monday_entity_memory.db")
@@ -284,6 +284,14 @@ def synth_neural_mp3(text: str, voice: str, rate: str) -> bytes:
         loop.close()
 
 
+def _detect_img_mime(raw: bytes) -> str:
+    if raw[:3] == b"\xff\xd8\xff":
+        return "image/jpeg"
+    if raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+        return "image/webp"
+    return "image/png"
+
+
 @app.route("/favicon.ico")
 def favicon():
     svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#030d1c"/><circle cx="32" cy="32" r="20" fill="none" stroke="#38bdf8" stroke-width="4"/><circle cx="32" cy="32" r="7" fill="#f472b6"/></svg>'
@@ -305,8 +313,8 @@ def api_status():
     return jsonify(
         {
             "entity": "M.O.N.D.A.Y.",
-            "version": "3.0",
-            "renderer": "3D-10D Tesseract + Mobius + Volumetric Hologram Superposition",
+            "version": "4.0",
+            "renderer": "WebGL2 GLSL 300 es // 3D-10D Dekeract + Mobius + 2.5D Depth-Parallax Face + Optical Bloom",
             "dimensions_supported": [3, 4, 5, 6, 7, 8, 9, 10],
             "custom_avatar_loaded": os.path.exists(AVATAR_PATH),
             "ollama_online": online,
@@ -340,8 +348,8 @@ def api_avatar():
             return jsonify({"ok": False, "error": "Missing image_data"}), 400
         try:
             raw = base64.b64decode(b64)
-            if len(raw) > 12 * 1024 * 1024:
-                return jsonify({"ok": False, "error": "Image too large (max 12MB)"}), 413
+            if len(raw) > 15 * 1024 * 1024:
+                return jsonify({"ok": False, "error": "Image too large (max 15MB)"}), 413
             with open(AVATAR_PATH, "wb") as f:
                 f.write(raw)
             return jsonify({"ok": True, "custom_avatar_loaded": True, "bytes": len(raw)})
@@ -349,7 +357,8 @@ def api_avatar():
             return jsonify({"ok": False, "error": str(ex)}), 400
     if not os.path.exists(AVATAR_PATH):
         return jsonify({"ok": False, "error": "No custom avatar"}), 404
-    return send_file(AVATAR_PATH, mimetype="image/png")
+    raw = open(AVATAR_PATH, "rb").read()
+    return Response(raw, mimetype=_detect_img_mime(raw))
 
 
 @app.route("/api/entity/telemetry")
@@ -487,31 +496,49 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>M.O.N.D.A.Y. v3.0 // 3D-10D Tesseract Mobius Hologram Superposition</title>
+<title>M.O.N.D.A.Y. v4.0 // WebGL2 GPU Hologram Superposition</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: radial-gradient(circle at 42% 44%, #061b33 0%, #020812 58%, #010308 100%);
+    background: #01040a;
     color: #e2f1ff;
     font-family: Consolas, 'Segoe UI', monospace;
     height: 100vh;
     overflow: hidden;
     display: grid;
-    grid-template-columns: 1.42fr 1fr;
+    grid-template-columns: 1.48fr 1fr;
   }
   .stage {
     position: relative;
     display: flex;
     flex-direction: column;
-    border-right: 1px solid rgba(56, 189, 248, 0.28);
+    border-right: 1px solid rgba(56, 189, 248, 0.30);
     overflow: hidden;
     user-select: none;
+    background: #01040a;
+  }
+  .stage.dragover::after {
+    content: "DROP HOLOGRAM FACE IMAGE TO LOCK INTO GPU CORE";
+    position: absolute;
+    inset: 16px;
+    border: 2px dashed #38bdf8;
+    border-radius: 14px;
+    background: rgba(2, 16, 36, 0.72);
+    color: #67e8f9;
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    pointer-events: none;
   }
   .hud-top {
     position: absolute;
-    top: 12px;
-    left: 14px;
-    right: 14px;
+    top: 11px;
+    left: 13px;
+    right: 13px;
     z-index: 6;
     display: flex;
     justify-content: space-between;
@@ -521,49 +548,47 @@ HTML_PAGE = r"""<!DOCTYPE html>
     flex-wrap: wrap;
   }
   .badge {
-    background: rgba(4, 16, 32, 0.84);
-    border: 1px solid rgba(56, 189, 248, 0.48);
-    box-shadow: 0 0 18px rgba(14, 165, 233, 0.16);
-    padding: 7px 11px;
+    background: rgba(3, 13, 28, 0.80);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    box-shadow: 0 0 18px rgba(14, 165, 233, 0.18);
+    padding: 6px 11px;
     border-radius: 8px;
-    font-size: 11.5px;
-    letter-spacing: 0.9px;
+    font-size: 11px;
+    letter-spacing: 0.85px;
     pointer-events: auto;
-    backdrop-filter: blur(6px);
+    backdrop-filter: blur(8px);
   }
   .hud-bottom {
     position: absolute;
-    bottom: 12px;
-    left: 12px;
-    right: 12px;
+    bottom: 11px;
+    left: 11px;
+    right: 11px;
     z-index: 6;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 6px;
     align-items: center;
   }
   .bar-row {
     display: flex;
-    gap: 6px;
+    gap: 5px;
     flex-wrap: wrap;
     justify-content: center;
   }
   .dim-btn, .mode-btn {
-    background: rgba(5, 18, 36, 0.86);
+    background: rgba(4, 16, 34, 0.84);
     color: #7dd3fc;
-    border: 1px solid rgba(56, 189, 248, 0.42);
-    padding: 6px 11px;
+    border: 1px solid rgba(56, 189, 248, 0.40);
+    padding: 5px 10px;
     border-radius: 6px;
     cursor: pointer;
     font-family: inherit;
     font-weight: bold;
-    font-size: 11.5px;
-    transition: all 0.15s ease;
+    font-size: 11px;
+    transition: all 0.14s ease;
+    backdrop-filter: blur(6px);
   }
-  .dim-btn:hover, .mode-btn:hover {
-    border-color: #34d399;
-    color: #fff;
-  }
+  .dim-btn:hover, .mode-btn:hover { border-color: #34d399; color: #fff; }
   .dim-btn.active {
     background: linear-gradient(135deg, #0284c7, #06b6d4);
     color: #fff;
@@ -574,25 +599,20 @@ HTML_PAGE = r"""<!DOCTYPE html>
     background: linear-gradient(135deg, #7c3aed, #db2777);
     color: #fff;
     border-color: #f472b6;
-    box-shadow: 0 0 14px rgba(236, 72, 153, 0.65);
+    box-shadow: 0 0 14px rgba(236, 72, 153, 0.72);
   }
   .mode-btn.toggle-on {
     background: rgba(16, 185, 129, 0.22);
     color: #6ee7b7;
     border-color: #34d399;
   }
-  canvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-    cursor: grab;
-  }
+  canvas { width: 100%; height: 100%; display: block; cursor: grab; }
   canvas:active { cursor: grabbing; }
   .panel {
     display: flex;
     flex-direction: column;
     height: 100vh;
-    background: rgba(3, 9, 18, 0.96);
+    background: rgba(3, 9, 18, 0.97);
     padding: 13px;
     gap: 8px;
   }
@@ -663,19 +683,19 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <body>
   <div class="stage" id="stageWrap">
     <div class="hud-top">
-      <div class="badge">M.O.N.D.A.Y. v3.0 // <span id="dimLabel" style="color:#38bdf8">4D TESSERACT</span> <span id="shaderTag" style="color:#f472b6">[SUPERPOSITION]</span></div>
-      <div class="badge" id="geoStats">Vertices: 16 | Edges: 32 | Mobius: ON</div>
+      <div class="badge">M.O.N.D.A.Y. v4.0 // <span id="dimLabel" style="color:#38bdf8">4D TESSERACT</span> <span id="shaderTag" style="color:#f472b6">[SUPERPOSITION]</span></div>
+      <div class="badge" id="geoStats">WebGL2 GPU // Initializing...</div>
     </div>
-    <canvas id="holo"></canvas>
+    <canvas id="glcanvas"></canvas>
     <div class="hud-bottom">
       <div class="bar-row" id="shaderControls"></div>
       <div class="bar-row" id="layerControls">
         <button class="mode-btn toggle-on" id="togMobius">MOBIUS: ON</button>
         <button class="mode-btn toggle-on" id="togSuperpos">SUPERPOS: ON</button>
-        <button class="mode-btn toggle-on" id="togEntity">HOLO ENTITY: ON</button>
-        <button class="mode-btn toggle-on" id="togMatrix">DATA RAIN: ON</button>
-        <button class="mode-btn" id="uploadAvatarBtn" title="Project any portrait/image inside the 10D hologram">LOAD AVATAR</button>
-        <button class="mode-btn" id="clearAvatarBtn" style="display:none;" title="Switch back to 3D procedural hologram bust">3D BUST</button>
+        <button class="mode-btn toggle-on" id="togEntity">FACE CORE: ON</button>
+        <button class="mode-btn toggle-on" id="togBloom">GPU BLOOM: ON</button>
+        <button class="mode-btn" id="uploadAvatarBtn" style="border-color:#f472b6;color:#fbcfe8;">LOAD AVATAR</button>
+        <button class="mode-btn" id="clearAvatarBtn" style="display:none;">3D SDF BUST</button>
         <input type="file" id="avatarFile" accept="image/*" style="display:none;" />
       </div>
       <div class="bar-row" id="dimControls"></div>
@@ -721,61 +741,39 @@ HTML_PAGE = r"""<!DOCTYPE html>
   </div>
 
 <script>
-const canvas = document.getElementById("holo");
-const ctx = canvas.getContext("2d");
+// ============================================================================
+// M.O.N.D.A.Y. v4.0 // HARDWARE WEBGL2 GLSL 300 ES HOLOGRAM ENGINE
+// ============================================================================
+const canvas = document.getElementById("glcanvas");
+const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
 
 const DIM_NAMES = {
-  3: "3D CUBE",
-  4: "4D TESSERACT",
-  5: "5D PENTERACT",
-  6: "6D HEXERACT",
-  7: "7D HEPTERACT",
-  8: "8D OCTERACT",
-  9: "9D ENNERACT",
-  10: "10D DEKERACT"
+  3: "3D CUBE", 4: "4D TESSERACT", 5: "5D PENTERACT", 6: "6D HEXERACT",
+  7: "7D HEPTERACT", 8: "8D OCTERACT", 9: "9D ENNERACT", 10: "10D DEKERACT"
 };
 
-let dim = 4;
-let vertCount = 0;
-let edgeCount = 0;
+let dim = 4, vertCount = 16, edgeCount = 32;
 let vertsFlat = new Float32Array(0);
-let edgeGroups = [[], [], []];
-let projX = new Float32Array(0);
-let projY = new Float32Array(0);
-let projZ = new Float32Array(0);
-let twinX = new Float32Array(0);
-let twinY = new Float32Array(0);
-let twinZ = new Float32Array(0);
+let edgeIndices = new Int32Array(0);
+let edgeBand = new Uint8Array(0);
+let projBuf = new Float32Array(0);
 let workP = new Float32Array(12);
 
-// Interactive camera & toggles
-let camYaw = 0.0;
-let camPitch = 0.14;
-let zoomScale = 1.0;
-let isDragging = false;
-let lastMX = 0, lastMY = 0;
-let normMouseX = 0, normMouseY = 0;
+// Camera & Render States
+let camYaw = 0.0, camPitch = 0.08, zoomScale = 1.0;
+let isDragging = false, lastMX = 0, lastMY = 0;
+let normMouseX = 0.0, normMouseY = 0.0;
+let shaderMode = 0; // 0=SUPERPOSITION, 1=LIQUID_CHROME, 2=MATRIX_FACE, 3=PURE_POLYTOPE
+let showMobius = true, showSuperpos = true, showEntity = true, showBloom = true;
+let hasAvatar = false;
 
-let shaderPreset = "SUPERPOSITION"; // SUPERPOSITION | LIQUID_CHROME | MATRIX_FACE | PURE_POLYTOPE
-let showMobius = true;
-let showSuperpos = true;
-let showEntity = true;
-let showMatrix = true;
+let speakingPulse = 0.0, voiceBass = 0.0, voiceMid = 0.0, voiceHigh = 0.0;
+let isThinking = false, isSpeaking = false;
+let fpsFrames = 0, fpsLast = performance.now(), liveFps = 60;
 
-let speakingPulse = 0;
-let isThinking = false;
-let isSpeaking = false;
-
-// Custom avatar image (optional uploaded portrait projected inside hologram)
-let customAvatarImg = null;
-let customAvatarReady = false;
-
-// Live Web Audio API FFT analyser
-let audioCtx = null;
-let analyser = null;
-let freqData = null;
-let currentAudio = null;
-let currentObjectUrl = null;
+// Audio FFT
+let audioCtx = null, analyser = null, freqData = null;
+let currentAudio = null, currentObjectUrl = null;
 
 function ensureAudioGraph(audioEl) {
   if (!audioCtx) {
@@ -795,26 +793,18 @@ function ensureAudioGraph(audioEl) {
   }
 }
 
-function resize() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.max(1, Math.floor(canvas.clientWidth * dpr));
-  canvas.height = Math.max(1, Math.floor(canvas.clientHeight * dpr));
-}
-window.addEventListener("resize", resize);
-resize();
-
-// Orbit & zoom mouse handlers
+// Mouse Orbit / Zoom / Reset
 canvas.addEventListener("mousedown", e => { isDragging = true; lastMX = e.clientX; lastMY = e.clientY; });
 window.addEventListener("mouseup", () => { isDragging = false; });
 window.addEventListener("mousemove", e => {
-  const rect = canvas.getBoundingClientRect();
-  if (rect.width > 0 && rect.height > 0) {
-    normMouseX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
-    normMouseY = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+  const r = canvas.getBoundingClientRect();
+  if (r.width > 0 && r.height > 0) {
+    normMouseX = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+    normMouseY = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
   }
   if (isDragging) {
-    camYaw += (e.clientX - lastMX) * 0.007;
-    camPitch = Math.max(-1.1, Math.min(1.1, camPitch + (e.clientY - lastMY) * 0.007));
+    camYaw += (e.clientX - lastMX) * 0.0065;
+    camPitch = Math.max(-0.95, Math.min(0.95, camPitch + (e.clientY - lastMY) * 0.0065));
     lastMX = e.clientX;
     lastMY = e.clientY;
   }
@@ -823,116 +813,860 @@ canvas.addEventListener("wheel", e => {
   e.preventDefault();
   zoomScale = Math.max(0.55, Math.min(1.85, zoomScale * (e.deltaY > 0 ? 0.93 : 1.07)));
 }, { passive: false });
-canvas.addEventListener("dblclick", () => { camYaw = 0; camPitch = 0.14; zoomScale = 1.0; });
+canvas.addEventListener("dblclick", () => { camYaw = 0.0; camPitch = 0.08; zoomScale = 1.0; });
 
-// Build optimized N-Dimensional Hypercube (3D to 10D Dekeract)
+// Drag-and-drop avatar image directly onto the stage
+const stageWrap = document.getElementById("stageWrap");
+stageWrap.addEventListener("dragover", e => { e.preventDefault(); stageWrap.classList.add("dragover"); });
+stageWrap.addEventListener("dragleave", () => stageWrap.classList.remove("dragover"));
+stageWrap.addEventListener("drop", e => {
+  e.preventDefault();
+  stageWrap.classList.remove("dragover");
+  const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (file && file.type.startsWith("image/")) uploadAvatarFile(file);
+});
+
+// Build N-D Hypercube (3D -> 10D Dekeract)
 function buildHypercube(n) {
   dim = n;
   vertCount = 1 << n;
   edgeCount = n * (1 << (n - 1));
   const invNorm = 1.0 / Math.sqrt(n);
   vertsFlat = new Float32Array(vertCount * n);
-  projX = new Float32Array(vertCount);
-  projY = new Float32Array(vertCount);
-  projZ = new Float32Array(vertCount);
-  twinX = new Float32Array(vertCount);
-  twinY = new Float32Array(vertCount);
-  twinZ = new Float32Array(vertCount);
+  projBuf = new Float32Array(vertCount * 3);
+  edgeIndices = new Int32Array(edgeCount * 2);
+  edgeBand = new Uint8Array(edgeCount);
 
-  const g0 = [], g1 = [], g2 = [];
+  let ei = 0;
   for (let i = 0; i < vertCount; i++) {
     const base = i * n;
     for (let b = 0; b < n; b++) {
-      vertsFlat[base + b] = ((i >> b) & 1 ? 1 : -1) * invNorm;
+      vertsFlat[base + b] = ((i >> b) & 1 ? 1.0 : -1.0) * invNorm;
       if ((i & (1 << b)) === 0) {
-        const j = i | (1 << b);
-        const mod = b % 3;
-        if (mod === 0) { g0.push(i, j); }
-        else if (mod === 1) { g1.push(i, j); }
-        else { g2.push(i, j); }
+        edgeIndices[ei * 2] = i;
+        edgeIndices[ei * 2 + 1] = i | (1 << b);
+        edgeBand[ei] = b % 3;
+        ei++;
       }
     }
   }
-  edgeGroups = [new Int32Array(g0), new Int32Array(g1), new Int32Array(g2)];
-  document.getElementById("dimLabel").textContent = DIM_NAMES[n] || (n + "D HYPERCUBE");
-  updateStatsHud();
+  document.getElementById("dimLabel").textContent = DIM_NAMES[n] || (n + "D");
   document.querySelectorAll(".dim-btn").forEach(btn => btn.classList.toggle("active", Number(btn.dataset.d) === n));
+  updateHud();
 }
 
-function updateStatsHud() {
-  const superTxt = showSuperpos ? "2x SUPERPOS" : "1x SINGLE";
+function updateHud() {
+  const faceStr = !showEntity ? "POLYTOPE ONLY" : (hasAvatar ? "HD FACE SHADER" : "3D SDF SCULPT");
   document.getElementById("geoStats").textContent =
-    "V: " + vertCount + " | E: " + edgeCount + " | " + superTxt + (showMobius ? " | MOBIUS" : "");
+    "V:" + vertCount + " | E:" + (showSuperpos ? edgeCount * 2 : edgeCount) + " | " + faceStr + " | " + liveFps + " FPS";
 }
 
-// Procedural 3D Sculpted Holographic Female Head & Neural Bust Mesh
-const HEAD_RINGS = 18;
-const HEAD_SEGS = 28;
-const headGrid = [];
-function buildProceduralEntityMesh() {
-  for (let r = 0; r <= HEAD_RINGS; r++) {
-    const t = r / HEAD_RINGS; // 0 = crown, 1 = shoulders
-    const ring = [];
-    let y, rx, rz;
-    if (t < 0.62) {
-      // Sculpted cranium -> cheekbones -> jawline -> chin
-      const u = t / 0.62;
-      const theta = u * Math.PI;
-      y = -0.62 + u * 0.96;
-      const jawTaper = u > 0.58 ? (1.0 - (u - 0.58) * 1.15) : 1.0;
-      const cheekFlare = Math.exp(-Math.pow((u - 0.52) / 0.16, 2)) * 0.06;
-      rx = (Math.sin(theta) * 0.34 + cheekFlare) * Math.max(0.28, jawTaper);
-      rz = Math.sin(theta) * 0.38 * Math.max(0.32, jawTaper);
-    } else if (t < 0.78) {
-      // Slender sculpted neck
-      const u = (t - 0.62) / 0.16;
-      y = 0.34 + u * 0.24;
-      rx = 0.135 + u * 0.025;
-      rz = 0.135 + u * 0.02;
-    } else {
-      // Collarbone & shoulders flaring into the volumetric beam
-      const u = (t - 0.78) / 0.22;
-      y = 0.58 + u * 0.26;
-      rx = 0.16 + Math.pow(u, 0.75) * 0.48;
-      rz = 0.155 + Math.pow(u, 0.9) * 0.14;
-    }
-    for (let s = 0; s < HEAD_SEGS; s++) {
-      const phi = (s / HEAD_SEGS) * Math.PI * 2;
-      let px = Math.sin(phi) * rx;
-      let pz = Math.cos(phi) * rz;
-      // Subtle nose bridge & brow contour on front face (cos(phi) > 0)
-      if (t > 0.22 && t < 0.52 && Math.cos(phi) > 0.75) {
-        const noseBand = Math.exp(-Math.pow((t - 0.39) / 0.075, 2));
-        const centerAlign = Math.pow(Math.max(0, Math.cos(phi)), 8);
-        pz += noseBand * centerAlign * 0.075;
-      }
-      ring.push([px, y, pz]);
-    }
-    headGrid.push(ring);
+// ============================================================================
+// GLSL 300 ES SHADERS
+// ============================================================================
+const VS_QUAD = `#version 300 es
+precision highp float;
+const vec2 P[6] = vec2[](
+  vec2(-1.0,-1.0), vec2(1.0,-1.0), vec2(-1.0,1.0),
+  vec2(-1.0,1.0),  vec2(1.0,-1.0), vec2(1.0,1.0)
+);
+out vec2 vUv;
+void main() {
+  vec2 p = P[gl_VertexID];
+  vUv = p * 0.5 + 0.5;
+  gl_Position = vec4(p, 0.0, 1.0);
+}`;
+
+// Pass 1: Volumetric Emitter + Raymarched 3D SDF Sculpted AI Bust OR 2.5D Depth-Parallax HD Avatar Face
+const FS_HOLO = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+
+uniform vec2 uRes;
+uniform float uTime;
+uniform float uPulse;
+uniform float uBass;
+uniform float uHigh;
+uniform float uThinking;
+uniform float uSpeaking;
+uniform float uYaw;
+uniform float uPitch;
+uniform float uZoom;
+uniform vec2 uMouse;
+uniform int uShaderMode;
+uniform int uShowEntity;
+uniform int uHasAvatar;
+uniform sampler2D uAvatarTex;
+
+float hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+mat2 rot2(float a) {
+  float c = cos(a), s = sin(a);
+  return mat2(c, -s, s, c);
+}
+
+float smin(float a, float b, float k) {
+  float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+  return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+float smax(float a, float b, float k) {
+  return -smin(-a, -b, k);
+}
+
+float sdEllipsoid(vec3 p, vec3 r) {
+  float k0 = length(p / r);
+  float k1 = length(p / (r * r));
+  return k0 * (k0 - 1.0) / max(k1, 1e-4);
+}
+
+float sdCapsule(vec3 p, vec3 a, vec3 b, float r) {
+  vec3 pa = p - a, ba = b - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h) - r;
+}
+
+// Sculpted 3D Female AI Head, Neck & Collarbones SDF
+float sdFemaleBust(vec3 p) {
+  vec3 q = p;
+  q.x = abs(q.x);
+
+  // Cranium & sculpted oval face
+  float cranium = sdEllipsoid(p - vec3(0.0, 0.24, -0.04), vec3(0.31, 0.34, 0.35));
+  float jaw = sdEllipsoid(p - vec3(0.0, -0.02, 0.05), vec3(0.22, 0.27, 0.27));
+  float chin = sdEllipsoid(p - vec3(0.0, -0.22, 0.14), vec3(0.11, 0.11, 0.13));
+  float head = smin(cranium, jaw, 0.12);
+  head = smin(head, chin, 0.08);
+
+  // Sculpted cheekbones
+  float cheek = sdEllipsoid(q - vec3(0.17, 0.04, 0.16), vec3(0.12, 0.09, 0.13));
+  head = smin(head, cheek, 0.07);
+
+  // Brow ridge & eye sockets
+  float brow = sdCapsule(q, vec3(0.03, 0.19, 0.27), vec3(0.18, 0.17, 0.22), 0.038);
+  head = smin(head, brow, 0.045);
+  float eyeSocket = sdEllipsoid(q - vec3(0.115, 0.11, 0.27), vec3(0.078, 0.052, 0.085));
+  head = smax(head, -eyeSocket, 0.03);
+
+  // Sculpted nose bridge & tip
+  float noseBridge = sdCapsule(p, vec3(0.0, 0.15, 0.28), vec3(0.0, 0.01, 0.345), 0.026);
+  float noseTip = length(p - vec3(0.0, 0.00, 0.345)) - 0.032;
+  head = smin(head, smin(noseBridge, noseTip, 0.02), 0.03);
+
+  // Lips (subtle voice-reactive aperture)
+  float mouthGap = 0.008 + uPulse * 0.022;
+  float upperLip = sdCapsule(q, vec3(0.0, -0.095 + mouthGap * 0.5, 0.29), vec3(0.068, -0.105, 0.255), 0.022);
+  float lowerLip = sdCapsule(q, vec3(0.0, -0.128 - mouthGap * 0.7, 0.285), vec3(0.062, -0.118, 0.255), 0.024);
+  head = smin(head, upperLip, 0.018);
+  head = smin(head, lowerLip, 0.018);
+  float mouthCavity = sdEllipsoid(p - vec3(0.0, -0.112, 0.285), vec3(0.068, mouthGap + 0.006, 0.04));
+  head = smax(head, -mouthCavity, 0.012);
+
+  // Slender neck & sculpted shoulders/collarbone
+  float neck = sdCapsule(p, vec3(0.0, -0.16, -0.01), vec3(0.0, -0.56, -0.04), 0.125);
+  float shoulders = sdEllipsoid(p - vec3(0.0, -0.78, -0.05), vec3(0.66, 0.28, 0.26));
+  float clavicle = sdCapsule(q, vec3(0.05, -0.56, 0.12), vec3(0.42, -0.58, 0.02), 0.042);
+  float bust = smin(head, neck, 0.08);
+  bust = smin(bust, shoulders, 0.12);
+  bust = smin(bust, clavicle, 0.06);
+
+  // Dissolve smoothly at lower chest
+  float cutBottom = -p.y - 0.80;
+  return smax(bust, cutBottom, 0.08);
+}
+
+vec3 calcNormal(vec3 p) {
+  vec2 e = vec2(0.0025, -0.0025);
+  return normalize(
+    e.xyy * sdFemaleBust(p + e.xyy) +
+    e.yyx * sdFemaleBust(p + e.yyx) +
+    e.yxy * sdFemaleBust(p + e.yxy) +
+    e.xxx * sdFemaleBust(p + e.xxx)
+  );
+}
+
+vec3 paletteColor(float t, int mode) {
+  if (mode == 1) {
+    // Iridescent Liquid Chrome
+    return 0.55 + 0.45 * cos(6.28318 * (vec3(0.0, 0.33, 0.67) + t + uTime * 0.12));
   }
+  if (mode == 2) {
+    // Matrix Gold + Cyan
+    return mix(vec3(0.10, 0.85, 0.98), vec3(1.0, 0.74, 0.22), 0.5 + 0.5 * sin(t * 6.0));
+  }
+  // Superposition Bioluminescent Sapphire / Emerald / Magenta
+  vec3 c1 = vec3(0.08, 0.88, 1.0);
+  vec3 c2 = vec3(0.18, 0.98, 0.74);
+  vec3 c3 = vec3(0.95, 0.38, 0.78);
+  return mix(mix(c1, c2, 0.5 + 0.5 * sin(t * 4.0)), c3, clamp(uPulse * 0.65 + uSpeaking * 0.25, 0.0, 0.85));
 }
-buildProceduralEntityMesh();
 
-// Trailing neural dissolution particles & emitter rising motes
-const DISSIPATION_COUNT = 120;
-const dissParticles = Array.from({ length: DISSIPATION_COUNT }, (_, i) => ({
-  seed: i * 1.618,
-  y: -0.62 + Math.random() * 1.35,
-  xOff: 0.15 + Math.random() * 0.85,
-  speed: 0.15 + Math.random() * 0.45,
-  size: 1.2 + Math.random() * 2.6,
-  phase: Math.random() * Math.PI * 2
+// Live 2.5D Depth-Displaced Holographic Portrait Shader (for uploaded flagship face)
+vec3 renderAvatarHologram(vec2 p) {
+  float hover = sin(uTime * 1.9) * 0.018;
+  vec2 center = vec2(0.0, 0.07 + hover);
+  float scale = 0.68 * uZoom * (1.0 + uPulse * 0.032);
+  vec2 lp = (p - center) / scale;
+  float r2 = dot(lp, lp);
+  if (r2 > 1.15) return vec3(0.0);
+
+  // 3D hemispherical dome depth + camera orbit parallax
+  float domeZ = sqrt(max(0.0, 1.0 - min(r2, 1.0)));
+  vec2 viewShift = vec2(sin(uYaw) * 0.28 + uMouse.x * 0.10, -sin(uPitch) * 0.24 - uMouse.y * 0.08);
+  vec2 fuv = lp * 0.5 + 0.5;
+
+  // First pass luminance height estimate for true 3D relief parallax
+  vec3 baseSample = texture(uAvatarTex, clamp(fuv, 0.002, 0.998)).rgb;
+  float baseLum = dot(baseSample, vec3(0.299, 0.587, 0.114));
+  float depth = domeZ * 0.65 + baseLum * 0.35;
+  fuv -= viewShift * (depth * 0.16);
+
+  // Subtle holographic horizontal micro-glitch on voice spikes
+  float glitchBand = step(0.985, hash21(vec2(floor(fuv.y * 42.0), floor(uTime * 14.0))));
+  fuv.x += (glitchBand * (hash21(vec2(uTime, fuv.y)) - 0.5)) * (0.018 + uPulse * 0.035);
+
+  // Periodic natural eye blink (~every 4.4s, 0.15s close)
+  float blinkCycle = mod(uTime, 4.4);
+  float blink = smoothstep(0.0, 0.07, blinkCycle) * (1.0 - smoothstep(0.08, 0.16, blinkCycle));
+  // Eye regions (symmetrical front portrait)
+  float leftEyeDist  = length((fuv - vec2(0.405, 0.545)) * vec2(1.0, 2.2));
+  float rightEyeDist = length((fuv - vec2(0.595, 0.545)) * vec2(1.0, 2.2));
+  float eyeMask = smoothstep(0.085, 0.015, min(leftEyeDist, rightEyeDist));
+  fuv.y = mix(fuv.y, 0.545, eyeMask * blink * 0.85);
+
+  // Voice-reactive lip / jaw aperture wave
+  vec2 mouthRel = (fuv - vec2(0.50, 0.365)) * vec2(1.0, 2.6);
+  float mouthMask = smoothstep(0.11, 0.01, length(mouthRel));
+  float talkWave = (uPulse * 0.016 + uBass * 0.014) * sin(uTime * 28.0 + fuv.x * 20.0);
+  fuv.y += sign(fuv.y - 0.365) * mouthMask * abs(talkWave);
+
+  if (fuv.x < 0.0 || fuv.x > 1.0 || fuv.y < 0.0 || fuv.y > 1.0) return vec3(0.0);
+
+  // Chromatic RGB holographic dispersion
+  float chroma = (0.0022 + uPulse * 0.0055 + (1.0 - domeZ) * 0.0045);
+  float colR = texture(uAvatarTex, clamp(fuv + vec2(chroma, 0.0), 0.001, 0.999)).r;
+  float colG = texture(uAvatarTex, clamp(fuv, 0.001, 0.999)).g;
+  float colB = texture(uAvatarTex, clamp(fuv - vec2(chroma, 0.0), 0.001, 0.999)).b;
+  vec3 img = vec3(colR, colG, colB);
+
+  // Seamless black-void keying + feathered halo
+  float lum = dot(img, vec3(0.299, 0.587, 0.114));
+  float radialFade = smoothstep(1.04, 0.42, length(lp * vec2(1.02, 0.95)));
+  float keyAlpha = smoothstep(0.025, 0.18, lum) * radialFade;
+
+  // Holographic optical scanlines & sweeping refresh beam
+  float scan = 0.86 + 0.14 * sin(fuv.y * 280.0 - uTime * 9.0);
+  float sweep = exp(-pow(fract(fuv.y - uTime * 0.22) - 0.5, 2.0) * 160.0);
+  float fresnel = pow(1.0 - domeZ, 2.2) * radialFade;
+
+  vec3 col = img * scan * 1.18;
+  // Shader preset grading
+  if (uShaderMode == 1) {
+    vec3 irid = paletteColor(lum * 1.6 + fresnel, 1);
+    col = mix(col, col * irid * 1.55, 0.55);
+  } else if (uShaderMode == 2) {
+    float cell = step(0.45, fract(fuv.x * 52.0)) * step(0.35, fract(fuv.y * 52.0 + uTime * 0.6));
+    col = mix(col, vec3(1.0, 0.72, 0.22) * lum * 1.65, 0.42) + vec3(0.12, 0.88, 1.0) * cell * lum * 0.28;
+  }
+
+  // Luminous iris energy flare + vocal lip resonance glow + rim glow
+  vec3 irisTint = mix(vec3(0.25, 0.92, 1.0), vec3(0.95, 0.35, 0.85), uSpeaking * 0.6 + uThinking * 0.4);
+  col += irisTint * eyeMask * (1.0 - blink) * (0.28 + uPulse * 0.45 + uThinking * 0.25);
+  col += vec3(0.20, 0.98, 0.82) * mouthMask * uPulse * 0.55;
+  col += paletteColor(fuv.y, uShaderMode) * (sweep * 0.38 + fresnel * (0.35 + uPulse * 0.35));
+
+  return col * keyAlpha;
+}
+
+// Fallback Real-Time Raymarched 3D Sculpted Holographic Entity
+vec3 renderSdfBust(vec2 p) {
+  vec3 ro = vec3(0.0, 0.02, 2.45 / uZoom);
+  vec3 rd = normalize(vec3(p.x, p.y - 0.04, -1.55));
+
+  float yaw = -(uYaw * 0.75 + uMouse.x * 0.38 + sin(uTime * 0.55) * 0.14);
+  float pitch = -(uPitch * 0.45 + uMouse.y * 0.18);
+  ro.xz *= rot2(yaw); rd.xz *= rot2(yaw);
+  ro.yz *= rot2(pitch); rd.yz *= rot2(pitch);
+
+  float t = 0.0;
+  bool hit = false;
+  vec3 pos = vec3(0.0);
+  for (int i = 0; i < 48; i++) {
+    pos = ro + rd * t;
+    float d = sdFemaleBust(pos - vec3(0.0, sin(uTime * 1.8) * 0.025, 0.0));
+    if (d < 0.0025) { hit = true; break; }
+    if (t > 4.5) break;
+    t += d * 0.88;
+  }
+  if (!hit) return vec3(0.0);
+
+  vec3 lp = pos - vec3(0.0, sin(uTime * 1.8) * 0.025, 0.0);
+  vec3 n = calcNormal(lp);
+  float fresnel = pow(1.0 - max(dot(n, -rd), 0.0), 2.35);
+  float spec = pow(max(dot(reflect(-normalize(vec3(0.4, 0.7, 0.9)), n), -rd), 0.0), 18.0);
+
+  // Flowing 3D neural circuit veins etched across the bust
+  float cGrid = abs(sin(lp.x * 38.0 + sin(lp.y * 16.0 - uTime * 1.4)) * cos(lp.y * 44.0 - uTime * 2.1));
+  float circuits = smoothstep(0.86, 0.99, cGrid);
+  float scan = 0.78 + 0.22 * sin(lp.y * 140.0 - uTime * 8.0);
+
+  // Glowing irises inside the sculpted eye sockets
+  float eyeL = length(lp - vec3(-0.115, 0.11, 0.255));
+  float eyeR = length(lp - vec3( 0.115, 0.11, 0.255));
+  float blinkCycle = mod(uTime, 4.4);
+  float blink = smoothstep(0.0, 0.07, blinkCycle) * (1.0 - smoothstep(0.08, 0.16, blinkCycle));
+  float eyes = smoothstep(0.055, 0.012, min(eyeL, eyeR)) * (1.0 - blink);
+
+  // Voice-reactive luminous lips
+  float lips = smoothstep(0.085, 0.02, length((lp - vec3(0.0, -0.11, 0.29)) * vec3(1.0, 2.2, 1.5)));
+
+  vec3 baseCol = paletteColor(lp.y * 0.8 + fresnel * 0.5, uShaderMode);
+  vec3 col = baseCol * (0.16 + fresnel * 1.35 + circuits * 0.72) * scan;
+  col += vec3(0.85, 0.97, 1.0) * spec * (uShaderMode == 1 ? 1.15 : 0.45);
+  col += mix(vec3(0.35, 0.95, 1.0), vec3(0.95, 0.40, 0.90), 0.45) * eyes * (1.55 + uPulse * 0.9);
+  col += vec3(0.22, 1.0, 0.84) * lips * (0.25 + uPulse * 1.1);
+  return col;
+}
+
+void main() {
+  vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
+
+  // Deep obsidian holographic chamber gradient
+  vec3 bg = mix(vec3(0.004, 0.014, 0.032), vec3(0.012, 0.045, 0.095), exp(-dot(p, p) * 1.8));
+  vec3 col = bg;
+
+  // Perspective Emitter Base + Volumetric Upward Holographic Beam
+  vec2 padP = (p - vec2(0.0, -0.405)) * vec2(1.0, 5.4);
+  float padR = length(padP);
+  float rings = smoothstep(0.03, 0.0, abs(fract(padR * 4.5 - uTime * 0.6) - 0.5) - 0.42) * smoothstep(0.45, 0.05, padR);
+  float emitterCore = exp(-padR * padR * 22.0) * (1.35 + uPulse * 0.65);
+
+  float beamY = clamp((p.y + 0.405) / 0.88, 0.0, 1.0);
+  float coneHalfW = mix(0.08, 0.58 + uPulse * 0.04, beamY);
+  float inCone = smoothstep(coneHalfW, coneHalfW * 0.25, abs(p.x)) * step(-0.405, p.y) * smoothstep(0.54, -0.35, p.y);
+  float rays = 0.55 + 0.45 * sin((p.x / max(coneHalfW, 0.05)) * 18.0 + sin(uTime * 1.1) * 1.5);
+  vec3 beamCol = paletteColor(beamY * 0.6, uShaderMode);
+
+  col += beamCol * (inCone * (0.14 + rays * 0.09) * (1.0 - beamY * 0.68) * (1.0 + uPulse * 0.45));
+  col += beamCol * rings * 0.72;
+  col += mix(beamCol, vec3(0.92, 0.99, 1.0), 0.65) * emitterCore;
+
+  // Central Live Holographic Face / Sculpted Entity
+  if (uShowEntity == 1 && uShaderMode != 3) {
+    if (uHasAvatar == 1) {
+      col += renderAvatarHologram(p);
+    } else {
+      col += renderSdfBust(p);
+    }
+  }
+
+  fragColor = vec4(col, 1.0);
+}
+`;
+
+// Pass 2: GPU 3D-10D Polytope Lines + Mobius Manifold + Quantum Particles
+const VS_GEO = `#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec4 aCol;
+layout(location = 2) in float aSize;
+out vec4 vCol;
+void main() {
+  vCol = aCol;
+  gl_Position = vec4(aPos.xy, 0.0, 1.0);
+  gl_PointSize = aSize;
+}`;
+
+const FS_LINE = `#version 300 es
+precision highp float;
+in vec4 vCol;
+out vec4 fragColor;
+void main() {
+  fragColor = vCol;
+}`;
+
+const FS_POINT = `#version 300 es
+precision highp float;
+in vec4 vCol;
+out vec4 fragColor;
+void main() {
+  vec2 d = gl_PointCoord - 0.5;
+  float r = length(d);
+  if (r > 0.5) discard;
+  float glow = exp(-r * r * 14.0);
+  fragColor = vec4(vCol.rgb * (0.8 + glow * 0.9), vCol.a * glow);
+}`;
+
+// Pass 3: Optical Bloom + Anamorphic Sci-Fi Flare + ACES Filmic Tone Mapping
+const FS_BLOOM = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uSceneTex;
+uniform vec2 uTexel;
+uniform int uEnableBloom;
+uniform float uPulse;
+
+vec3 acesFilm(vec3 x) {
+  float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
+
+void main() {
+  vec3 base = texture(uSceneTex, vUv).rgb;
+  vec3 col = base;
+  if (uEnableBloom == 1) {
+    vec3 bloom = vec3(0.0);
+    // Multi-radius radial glow
+    const vec2 OFF[8] = vec2[](
+      vec2(1.0, 0.0), vec2(-1.0, 0.0), vec2(0.0, 1.0), vec2(0.0, -1.0),
+      vec2(0.707, 0.707), vec2(-0.707, 0.707), vec2(0.707, -0.707), vec2(-0.707, -0.707)
+    );
+    for (int i = 0; i < 8; i++) {
+      vec3 s1 = texture(uSceneTex, vUv + OFF[i] * uTexel * 3.5).rgb;
+      vec3 s2 = texture(uSceneTex, vUv + OFF[i] * uTexel * 9.0).rgb;
+      bloom += max(s1 - 0.35, 0.0) * 0.11 + max(s2 - 0.30, 0.0) * 0.08;
+    }
+    // Anamorphic horizontal optical streak
+    vec3 streak = vec3(0.0);
+    for (int k = -4; k <= 4; k++) {
+      float fk = float(k);
+      vec3 sk = texture(uSceneTex, vUv + vec2(fk * uTexel.x * 7.5, 0.0)).rgb;
+      streak += max(sk - 0.58, 0.0) * (0.045 / (1.0 + abs(fk) * 0.35));
+    }
+    col += bloom * (0.85 + uPulse * 0.35) + streak * vec3(0.55, 0.92, 1.15);
+  }
+  // Subtle cinematic vignette + ACES tone map
+  vec2 vc = vUv * 2.0 - 1.0;
+  col *= 1.0 - dot(vc, vc) * 0.14;
+  col = acesFilm(col * 1.12);
+  fragColor = vec4(col, 1.0);
+}
+`;
+
+// ============================================================================
+// WEBGL2 PIPELINE SETUP
+// ============================================================================
+function compileShader(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    console.error("GLSL error:", gl.getShaderInfoLog(s));
+  }
+  return s;
+}
+function linkProgram(vsSrc, fsSrc) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    console.error("Program link error:", gl.getProgramInfoLog(p));
+  }
+  return p;
+}
+
+let progHolo, progLine, progPoint, progBloom;
+let emptyVao, geoVao, geoBuf, fbo, fboTex, avatarTex;
+let fboW = 1, fboH = 1;
+
+// Max geometry buffer: up to 10D*2 edges (10240 lines = 20480 verts) + Mobius (~3000 verts) + 1400 points
+const MAX_VERTS = 28000;
+const FLOATS_PER_VERT = 8; // x, y, z, r, g, b, a, size
+const lineData = new Float32Array(MAX_VERTS * FLOATS_PER_VERT);
+const ptData = new Float32Array(2500 * FLOATS_PER_VERT);
+
+// Floating quantum motes
+const MOTE_COUNT = 220;
+const motes = Array.from({ length: MOTE_COUNT }, (_, i) => ({
+  angle: Math.random() * Math.PI * 2,
+  rad: 0.18 + Math.random() * 0.72,
+  y: -0.40 + Math.random() * 0.90,
+  spd: 0.08 + Math.random() * 0.24,
+  sz: 2.0 + Math.random() * 4.5,
+  seed: i * 1.37
 }));
 
-const MATRIX_COLS = 44;
-const matrixDrops = Array.from({ length: MATRIX_COLS }, () => ({
-  y: Math.random(),
-  speed: 0.12 + Math.random() * 0.32,
-  glyphSeed: Math.floor(Math.random() * 9999)
-}));
-const GLYPHS = "01AIXYZW4D10MND0189";
+function initGL() {
+  if (!gl) {
+    document.getElementById("geoStats").textContent = "WebGL2 unavailable in this browser";
+    return false;
+  }
+  progHolo  = linkProgram(VS_QUAD, FS_HOLO);
+  progLine  = linkProgram(VS_GEO,  FS_LINE);
+  progPoint = linkProgram(VS_GEO,  FS_POINT);
+  progBloom = linkProgram(VS_QUAD, FS_BLOOM);
 
-// Build UI buttons
+  emptyVao = gl.createVertexArray();
+  geoVao = gl.createVertexArray();
+  geoBuf = gl.createBuffer();
+  gl.bindVertexArray(geoVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, geoBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, lineData.byteLength, gl.DYNAMIC_DRAW);
+  const stride = FLOATS_PER_VERT * 4;
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, stride, 12);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, stride, 28);
+  gl.bindVertexArray(null);
+
+  // Placeholder 1x1 black avatar texture
+  avatarTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, avatarTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+  fbo = gl.createFramebuffer();
+  fboTex = gl.createTexture();
+  resizeGL();
+  return true;
+}
+
+function resizeGL() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(2, Math.floor(canvas.clientWidth * dpr));
+  const h = Math.max(2, Math.floor(canvas.clientHeight * dpr));
+  if (canvas.width === w && canvas.height === h && fboW === w && fboH === h) return;
+  canvas.width = w;
+  canvas.height = h;
+  fboW = w;
+  fboH = h;
+  if (!gl || !fbo) return;
+  gl.bindTexture(gl.TEXTURE_2D, fboTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+window.addEventListener("resize", resizeGL);
+
+function loadSavedAvatar() {
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    if (!gl) return;
+    gl.bindTexture(gl.TEXTURE_2D, avatarTex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    hasAvatar = true;
+    document.getElementById("clearAvatarBtn").style.display = "inline-block";
+    updateHud();
+  };
+  img.onerror = () => { hasAvatar = false; updateHud(); };
+  img.src = "/api/entity/avatar?ts=" + Date.now();
+}
+
+function uploadAvatarFile(file) {
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const r = await fetch("/api/entity/avatar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image_data: reader.result })
+    });
+    const j = await r.json();
+    if (j.ok) {
+      loadSavedAvatar();
+      addMsg("ai", "[HOLOGRAM CORE UPDATED]: HD Face locked into WebGL2 2.5D depth-parallax shader.");
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+// Project N-D Hypercube into NDC coordinates & push to GPU line/point arrays
+function pushPolytopeToBuffers(lineCursor, ptCursor, tPhase, scale, yaw, pitch, aspect, isTwin, ms) {
+  const n = dim;
+  const perspD = 2.45 + (n - 3) * 0.27;
+  const cosA = new Float32Array(n), sinA = new Float32Array(n);
+  for (let a = 0; a < n - 1; a++) {
+    const ang = tPhase * (0.56 + a * 0.14);
+    cosA[a] = Math.cos(ang);
+    sinA[a] = Math.sin(ang);
+  }
+  const cCross = Math.cos(tPhase * 0.39), sCross = Math.sin(tPhase * 0.39);
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const yCenter = 0.08;
+
+  for (let i = 0; i < vertCount; i++) {
+    const base = i * n;
+    for (let k = 0; k < n; k++) workP[k] = vertsFlat[base + k];
+    for (let a = 0; a < n - 1; a++) {
+      const ca = cosA[a], sa = sinA[a];
+      const pa = workP[a], pb = workP[a + 1];
+      workP[a] = pa * ca - pb * sa;
+      workP[a + 1] = pa * sa + pb * ca;
+    }
+    if (n >= 4) {
+      const p0 = workP[0], pL = workP[n - 1];
+      workP[0] = p0 * cCross - pL * sCross;
+      workP[n - 1] = p0 * sCross + pL * cCross;
+    }
+    let acc = 1.0;
+    for (let d = n - 1; d >= 3; d--) acc *= (perspD / (perspD - workP[d]));
+    const x = workP[0] * acc, y = workP[1] * acc, z = workP[2] * acc;
+    const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+    const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+    const zf = 3.3 / (3.3 - z2);
+    projBuf[i * 3]     = (x1 * scale * zf) / aspect;
+    projBuf[i * 3 + 1] = yCenter + y2 * scale * zf;
+    projBuf[i * 3 + 2] = z2;
+  }
+
+  const baseAlpha = dim >= 10 ? 0.11 : (dim === 9 ? 0.17 : (dim >= 7 ? 0.28 : 0.50));
+  const aVal = (isTwin ? baseAlpha * 0.55 : baseAlpha) * (showEntity && shaderMode !== 3 ? 0.72 : 1.15);
+
+  // 3 spectral edge color bands
+  let c0, c1, c2;
+  if (shaderMode === 1) {
+    const h = ms * 0.0012;
+    c0 = [0.55 + 0.45 * Math.cos(h), 0.55 + 0.45 * Math.cos(h + 2.1), 0.55 + 0.45 * Math.cos(h + 4.2)];
+    c1 = [0.55 + 0.45 * Math.cos(h + 1.8), 0.55 + 0.45 * Math.cos(h + 3.9), 0.55 + 0.45 * Math.cos(h + 6.0)];
+    c2 = [0.95, 0.45, 0.88];
+  } else if (shaderMode === 2) {
+    c0 = [0.15, 0.88, 1.0]; c1 = [1.0, 0.72, 0.22]; c2 = [0.22, 0.96, 0.72];
+  } else if (isTwin) {
+    c0 = [0.95, 0.36, 0.74]; c1 = [0.66, 0.48, 1.0]; c2 = [0.18, 0.82, 1.0];
+  } else {
+    c0 = [0.14, 0.88, 1.0]; c1 = [0.18, 0.96, 0.68]; c2 = [0.48, 0.54, 1.0];
+  }
+  const cols = [c0, c1, c2];
+
+  for (let e = 0; e < edgeCount; e++) {
+    if (lineCursor + 2 > MAX_VERTS) break;
+    const iA = edgeIndices[e * 2] * 3;
+    const iB = edgeIndices[e * 2 + 1] * 3;
+    const c = cols[edgeBand[e]];
+    const dFade = Math.max(0.25, Math.min(1.0, (projBuf[iA + 2] + projBuf[iB + 2]) * 0.25 + 0.75));
+    const al = aVal * dFade;
+
+    let o = lineCursor * FLOATS_PER_VERT;
+    lineData[o] = projBuf[iA]; lineData[o + 1] = projBuf[iA + 1]; lineData[o + 2] = projBuf[iA + 2];
+    lineData[o + 3] = c[0]; lineData[o + 4] = c[1]; lineData[o + 5] = c[2]; lineData[o + 6] = al; lineData[o + 7] = 1.0;
+
+    o += FLOATS_PER_VERT;
+    lineData[o] = projBuf[iB]; lineData[o + 1] = projBuf[iB + 1]; lineData[o + 2] = projBuf[iB + 2];
+    lineData[o + 3] = c[0]; lineData[o + 4] = c[1]; lineData[o + 5] = c[2]; lineData[o + 6] = al; lineData[o + 7] = 1.0;
+    lineCursor += 2;
+  }
+
+  const pStep = dim >= 10 ? 2 : 1;
+  const pCol = isTwin ? [0.98, 0.46, 0.82] : (isSpeaking ? [0.98, 0.44, 0.76] : [0.35, 0.98, 0.85]);
+  for (let i = 0; i < vertCount; i += pStep) {
+    if (ptCursor >= 2490) break;
+    const idx = i * 3;
+    const o = ptCursor * FLOATS_PER_VERT;
+    const sz = Math.max(2.2, (projBuf[idx + 2] + 1.5) * (dim >= 9 ? 1.8 : 3.2) + speakingPulse * 2.4);
+    ptData[o] = projBuf[idx]; ptData[o + 1] = projBuf[idx + 1]; ptData[o + 2] = projBuf[idx + 2];
+    ptData[o + 3] = pCol[0]; ptData[o + 4] = pCol[1]; ptData[o + 5] = pCol[2];
+    ptData[o + 6] = isTwin ? 0.55 : 0.85; ptData[o + 7] = sz;
+    ptCursor++;
+  }
+  return [lineCursor, ptCursor];
+}
+
+// Push Twisted Parametric 3D Mobius Manifold onto GPU line buffer
+function pushMobiusToBuffer(lineCursor, ms, scale, yaw, pitch, aspect) {
+  const U = 84, V = 5;
+  const t = ms * 0.00075;
+  const majR = 0.94 + speakingPulse * 0.06;
+  const halfW = 0.21 + speakingPulse * 0.03;
+  const cy = Math.cos(yaw + t * 0.45), sy = Math.sin(yaw + t * 0.45);
+  const cp = Math.cos(pitch + 0.42 + Math.sin(t * 0.65) * 0.18);
+  const sp = Math.sin(pitch + 0.42 + Math.sin(t * 0.65) * 0.18);
+  const yCenter = 0.08;
+
+  function evalPt(u, v) {
+    const twist = u * 0.5 + t * 0.85;
+    const wave = Math.sin(u * 4.0 - ms * 0.005) * speakingPulse * 0.055;
+    const rr = majR + (v + wave) * Math.cos(twist);
+    const x = rr * Math.cos(u), y = (v + wave) * Math.sin(twist), z = rr * Math.sin(u);
+    const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+    const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+    const zf = 3.2 / (3.2 - z2);
+    return [(x1 * scale * zf) / aspect, yCenter + y2 * scale * zf, z2];
+  }
+
+  for (let vi = 0; vi < V; vi++) {
+    const v = ((vi / (V - 1)) * 2.0 - 1.0) * halfW;
+    const isRim = (vi === 0 || vi === V - 1);
+    const rC = shaderMode === 1 ? (0.6 + 0.4 * Math.cos(t + vi)) : (isRim ? 0.22 : 0.88);
+    const gC = shaderMode === 2 ? 0.78 : (isRim ? 0.94 : 0.42);
+    const bC = shaderMode === 2 ? 0.28 : (isRim ? 1.0 : 0.86);
+    const al = isRim ? 0.62 : 0.24;
+
+    let prev = evalPt(0, v);
+    for (let ui = 1; ui <= U; ui++) {
+      const cur = evalPt((ui / U) * Math.PI * 2.0, v);
+      if (lineCursor + 2 > MAX_VERTS) break;
+      let o = lineCursor * FLOATS_PER_VERT;
+      lineData[o] = prev[0]; lineData[o + 1] = prev[1]; lineData[o + 2] = prev[2];
+      lineData[o + 3] = rC; lineData[o + 4] = gC; lineData[o + 5] = bC; lineData[o + 6] = al; lineData[o + 7] = 1.0;
+      o += FLOATS_PER_VERT;
+      lineData[o] = cur[0]; lineData[o + 1] = cur[1]; lineData[o + 2] = cur[2];
+      lineData[o + 3] = rC; lineData[o + 4] = gC; lineData[o + 5] = bC; lineData[o + 6] = al; lineData[o + 7] = 1.0;
+      lineCursor += 2;
+      prev = cur;
+    }
+  }
+  return lineCursor;
+}
+
+function pushMotesToBuffer(ptCursor, ms, aspect) {
+  for (let i = 0; i < MOTE_COUNT; i++) {
+    if (ptCursor >= 2490) break;
+    const m = motes[i];
+    const t = ms * 0.001;
+    const yy = -0.78 + ((m.y + 0.5 + t * m.spd * 0.35) % 1.48);
+    const coneW = (0.14 + Math.max(0, yy + 0.78) * 0.46) * m.rad;
+    const ang = m.angle + t * m.spd * 0.7;
+    const xx = (Math.cos(ang) * coneW) / aspect;
+    const o = ptCursor * FLOATS_PER_VERT;
+    const isPink = (i % 4 === 0);
+    ptData[o] = xx; ptData[o + 1] = yy; ptData[o + 2] = 0.0;
+    ptData[o + 3] = isPink ? 0.96 : 0.25;
+    ptData[o + 4] = isPink ? 0.42 : 0.94;
+    ptData[o + 5] = isPink ? 0.85 : 1.0;
+    ptData[o + 6] = (0.35 + 0.45 * Math.sin(t * 2.5 + m.seed)) * (1.0 - Math.max(0, yy) * 0.45);
+    ptData[o + 7] = m.sz + speakingPulse * 2.0;
+    ptCursor++;
+  }
+  return ptCursor;
+}
+
+// ============================================================================
+// MAIN 60 FPS GPU RENDER LOOP
+// ============================================================================
+function renderFrame(ms) {
+  fpsFrames++;
+  if (ms - fpsLast >= 600) {
+    liveFps = Math.round((fpsFrames * 1000) / (ms - fpsLast));
+    fpsFrames = 0;
+    fpsLast = ms;
+    updateHud();
+  }
+
+  if (isSpeaking && analyser && freqData) {
+    analyser.getByteFrequencyData(freqData);
+    let b = 0, m = 0, hi = 0;
+    for (let i = 0; i < 10; i++) b += freqData[i];
+    for (let i = 10; i < 32; i++) m += freqData[i];
+    for (let i = 32; i < freqData.length; i++) hi += freqData[i];
+    voiceBass = (b / 10) / 140.0;
+    voiceMid  = (m / 22) / 110.0;
+    voiceHigh = (hi / Math.max(1, freqData.length - 32)) / 90.0;
+    const energy = voiceBass * 0.45 + voiceMid * 0.45 + voiceHigh * 0.25;
+    speakingPulse = Math.max(speakingPulse * 0.84, Math.min(2.0, energy));
+  } else {
+    speakingPulse *= 0.91;
+    voiceBass *= 0.88;
+    voiceMid *= 0.88;
+    voiceHigh *= 0.88;
+  }
+
+  if (!gl) { requestAnimationFrame(renderFrame); return; }
+  resizeGL();
+
+  const w = canvas.width, h = canvas.height;
+  const aspect = w / Math.max(1, h);
+  const tSec = ms * 0.001;
+
+  // --- PASS 1: Render Volumetric Emitter + Holographic Face into Offscreen FBO ---
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.viewport(0, 0, w, h);
+  gl.disable(gl.BLEND);
+  gl.useProgram(progHolo);
+  gl.uniform2f(gl.getUniformLocation(progHolo, "uRes"), w, h);
+  gl.uniform1f(gl.getUniformLocation(progHolo, "uTime"), tSec);
+  gl.uniform1f(gl.getUniformLocation(progHolo, "uPulse"), speakingPulse);
+  gl.uniform1f(gl.getUniformLocation(progHolo, "uBass"), voiceBass);
+  gl.uniform1f(gl.getUniformLocation(progHolo, "uHigh"), voiceHigh);
+  gl.uniform1f(gl.getUniformLocation(progHolo, "uThinking"), isThinking ? 1.0 : 0.0);
+  gl.uniform1f(gl.getUniformLocation(progHolo, "uSpeaking"), isSpeaking ? 1.0 : 0.0);
+  gl.uniform1f(gl.getUniformLocation(progHolo, "uYaw"), camYaw);
+  gl.uniform1f(gl.getUniformLocation(progHolo, "uPitch"), camPitch);
+  gl.uniform1f(gl.getUniformLocation(progHolo, "uZoom"), zoomScale);
+  gl.uniform2f(gl.getUniformLocation(progHolo, "uMouse"), normMouseX, normMouseY);
+  gl.uniform1i(gl.getUniformLocation(progHolo, "uShaderMode"), shaderMode);
+  gl.uniform1i(gl.getUniformLocation(progHolo, "uShowEntity"), showEntity ? 1 : 0);
+  gl.uniform1i(gl.getUniformLocation(progHolo, "uHasAvatar"), hasAvatar ? 1 : 0);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, avatarTex);
+  gl.uniform1i(gl.getUniformLocation(progHolo, "uAvatarTex"), 0);
+
+  gl.bindVertexArray(emptyVao);
+  gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+  // --- PASS 2: Additive GPU 3D-10D Polytope Superposition + Mobius + Quantum Motes ---
+  const speed = isThinking ? 0.0011 : (isSpeaking ? 0.0009 : 0.00055);
+  const tPhase = ms * speed;
+  const liveYaw = camYaw + tPhase * 0.24;
+  const baseScale = 0.56 * zoomScale * (1.0 + speakingPulse * 0.06);
+
+  let lineCursor = 0, ptCursor = 0;
+  [lineCursor, ptCursor] = pushPolytopeToBuffers(lineCursor, ptCursor, tPhase, baseScale, liveYaw, camPitch, aspect, false, ms);
+  if (showSuperpos) {
+    const shift = Math.PI * 0.36 + speakingPulse * 0.35;
+    const twinScale = baseScale * (0.76 + Math.sin(tSec * 1.7) * 0.05 + speakingPulse * 0.06);
+    [lineCursor, ptCursor] = pushPolytopeToBuffers(lineCursor, ptCursor, -tPhase * 0.82 + shift, twinScale, -liveYaw * 0.72, camPitch + 0.20, aspect, true, ms);
+  }
+  if (showMobius) {
+    lineCursor = pushMobiusToBuffer(lineCursor, ms, baseScale * 1.06, liveYaw, camPitch, aspect);
+  }
+  ptCursor = pushMotesToBuffer(ptCursor, ms, aspect);
+
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+  gl.bindVertexArray(geoVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, geoBuf);
+
+  if (lineCursor > 0) {
+    gl.useProgram(progLine);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, lineData.subarray(0, lineCursor * FLOATS_PER_VERT));
+    gl.drawArrays(gl.LINES, 0, lineCursor);
+  }
+  if (ptCursor > 0) {
+    gl.useProgram(progPoint);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, ptData.subarray(0, ptCursor * FLOATS_PER_VERT));
+    gl.drawArrays(gl.POINTS, 0, ptCursor);
+  }
+
+  // --- PASS 3: Optical Bloom + Anamorphic Streak + ACES Filmic Tone Mapping to Screen ---
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, w, h);
+  gl.disable(gl.BLEND);
+  gl.useProgram(progBloom);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, fboTex);
+  gl.uniform1i(gl.getUniformLocation(progBloom, "uSceneTex"), 0);
+  gl.uniform2f(gl.getUniformLocation(progBloom, "uTexel"), 1.0 / w, 1.0 / h);
+  gl.uniform1i(gl.getUniformLocation(progBloom, "uEnableBloom"), showBloom ? 1 : 0);
+  gl.uniform1f(gl.getUniformLocation(progBloom, "uPulse"), speakingPulse);
+  gl.bindVertexArray(emptyVao);
+  gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+  requestAnimationFrame(renderFrame);
+}
+
+// ============================================================================
+// UI CONTROLS, VOICE & CHAT BRIDGE
+// ============================================================================
 const dimControls = document.getElementById("dimControls");
 [3, 4, 5, 6, 7, 8, 9, 10].forEach(d => {
   const b = document.createElement("button");
@@ -944,28 +1678,23 @@ const dimControls = document.getElementById("dimControls");
 });
 
 const SHADERS = [
-  { id: "SUPERPOSITION", label: "SUPERPOSITION" },
-  { id: "LIQUID_CHROME", label: "LIQUID CHROME" },
-  { id: "MATRIX_FACE",   label: "MATRIX FACE" },
-  { id: "PURE_POLYTOPE", label: "PURE POLYTOPE" }
+  { id: 0, label: "SUPERPOSITION" },
+  { id: 1, label: "LIQUID CHROME" },
+  { id: 2, label: "MATRIX FACE" },
+  { id: 3, label: "PURE POLYTOPE" }
 ];
 const shaderControls = document.getElementById("shaderControls");
 SHADERS.forEach(sh => {
   const b = document.createElement("button");
-  b.className = "mode-btn" + (sh.id === shaderPreset ? " active" : "");
+  b.className = "mode-btn" + (sh.id === shaderMode ? " active" : "");
   b.dataset.sh = sh.id;
   b.textContent = sh.label;
   b.onclick = () => {
-    shaderPreset = sh.id;
+    shaderMode = sh.id;
     document.getElementById("shaderTag").textContent = "[" + sh.label + "]";
-    document.querySelectorAll("#shaderControls .mode-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.sh === sh.id));
-    if (sh.id === "PURE_POLYTOPE") {
-      showEntity = false;
-      syncToggleBtns();
-    } else if (!showEntity) {
-      showEntity = true;
-      syncToggleBtns();
-    }
+    document.querySelectorAll("#shaderControls .mode-btn").forEach(btn => btn.classList.toggle("active", Number(btn.dataset.sh) === sh.id));
+    if (sh.id === 3) { showEntity = false; } else { showEntity = true; }
+    syncToggleBtns();
   };
   shaderControls.appendChild(b);
 });
@@ -978,600 +1707,28 @@ function syncToggleBtns() {
   };
   setBtn("togMobius", "MOBIUS", showMobius);
   setBtn("togSuperpos", "SUPERPOS", showSuperpos);
-  setBtn("togEntity", "HOLO ENTITY", showEntity);
-  setBtn("togMatrix", "DATA RAIN", showMatrix);
-  updateStatsHud();
+  setBtn("togEntity", "FACE CORE", showEntity);
+  setBtn("togBloom", "GPU BLOOM", showBloom);
+  updateHud();
 }
 
 document.getElementById("togMobius").onclick = () => { showMobius = !showMobius; syncToggleBtns(); };
 document.getElementById("togSuperpos").onclick = () => { showSuperpos = !showSuperpos; syncToggleBtns(); };
 document.getElementById("togEntity").onclick = () => { showEntity = !showEntity; syncToggleBtns(); };
-document.getElementById("togMatrix").onclick = () => { showMatrix = !showMatrix; syncToggleBtns(); };
-
-function loadSavedAvatar() {
-  const img = new Image();
-  img.onload = () => {
-    customAvatarImg = img;
-    customAvatarReady = true;
-    document.getElementById("clearAvatarBtn").style.display = "inline-block";
-  };
-  img.onerror = () => { customAvatarReady = false; };
-  img.src = "/api/entity/avatar?ts=" + Date.now();
-}
+document.getElementById("togBloom").onclick = () => { showBloom = !showBloom; syncToggleBtns(); };
 
 document.getElementById("uploadAvatarBtn").onclick = () => document.getElementById("avatarFile").click();
 document.getElementById("avatarFile").onchange = e => {
   const file = e.target.files && e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = async () => {
-    const dataUrl = reader.result;
-    const r = await fetch("/api/entity/avatar", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ image_data: dataUrl })
-    });
-    const j = await r.json();
-    if (j.ok) {
-      loadSavedAvatar();
-      addMsg("ai", "[HOLOGRAM AVATAR LOCKED]: Custom image loaded into live 3D-10D volumetric projection cone.");
-    }
-  };
-  reader.readAsDataURL(file);
+  if (file) uploadAvatarFile(file);
 };
 document.getElementById("clearAvatarBtn").onclick = async () => {
   await fetch("/api/entity/avatar", { method: "DELETE" });
-  customAvatarImg = null;
-  customAvatarReady = false;
+  hasAvatar = false;
   document.getElementById("clearAvatarBtn").style.display = "none";
+  updateHud();
 };
 
-buildHypercube(4);
-syncToggleBtns();
-loadSavedAvatar();
-
-// Rotate a 3D point by camera pitch & yaw
-function rot3D(x, y, z, yaw, pitch) {
-  const cy = Math.cos(yaw), sy = Math.sin(yaw);
-  const x1 = x * cy - z * sy;
-  const z1 = x * sy + z * cy;
-  const cp = Math.cos(pitch), sp = Math.sin(pitch);
-  const y2 = y * cp - z1 * sp;
-  const z2 = y * sp + z1 * cp;
-  return [x1, y2, z2];
-}
-
-// Project full N-D polytope into pre-allocated screen buffers
-function projectPolytope(outX, outY, outZ, tPhase, cx, cy, scale, yaw, pitch) {
-  const n = dim;
-  const perspD = 2.45 + (n - 3) * 0.27;
-  const cosArr = new Float32Array(n);
-  const sinArr = new Float32Array(n);
-  for (let a = 0; a < n - 1; a++) {
-    const ang = tPhase * (0.58 + a * 0.15);
-    cosArr[a] = Math.cos(ang);
-    sinArr[a] = Math.sin(ang);
-  }
-  const cCross = Math.cos(tPhase * 0.41);
-  const sCross = Math.sin(tPhase * 0.41);
-  const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
-  const cpitch = Math.cos(pitch), spitch = Math.sin(pitch);
-
-  for (let i = 0; i < vertCount; i++) {
-    const base = i * n;
-    for (let k = 0; k < n; k++) workP[k] = vertsFlat[base + k];
-
-    // N-dimensional cascaded plane rotations
-    for (let a = 0; a < n - 1; a++) {
-      const b = a + 1;
-      const ca = cosArr[a], sa = sinArr[a];
-      const pa = workP[a], pb = workP[b];
-      workP[a] = pa * ca - pb * sa;
-      workP[b] = pa * sa + pb * ca;
-    }
-    if (n >= 4) {
-      const p0 = workP[0], pL = workP[n - 1];
-      workP[0] = p0 * cCross - pL * sCross;
-      workP[n - 1] = p0 * sCross + pL * cCross;
-    }
-
-    // Perspective projection cascade from N-D down to 3D
-    let scaleAcc = 1.0;
-    for (let d = n - 1; d >= 3; d--) {
-      scaleAcc *= (perspD / (perspD - workP[d]));
-    }
-    let x = workP[0] * scaleAcc;
-    let y = workP[1] * scaleAcc;
-    let z = workP[2] * scaleAcc;
-
-    // Interactive camera orbit
-    const x1 = x * cyaw - z * syaw;
-    const z1 = x * syaw + z * cyaw;
-    const y2 = y * cpitch - z1 * spitch;
-    const z2 = y * spitch + z1 * cpitch;
-
-    const zf = 3.3 / (3.3 - z2);
-    outX[i] = cx + x1 * scale * zf;
-    outY[i] = cy + y2 * scale * zf;
-    outZ[i] = z2;
-  }
-}
-
-function drawEmitterPadAndBeam(w, h, cx, baseY, coreY, radius, ms, pulse) {
-  ctx.save();
-  // Volumetric upward holographic cone
-  const coneGrad = ctx.createLinearGradient(cx, baseY, cx, coreY - radius * 1.25);
-  if (shaderPreset === "LIQUID_CHROME") {
-    coneGrad.addColorStop(0, "rgba(236, 72, 153, 0.34)");
-    coneGrad.addColorStop(0.45, "rgba(56, 189, 248, 0.16)");
-    coneGrad.addColorStop(1, "rgba(167, 139, 250, 0.0)");
-  } else if (shaderPreset === "MATRIX_FACE") {
-    coneGrad.addColorStop(0, "rgba(245, 158, 11, 0.30)");
-    coneGrad.addColorStop(0.45, "rgba(16, 185, 129, 0.14)");
-    coneGrad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
-  } else {
-    coneGrad.addColorStop(0, "rgba(34, 211, 238, 0.36)");
-    coneGrad.addColorStop(0.45, "rgba(16, 185, 129, 0.14)");
-    coneGrad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
-  }
-
-  ctx.globalCompositeOperation = "lighter";
-  ctx.fillStyle = coneGrad;
-  ctx.beginPath();
-  ctx.moveTo(cx - radius * 0.24, baseY);
-  ctx.lineTo(cx + radius * 0.24, baseY);
-  ctx.lineTo(cx + radius * (1.28 + pulse * 0.08), coreY - radius * 1.15);
-  ctx.lineTo(cx - radius * (1.28 + pulse * 0.08), coreY - radius * 1.15);
-  ctx.closePath();
-  ctx.fill();
-
-  // Sharp projector light shafts
-  for (let i = -5; i <= 5; i++) {
-    const f = i / 5;
-    const sway = Math.sin(ms * 0.0014 + i) * 0.04;
-    ctx.strokeStyle = isSpeaking
-      ? "rgba(244, 114, 182, 0.12)"
-      : "rgba(56, 224, 248, 0.11)";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(cx + f * radius * 0.20, baseY);
-    ctx.lineTo(cx + (f + sway) * radius * 1.18, coreY - radius * 1.05);
-    ctx.stroke();
-  }
-
-  // Sleek perspective holographic emitter pad
-  const padRx = radius * 0.72;
-  const padRy = radius * 0.14;
-  ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
-  ctx.lineWidth = 1.8;
-  for (let r = 0; r < 3; r++) {
-    const k = 1 - r * 0.26 + Math.sin(ms * 0.004 - r) * 0.03 + pulse * 0.04;
-    ctx.beginPath();
-    ctx.ellipse(cx, baseY, padRx * k, padRy * k, 0, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  // Hot emitter core flare
-  const flare = ctx.createRadialGradient(cx, baseY, 2, cx, baseY, padRx * 0.65);
-  flare.addColorStop(0, "rgba(224, 249, 255, 0.92)");
-  flare.addColorStop(0.35, shaderPreset === "LIQUID_CHROME" ? "rgba(244, 114, 182, 0.55)" : "rgba(34, 211, 238, 0.55)");
-  flare.addColorStop(1, "rgba(0, 0, 0, 0)");
-  ctx.fillStyle = flare;
-  ctx.beginPath();
-  ctx.ellipse(cx, baseY, padRx * 0.7, padRy * 1.3, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-
-function drawMobiusManifold(cx, cy, radius, ms, pulse, yaw, pitch) {
-  const U_STEPS = 72;
-  const V_STEPS = 7;
-  const t = ms * 0.00085;
-  const majorR = 0.88 + pulse * 0.07;
-  const halfW = 0.24 + pulse * 0.03;
-
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-
-  // Longitudinal glowing spectral ribbons along the twisted Mobius strip
-  for (let vi = 0; vi < V_STEPS; vi++) {
-    const vNorm = (vi / (V_STEPS - 1)) * 2 - 1;
-    const v = vNorm * halfW;
-    const hue = shaderPreset === "LIQUID_CHROME"
-      ? (ms * 0.08 + vi * 46) % 360
-      : (shaderPreset === "MATRIX_FACE" ? 155 + vi * 8 : 185 + vi * 18);
-    ctx.strokeStyle = "hsla(" + hue + ", 95%, 66%, " + (vi === 0 || vi === V_STEPS - 1 ? 0.58 : 0.28) + ")";
-    ctx.lineWidth = (vi === 0 || vi === V_STEPS - 1) ? 1.8 : 0.9;
-    ctx.beginPath();
-    for (let ui = 0; ui <= U_STEPS; ui++) {
-      const u = (ui / U_STEPS) * Math.PI * 2;
-      const twist = u * 0.5 + t * 0.8;
-      const wave = Math.sin(u * 4 - ms * 0.005) * pulse * 0.06;
-      const rr = majorR + (v + wave) * Math.cos(twist);
-      let x = rr * Math.cos(u);
-      let y = (v + wave) * Math.sin(twist);
-      let z = rr * Math.sin(u);
-      // 4D Mobius precession tilt
-      const pt = rot3D(x, y, z, yaw + t * 0.55, pitch + 0.42 + Math.sin(t * 0.7) * 0.22);
-      const zf = 3.2 / (3.2 - pt[2]);
-      const sx = cx + pt[0] * radius * zf;
-      const sy = cy + pt[1] * radius * zf;
-      if (ui === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-    }
-    ctx.stroke();
-  }
-
-  // Transverse ribs (giving architectural holographic volume)
-  ctx.strokeStyle = shaderPreset === "LIQUID_CHROME"
-    ? "rgba(244, 114, 182, 0.24)"
-    : "rgba(52, 211, 153, 0.22)";
-  ctx.lineWidth = 0.8;
-  ctx.beginPath();
-  for (let ui = 0; ui < U_STEPS; ui += 3) {
-    const u = (ui / U_STEPS) * Math.PI * 2;
-    const twist = u * 0.5 + t * 0.8;
-    const pA = rot3D((majorR - halfW * Math.cos(twist)) * Math.cos(u), -halfW * Math.sin(twist), (majorR - halfW * Math.cos(twist)) * Math.sin(u), yaw + t * 0.55, pitch + 0.42 + Math.sin(t * 0.7) * 0.22);
-    const pB = rot3D((majorR + halfW * Math.cos(twist)) * Math.cos(u),  halfW * Math.sin(twist), (majorR + halfW * Math.cos(twist)) * Math.sin(u), yaw + t * 0.55, pitch + 0.42 + Math.sin(t * 0.7) * 0.22);
-    const zfA = 3.2 / (3.2 - pA[2]);
-    const zfB = 3.2 / (3.2 - pB[2]);
-    ctx.moveTo(cx + pA[0] * radius * zfA, cy + pA[1] * radius * zfA);
-    ctx.lineTo(cx + pB[0] * radius * zfB, cy + pB[1] * radius * zfB);
-  }
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawCustomAvatarHologram(cx, cy, radius, ms, pulse) {
-  ctx.save();
-  const hoverY = Math.sin(ms * 0.0022) * radius * 0.035;
-  const tiltX = normMouseX * radius * 0.04;
-  const tiltY = normMouseY * radius * 0.03;
-  const boxH = radius * (1.28 + pulse * 0.06);
-  const aspect = customAvatarImg.width / Math.max(1, customAvatarImg.height);
-  const boxW = Math.min(radius * 1.4, boxH * aspect);
-  const drawX = cx - boxW / 2 + tiltX;
-  const drawY = cy - boxH / 2 + hoverY + tiltY;
-
-  // Feathered elliptical hologram clip
-  ctx.beginPath();
-  ctx.ellipse(cx + tiltX, cy + hoverY + tiltY, boxW * 0.49, boxH * 0.49, 0, 0, Math.PI * 2);
-  ctx.clip();
-
-  // Chromatic aberration ghost channels for holographic depth
-  const split = 2.5 + pulse * 6.5 + (isThinking ? 2.5 : 0);
-  ctx.globalCompositeOperation = "lighter";
-  ctx.globalAlpha = 0.26;
-  ctx.drawImage(customAvatarImg, drawX - split, drawY, boxW, boxH);
-  ctx.drawImage(customAvatarImg, drawX + split, drawY, boxW, boxH);
-
-  // Main luminous translucent portrait
-  ctx.globalCompositeOperation = "screen";
-  ctx.globalAlpha = 0.78 + pulse * 0.14;
-  ctx.drawImage(customAvatarImg, drawX, drawY, boxW, boxH);
-
-  // Spectral Fresnel tint overlay
-  const tintGrad = ctx.createRadialGradient(cx + tiltX, cy + hoverY, boxW * 0.12, cx + tiltX, cy + hoverY, boxH * 0.54);
-  if (shaderPreset === "LIQUID_CHROME") {
-    const h1 = (ms * 0.07) % 360;
-    tintGrad.addColorStop(0, "hsla(" + h1 + ", 90%, 70%, 0.14)");
-    tintGrad.addColorStop(0.7, "hsla(" + ((h1 + 120) % 360) + ", 95%, 60%, 0.28)");
-    tintGrad.addColorStop(1, "rgba(4, 16, 36, 0.85)");
-  } else if (shaderPreset === "MATRIX_FACE") {
-    tintGrad.addColorStop(0, "rgba(251, 191, 36, 0.12)");
-    tintGrad.addColorStop(0.72, "rgba(56, 189, 248, 0.28)");
-    tintGrad.addColorStop(1, "rgba(2, 10, 24, 0.88)");
-  } else {
-    tintGrad.addColorStop(0, "rgba(56, 224, 248, 0.12)");
-    tintGrad.addColorStop(0.75, "rgba(16, 185, 129, 0.28)");
-    tintGrad.addColorStop(1, "rgba(2, 10, 24, 0.88)");
-  }
-  ctx.globalCompositeOperation = "source-atop";
-  ctx.fillStyle = tintGrad;
-  ctx.fillRect(drawX - 10, drawY - 10, boxW + 20, boxH + 20);
-
-  // Animated CRT holographic scanlines + sweeping refresh bar
-  ctx.globalCompositeOperation = "source-over";
-  ctx.fillStyle = "rgba(2, 12, 26, 0.34)";
-  const drift = (ms * 0.04) % 5;
-  for (let sy = drawY + drift; sy < drawY + boxH; sy += 5) {
-    ctx.fillRect(drawX, sy, boxW, 1.7);
-  }
-  const sweepY = drawY + ((ms * 0.14) % boxH);
-  const sweepGrad = ctx.createLinearGradient(0, sweepY - 18, 0, sweepY + 18);
-  sweepGrad.addColorStop(0, "rgba(56, 224, 248, 0)");
-  sweepGrad.addColorStop(0.5, "rgba(165, 243, 252, 0.42)");
-  sweepGrad.addColorStop(1, "rgba(56, 224, 248, 0)");
-  ctx.fillStyle = sweepGrad;
-  ctx.fillRect(drawX, sweepY - 18, boxW, 36);
-  ctx.restore();
-
-  // Fresnel rim glow ring around avatar
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-  ctx.strokeStyle = isSpeaking ? "rgba(244, 114, 182, 0.65)" : "rgba(56, 224, 248, 0.55)";
-  ctx.lineWidth = 2.0 + pulse * 1.8;
-  ctx.beginPath();
-  ctx.ellipse(cx + tiltX, cy + hoverY + tiltY, boxW * 0.495, boxH * 0.495, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawProceduralEntityBust(cx, cy, radius, ms, pulse, yaw, pitch) {
-  const entScale = radius * (0.82 + pulse * 0.04);
-  const entYaw = yaw * 0.65 + normMouseX * 0.32 + Math.sin(ms * 0.0007) * 0.14;
-  const entPitch = pitch * 0.45 + normMouseY * 0.16;
-  const hoverY = Math.sin(ms * 0.002) * radius * 0.025;
-  const cyH = cy + hoverY;
-
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-
-  // 1. Sculpted neural-circuit wireframe (latitude rings + vertical meridians)
-  const projRings = [];
-  for (let r = 0; r < headGrid.length; r++) {
-    const ring = headGrid[r];
-    const pRing = [];
-    for (let s = 0; s < ring.length; s++) {
-      const v = ring[s];
-      const pt = rot3D(v[0], v[1], v[2], entYaw, entPitch);
-      const zf = 2.9 / (2.9 - pt[2]);
-      pRing.push([cx + pt[0] * entScale * zf, cyH + pt[1] * entScale * zf, pt[2]]);
-    }
-    projRings.push(pRing);
-  }
-
-  const baseHue = shaderPreset === "LIQUID_CHROME"
-    ? (ms * 0.08) % 360
-    : (shaderPreset === "MATRIX_FACE" ? 42 : (isSpeaking ? 320 : 188));
-
-  // Horizontal holographic contour rings
-  for (let r = 0; r < projRings.length; r++) {
-    const pRing = projRings[r];
-    const hue = shaderPreset === "LIQUID_CHROME" ? (baseHue + r * 14) % 360 : baseHue;
-    ctx.strokeStyle = "hsla(" + hue + ", 95%, 65%, 0.36)";
-    ctx.lineWidth = (r % 3 === 0) ? 1.4 : 0.75;
-    ctx.beginPath();
-    for (let s = 0; s <= pRing.length; s++) {
-      const pt = pRing[s % pRing.length];
-      if (s === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]);
-    }
-    ctx.stroke();
-  }
-
-  // Vertical circuit meridians + glowing nodes
-  ctx.strokeStyle = shaderPreset === "MATRIX_FACE" ? "rgba(56, 189, 248, 0.25)" : "rgba(52, 211, 153, 0.24)";
-  ctx.lineWidth = 0.75;
-  ctx.beginPath();
-  for (let s = 0; s < HEAD_SEGS; s += 2) {
-    for (let r = 0; r < projRings.length; r++) {
-      const pt = projRings[r][s];
-      if (r === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]);
-    }
-  }
-  ctx.stroke();
-
-  // Luminous neural circuit vertices on front hemisphere
-  ctx.fillStyle = shaderPreset === "LIQUID_CHROME" ? "#f9a8d4" : "#a5f3fc";
-  for (let r = 0; r < projRings.length; r += 2) {
-    for (let s = 0; s < HEAD_SEGS; s += 2) {
-      const pt = projRings[r][s];
-      if (pt[2] > -0.05) {
-        const sz = 1.6 + (pt[2] + 0.2) * 2.2;
-        ctx.fillRect(pt[0] - sz / 2, pt[1] - sz / 2, sz, sz);
-      }
-    }
-  }
-
-  // 2. Glowing Holographic AI Eyes (cyan/violet iris with subtle cursor gaze)
-  const gazeX = normMouseX * 0.025;
-  const gazeY = normMouseY * 0.015;
-  [-0.125, 0.125].forEach(ex => {
-    const ep = rot3D(ex + gazeX, -0.22 + gazeY, 0.31, entYaw, entPitch);
-    if (ep[2] > 0) {
-      const zf = 2.9 / (2.9 - ep[2]);
-      const sx = cx + ep[0] * entScale * zf;
-      const sy = cyH + ep[1] * entScale * zf;
-      const er = entScale * (0.042 + pulse * 0.01);
-      const eg = ctx.createRadialGradient(sx, sy, 1, sx, sy, er * 2.2);
-      eg.addColorStop(0, "rgba(255, 255, 255, 0.98)");
-      eg.addColorStop(0.32, isSpeaking ? "rgba(236, 72, 153, 0.9)" : "rgba(56, 224, 248, 0.95)");
-      eg.addColorStop(0.68, "rgba(139, 92, 246, 0.45)");
-      eg.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = eg;
-      ctx.beginPath();
-      ctx.arc(sx, sy, er * 2.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  });
-
-  // 3. Voice-Reactive Holographic Lip/Aperture Wave
-  const mouthOpen = 0.012 + pulse * 0.065;
-  ctx.strokeStyle = isSpeaking ? "rgba(244, 114, 182, 0.92)" : "rgba(52, 211, 153, 0.72)";
-  ctx.lineWidth = 2.0;
-  ctx.beginPath();
-  for (let i = -8; i <= 8; i++) {
-    const f = i / 8;
-    const mx = f * 0.105;
-    const my = 0.08 + Math.cos(f * Math.PI * 0.5) * Math.sin(ms * 0.035 + i) * mouthOpen;
-    const mp = rot3D(mx, my, 0.30, entYaw, entPitch);
-    const zf = 2.9 / (2.9 - mp[2]);
-    const sx = cx + mp[0] * entScale * zf;
-    const sy = cyH + mp[1] * entScale * zf;
-    if (i === -8) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-  }
-  ctx.stroke();
-
-  // 4. Right-Side Neural Particle Dissipation Stream (like neural AI portrait)
-  for (let i = 0; i < DISSIPATION_COUNT; i++) {
-    const p = dissParticles[i];
-    const drift = ((ms * 0.00025 * p.speed + p.phase) % 1.0);
-    const x3 = 0.24 + drift * p.xOff * 0.85;
-    const y3 = p.y + Math.sin(ms * 0.002 + p.seed) * 0.04;
-    const z3 = Math.cos(p.seed + drift * 4) * 0.25;
-    const pt = rot3D(x3, y3, z3, entYaw, entPitch);
-    const zf = 2.9 / (2.9 - pt[2]);
-    const sx = cx + pt[0] * entScale * zf;
-    const sy = cyH + pt[1] * entScale * zf;
-    const alpha = Math.sin(drift * Math.PI) * (0.65 + pulse * 0.3);
-    ctx.fillStyle = (i % 3 === 0)
-      ? "rgba(244, 114, 182, " + alpha.toFixed(2) + ")"
-      : "rgba(56, 224, 248, " + alpha.toFixed(2) + ")";
-    ctx.fillRect(sx, sy, p.size, p.size);
-  }
-  ctx.restore();
-}
-
-function drawMatrixDataCurtain(w, h, cx, cy, radius, ms) {
-  ctx.save();
-  ctx.font = "bold 11px Consolas, monospace";
-  const colW = (radius * 1.9) / MATRIX_COLS;
-  const startX = cx - radius * 0.95;
-  const topY = cy - radius * 0.95;
-  const spanH = radius * 1.9;
-  for (let c = 0; c < MATRIX_COLS; c++) {
-    const d = matrixDrops[c];
-    const yFrac = (d.y + ms * 0.00018 * d.speed) % 1.0;
-    const x = startX + c * colW;
-    const y = topY + yFrac * spanH;
-    const distFromCenter = Math.hypot((x - cx) / radius, (y - cy) / radius);
-    if (distFromCenter > 1.05) continue;
-    const alpha = (1.05 - distFromCenter) * (shaderPreset === "MATRIX_FACE" ? 0.55 : 0.24);
-    ctx.fillStyle = shaderPreset === "MATRIX_FACE"
-      ? "rgba(251, 191, 36, " + alpha.toFixed(2) + ")"
-      : "rgba(56, 224, 248, " + alpha.toFixed(2) + ")";
-    const ch = GLYPHS[(d.glyphSeed + Math.floor(ms * 0.008) + c) % GLYPHS.length];
-    ctx.fillText(ch, x, y);
-  }
-  ctx.restore();
-}
-
-function strokePolytopeBatched(px, py, pz, isTwin, ms, pulse) {
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-  const densityAlpha = dim >= 10 ? 0.16 : (dim === 9 ? 0.24 : (dim >= 7 ? 0.36 : 0.62));
-  const alpha = isTwin ? densityAlpha * 0.52 : densityAlpha;
-  ctx.lineWidth = dim >= 9 ? 0.65 : (dim >= 7 ? 0.95 : 1.45);
-
-  const palettes = shaderPreset === "LIQUID_CHROME"
-    ? [
-        "hsla(" + ((ms * 0.09) % 360) + ", 96%, 66%, " + alpha + ")",
-        "hsla(" + ((ms * 0.09 + 115) % 360) + ", 96%, 66%, " + alpha + ")",
-        "hsla(" + ((ms * 0.09 + 230) % 360) + ", 96%, 68%, " + alpha + ")"
-      ]
-    : (isTwin
-      ? [
-          "rgba(244, 114, 182, " + alpha + ")",
-          "rgba(167, 139, 250, " + alpha + ")",
-          "rgba(56, 189, 248, " + alpha + ")"
-        ]
-      : [
-          "rgba(56, 224, 248, " + alpha + ")",
-          "rgba(52, 211, 153, " + alpha + ")",
-          "rgba(129, 140, 248, " + alpha + ")"
-        ]);
-
-  for (let g = 0; g < 3; g++) {
-    const arr = edgeGroups[g];
-    if (!arr.length) continue;
-    ctx.strokeStyle = palettes[g];
-    ctx.beginPath();
-    for (let i = 0; i < arr.length; i += 2) {
-      const a = arr[i], b = arr[i + 1];
-      ctx.moveTo(px[a], py[a]);
-      ctx.lineTo(px[b], py[b]);
-    }
-    ctx.stroke();
-  }
-
-  // Luminous polytope vertices (skip every other vertex at 10D twin to stay ultra-crisp)
-  const step = (dim >= 10 && isTwin) ? 2 : 1;
-  ctx.fillStyle = isTwin
-    ? "rgba(244, 114, 182, 0.72)"
-    : (isSpeaking ? "#f472b6" : (isThinking ? "#38bdf8" : "#34d399"));
-  for (let i = 0; i < vertCount; i += step) {
-    const sz = Math.max(1.2, (pz[i] + 1.4) * (dim >= 9 ? 0.95 : 1.45) + pulse * 0.8);
-    ctx.fillRect(px[i] - sz * 0.5, py[i] - sz * 0.5, sz, sz);
-  }
-  ctx.restore();
-}
-
-function render(ms) {
-  let voiceEnergy = 0;
-  if (isSpeaking && analyser && freqData) {
-    analyser.getByteFrequencyData(freqData);
-    let sum = 0;
-    for (let i = 0; i < freqData.length; i++) sum += freqData[i];
-    voiceEnergy = (sum / freqData.length) / 88.0;
-    speakingPulse = Math.max(speakingPulse * 0.86, Math.min(2.0, voiceEnergy));
-  } else {
-    speakingPulse *= 0.92;
-  }
-
-  const w = canvas.width;
-  const h = canvas.height;
-  ctx.clearRect(0, 0, w, h);
-
-  const cx = w * 0.5;
-  const cy = h * 0.45;
-  const baseY = h * 0.84;
-  const baseRadius = Math.min(w, h) * 0.275 * zoomScale * (1.0 + speakingPulse * 0.08 + (isThinking ? Math.sin(ms * 0.008) * 0.025 : 0));
-
-  // 1. Volumetric Emitter Pad + Light Cone
-  drawEmitterPadAndBeam(w, h, cx, baseY, cy, baseRadius, ms, speakingPulse);
-
-  // 2. Orbital Holographic Telemetry Reticle Rings
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-  for (let r = 1; r <= 3; r++) {
-    ctx.strokeStyle = isSpeaking
-      ? "rgba(244, 114, 182, 0.22)"
-      : (isThinking ? "rgba(52, 211, 153, 0.24)" : "rgba(56, 189, 248, 0.16)");
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.arc(cx, cy, baseRadius * (0.72 + r * 0.26 + speakingPulse * 0.03), 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  ctx.restore();
-
-  // 3. Matrix Data Curtain (background shimmer)
-  if (showMatrix) {
-    drawMatrixDataCurtain(w, h, cx, cy, baseRadius, ms);
-  }
-
-  // 4. N-Dimensional Tesseract / Dekeract Projection (3D-10D) + Quantum Superposition Twin
-  const speed = isThinking ? 0.0011 : (isSpeaking ? 0.00095 : 0.00058);
-  const t = ms * speed;
-  const liveYaw = camYaw + t * 0.25;
-
-  projectPolytope(projX, projY, projZ, t, cx, cy, baseRadius * 0.82, liveYaw, camPitch);
-  strokePolytopeBatched(projX, projY, projZ, false, ms, speakingPulse);
-
-  if (showSuperpos) {
-    const phaseShift = Math.PI * 0.35 + speakingPulse * 0.38;
-    const twinScale = baseRadius * (0.64 + Math.sin(ms * 0.0018) * 0.06 + speakingPulse * 0.07);
-    projectPolytope(twinX, twinY, twinZ, -t * 0.85 + phaseShift, cx, cy, twinScale, -liveYaw * 0.7, camPitch + 0.22);
-    strokePolytopeBatched(twinX, twinY, twinZ, true, ms, speakingPulse);
-  }
-
-  // 5. Twisted N-D Mobius Superposition Ribbon
-  if (showMobius) {
-    drawMobiusManifold(cx, cy, baseRadius * 0.94, ms, speakingPulse, liveYaw, camPitch);
-  }
-
-  // 6. Central Live Holographic Entity (Custom Avatar Image OR Sculpted 3D Neural Bust)
-  if (showEntity) {
-    if (customAvatarReady && customAvatarImg) {
-      drawCustomAvatarHologram(cx, cy, baseRadius, ms, speakingPulse);
-    } else {
-      drawProceduralEntityBust(cx, cy, baseRadius, ms, speakingPulse, camYaw, camPitch);
-    }
-  }
-
-  requestAnimationFrame(render);
-}
-requestAnimationFrame(render);
-
-// === Chat, Voice, Profile & Directives ===
 function addMsg(cls, text) {
   const el = document.createElement("div");
   el.className = "msg " + cls;
@@ -1587,7 +1744,7 @@ function startMic() {
   if (!SR) { addMsg("err", "SpeechRecognition not supported in this browser (use Edge or Chrome)."); return; }
   const rec = new SR();
   rec.lang = "en-US";
-  rec.onstart = () => { speakingPulse = 1.1; document.getElementById("micBtn").textContent = "LISTENING..."; };
+  rec.onstart = () => { speakingPulse = 1.2; document.getElementById("micBtn").textContent = "LISTENING..."; };
   rec.onend = () => { document.getElementById("micBtn").textContent = "MIC"; };
   rec.onresult = e => {
     document.getElementById("msgInput").value = e.results[0][0].transcript;
@@ -1598,14 +1755,8 @@ function startMic() {
 
 function stopCurrentAudio() {
   isSpeaking = false;
-  if (currentAudio) {
-    try { currentAudio.pause(); } catch (_) {}
-    currentAudio = null;
-  }
-  if (currentObjectUrl) {
-    URL.revokeObjectURL(currentObjectUrl);
-    currentObjectUrl = null;
-  }
+  if (currentAudio) { try { currentAudio.pause(); } catch (_) {} currentAudio = null; }
+  if (currentObjectUrl) { URL.revokeObjectURL(currentObjectUrl); currentObjectUrl = null; }
 }
 
 async function speakNeural(text) {
@@ -1648,8 +1799,7 @@ async function refreshStatus() {
   sel.innerHTML = "";
   (j.installed_models || []).forEach(m => {
     const opt = document.createElement("option");
-    opt.value = m;
-    opt.textContent = m;
+    opt.value = m; opt.textContent = m;
     if (prevModel ? m === prevModel : m === j.active_model) opt.selected = true;
     sel.appendChild(opt);
   });
@@ -1659,8 +1809,7 @@ async function refreshStatus() {
   vsel.innerHTML = "";
   Object.entries(j.voices || {}).forEach(([vid, label]) => {
     const opt = document.createElement("option");
-    opt.value = vid;
-    opt.textContent = label;
+    opt.value = vid; opt.textContent = label;
     if (vid === prevVoice) opt.selected = true;
     vsel.appendChild(opt);
   });
@@ -1668,7 +1817,7 @@ async function refreshStatus() {
 
   document.getElementById("statusBar").innerHTML =
     "<b>Engine:</b> " + (j.ollama_online ? "<span style='color:#34d399'>ONLINE</span> (" + (sel.value || j.active_model) + ")" : "<span style='color:#f87171'>OFFLINE</span>") +
-    " | <b>v3.0 3D-10D</b> | <b>Profile:</b> " + (j.profile_fields || 0) +
+    " | <b>v4.0 WebGL2</b> | <b>Profile:</b> " + (j.profile_fields || 0) +
     " | <b>Memory:</b> " + j.memory_messages +
     " | <b>Rules:</b> " + j.learned_rules_count;
 }
@@ -1682,7 +1831,7 @@ async function sendChat(overrideText) {
   const model = document.getElementById("modelSelect").value;
   const pending = addMsg("thinking", "M.O.N.D.A.Y. is thinking (" + model + ")...");
   isThinking = true;
-  speakingPulse = 0.85;
+  speakingPulse = 0.9;
   try {
     const r = await fetch("/api/entity/chat", {
       method: "POST",
@@ -1714,8 +1863,8 @@ document.getElementById("scanBtn").onclick = () => sendChat("Give me a quick spo
 document.getElementById("testVoiceBtn").onclick = () => {
   const v = document.getElementById("voiceSelect").value;
   const line = v.startsWith("en-ZA")
-    ? "Hey Thomas, my three-D through ten-D tesseract Mobius hologram superposition core is online. Everything is locked in."
-    : "Hey Thomas, welcome to version three. My ten-dimensional tesseract and Mobius hologram superposition is live and synced to your voice.";
+    ? "Hey Thomas, version four WebGL hologram core is live on your GPU. Depth parallax, optical bloom, and ten-D superposition are locked in."
+    : "Hey Thomas, welcome to version four. My WebGL holographic face, optical bloom, and ten-dimensional Mobius core are live and locked to your voice.";
   addMsg("ai", "[VOICE PREVIEW: " + v + "] " + line);
   speakNeural(line);
 };
@@ -1755,7 +1904,12 @@ document.getElementById("learnBtn").onclick = async () => {
   }
 };
 
+buildHypercube(4);
+initGL();
+syncToggleBtns();
+loadSavedAvatar();
 refreshStatus();
+requestAnimationFrame(renderFrame);
 </script>
 </body>
 </html>
@@ -1769,5 +1923,5 @@ def index():
 
 if __name__ == "__main__":
     init_db()
-    print("[+] M.O.N.D.A.Y. v3.0 (3D-10D Tesseract Mobius Hologram Superposition) starting on http://127.0.0.1:8008")
+    print("[+] M.O.N.D.A.Y. v4.0 (WebGL2 GPU Hologram Superposition) starting on http://127.0.0.1:8008")
     app.run(host="127.0.0.1", port=8008, debug=False)
