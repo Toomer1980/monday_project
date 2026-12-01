@@ -1,16 +1,21 @@
 import argparse
+import email
 import glob
+import imaplib
+import json
 import os
 import re
 import smtplib
 import sqlite3
 import ssl
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from email.header import decode_header
 from email.message import EmailMessage
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PITCH_DIR = os.path.join(ROOT, "deliverables", "autonomous_pitches")
 READY_BUNDLE = os.path.join(ROOT, "deliverables", "ready_to_send_today.txt")
+REPLIES_REPORT = os.path.join(ROOT, "reports", "inbox_replies_latest.json")
 LEARNING_DB = os.path.join(ROOT, "data", "stream_learning_engine.db")
 CRM_DB = os.path.join(ROOT, "data", "pronode_crm.db")
 RENDER_CATALOG = "https://sovereigncore-gateway.onrender.com/catalog"
@@ -29,7 +34,7 @@ def load_env_map() -> dict:
             k, v = line.split("=", 1)
             k = k.strip()
             v = v.strip().strip('"').strip("'")
-            if k and v and k not in env:
+            if k and v and "xxxx" not in v.lower() and k not in env:
                 env[k] = v
     return env
 
@@ -67,7 +72,7 @@ def already_sent_recipients() -> set:
     return {r[0] for r in rows if r[0]}
 
 
-def record_dispatch(recipient: str, subject: str, source_file: str, priority: str, mode: str, status: str):
+def record_dispatch(recipient: str, subject: str, source_file: str, priority: str, mode: str, status: str, sku_hint: str = ""):
     now = datetime.now(timezone.utc).isoformat()
     with sqlite3.connect(LEARNING_DB) as con:
         con.execute(
@@ -78,16 +83,24 @@ def record_dispatch(recipient: str, subject: str, source_file: str, priority: st
             """,
             (now, recipient.lower(), subject[:240], source_file, priority, mode, status),
         )
-        # Sync outreach_log if matching email/recipient column exists
         if status == "SENT":
             try:
                 cols = [r[1] for r in con.execute("PRAGMA table_info(outreach_log)").fetchall()]
                 email_col = next((c for c in ("email", "recipient", "prospect_email", "to_email") if c in cols), None)
                 if email_col and "status" in cols:
-                    con.execute(
-                        f"UPDATE outreach_log SET status='SENT' WHERE LOWER({email_col})=?",
-                        (recipient.lower(),),
-                    )
+                    con.execute(f"UPDATE outreach_log SET status='SENT' WHERE LOWER({email_col})=?", (recipient.lower(),))
+            except Exception:
+                pass
+            try:
+                # Increment stream_bandit.pitches_sent for matched SKU or top VFX/agency stream
+                sku_match = sku_hint
+                if not sku_match:
+                    row = con.execute(
+                        "SELECT sku FROM stream_bandit WHERE sku LIKE '%vfx%' OR sku LIKE '%reels%' OR sku LIKE '%agency%' ORDER BY last_score DESC LIMIT 1"
+                    ).fetchone()
+                    sku_match = row[0] if row else None
+                if sku_match:
+                    con.execute("UPDATE stream_bandit SET pitches_sent = COALESCE(pitches_sent, 0) + 1 WHERE sku=?", (sku_match,))
             except Exception:
                 pass
 
@@ -118,14 +131,11 @@ def collect_candidates(include_self: bool = False) -> list:
     items = []
     seen = set()
 
-    # Priority 1: Warm Replied CRM Prospects
     if os.path.exists(CRM_DB):
         with sqlite3.connect(CRM_DB) as con:
-            replied = con.execute(
-                "SELECT company, email FROM prospects WHERE UPPER(stage)='REPLIED'"
-            ).fetchall()
-        for company, email in replied:
-            em = (email or "").strip()
+            replied = con.execute("SELECT company, email FROM prospects WHERE UPPER(stage)='REPLIED'").fetchall()
+        for company, email_addr in replied:
+            em = (email_addr or "").strip()
             if not em or "@" not in em:
                 continue
             if not include_self and em.lower() in SELF_EMAILS:
@@ -151,7 +161,6 @@ def collect_candidates(include_self: bool = False) -> list:
                 "priority": "WARM_REPLY",
             })
 
-    # Priority 2: Queued 30 Autonomous B2B Pitches
     for fp in sorted(glob.glob(os.path.join(PITCH_DIR, "*"))):
         if not os.path.isfile(fp):
             continue
@@ -182,10 +191,73 @@ def send_smtp_gmail(sender: str, app_pass: str, item: dict):
         srv.send_message(msg)
 
 
+def _decode_hdr(val: str) -> str:
+    if not val:
+        return ""
+    parts = decode_header(val)
+    out = []
+    for text, enc in parts:
+        if isinstance(text, bytes):
+            out.append(text.decode(enc or "utf-8", errors="replace"))
+        else:
+            out.append(str(text))
+    return "".join(out)
+
+
+def check_imap_replies(sender: str, app_pass: str) -> dict:
+    tracked = set(already_sent_recipients())
+    if os.path.exists(CRM_DB):
+        with sqlite3.connect(CRM_DB) as con:
+            for (em,) in con.execute("SELECT LOWER(email) FROM prospects WHERE email IS NOT NULL").fetchall():
+                if em and em not in SELF_EMAILS:
+                    tracked.add(em.strip())
+
+    found = []
+    since_str = (datetime.now(timezone.utc) - timedelta(days=14)).strftime("%d-%b-%Y")
+    mail = imaplib.IMAP4_SSL("imap.gmail.com", 993, timeout=20)
+    try:
+        mail.login(sender, app_pass)
+        mail.select("INBOX", readonly=True)
+        typ, data = mail.search(None, f'(SINCE "{since_str}")')
+        ids = (data[0] or b"").split()[-80:] if typ == "OK" and data else []
+        for mid in reversed(ids):
+            t2, msg_data = mail.fetch(mid, "(BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])")
+            if t2 != "OK" or not msg_data or not isinstance(msg_data[0], tuple):
+                continue
+            hdr = email.message_from_bytes(msg_data[0][1])
+            frm = _decode_hdr(hdr.get("From", ""))
+            sub = _decode_hdr(hdr.get("Subject", ""))
+            dt = _decode_hdr(hdr.get("Date", ""))
+            m_addr = re.search(r"([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})", frm)
+            addr = m_addr.group(1).lower() if m_addr else ""
+            if addr and addr in tracked:
+                found.append({"from": addr, "subject": sub[:160], "date": dt})
+                if os.path.exists(CRM_DB):
+                    with sqlite3.connect(CRM_DB) as con:
+                        con.execute("UPDATE prospects SET stage='REPLIED' WHERE LOWER(email)=?", (addr,))
+    finally:
+        try:
+            mail.logout()
+        except Exception:
+            pass
+
+    report = {
+        "captured_utc": datetime.now(timezone.utc).isoformat(),
+        "tracked_prospects": len(tracked),
+        "matched_replies_14d": len(found),
+        "replies": found,
+    }
+    os.makedirs(os.path.dirname(REPLIES_REPORT), exist_ok=True)
+    with open(REPLIES_REPORT, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(report, f, indent=2)
+    return report
+
+
 def main():
-    ap = argparse.ArgumentParser(description="Oracle Systems LLC Throttled B2B Outreach Dispatcher")
+    ap = argparse.ArgumentParser(description="Oracle Systems LLC Throttled B2B Outreach Dispatcher v1.1")
     ap.add_argument("--limit", type=int, default=5, help="Max emails per run (default 5)")
-    ap.add_argument("--send", action="store_true", help="Actually dispatch via Gmail SMTP (requires app password)")
+    ap.add_argument("--send", action="store_true", help="Dispatch live via Gmail SMTP")
+    ap.add_argument("--check-replies", action="store_true", help="Scan Gmail IMAP inbox for prospect replies")
     ap.add_argument("--include-self", action="store_true", help="Include internal test address")
     args = ap.parse_args()
 
@@ -198,20 +270,28 @@ def main():
         or env.get("EMAIL_APP_PASSWORD")
         or ""
     ).replace(" ", "")
-    has_whsec = bool(env.get("STRIPE_WEBHOOK_SECRET"))
 
     ensure_dispatch_table()
+
+    if args.check_replies:
+        if not app_pass:
+            print("[ERR] Cannot scan IMAP replies: SMTP/Gmail App Password not set.")
+            return
+        rep = check_imap_replies(sender, app_pass)
+        print(f"[IMAP WATCHER] Tracked={rep['tracked_prospects']} | Matched Replies (14d)={rep['matched_replies_14d']}")
+        for r in rep["replies"][:10]:
+            print(f"   - {r['from']} | {r['subject']} ({r['date']})")
+        return
+
     candidates = collect_candidates(include_self=args.include_self)[: max(1, args.limit)]
 
     print("============================================================")
-    print(" ORACLE SYSTEMS LLC // AUTONOMOUS OUTREACH DISPATCHER v1.0")
+    print(" ORACLE SYSTEMS LLC // AUTONOMOUS OUTREACH DISPATCHER v1.1")
     print(f" Mode       : {'LIVE SMTP SEND' if (args.send and app_pass) else 'DRY-RUN / BUNDLE EXPORT'}")
     print(f" Sender     : {sender} | SMTP App Key: {'CONFIGURED' if app_pass else 'NOT SET'}")
-    print(f" Webhook Key: {'CONFIGURED' if has_whsec else 'NOT SET IN LOCAL .ENV'}")
     print(f" Batch Size : {len(candidates)} prospect(s) queued for this run")
     print("============================================================")
 
-    # Always write a clean copy-pasteable daily bundle as fallback / audit trail
     os.makedirs(os.path.dirname(READY_BUNDLE), exist_ok=True)
     bundle_blocks = []
     sent_ok = 0
@@ -227,7 +307,7 @@ def main():
                 send_smtp_gmail(sender, app_pass, item)
                 record_dispatch(item["recipient"], item["subject"], item["source_file"], item["priority"], "SMTP", "SENT")
                 sent_ok += 1
-                print(f"     -> [SENT] Delivered via smtp.gmail.com")
+                print("     -> [SENT] Delivered via smtp.gmail.com")
             except Exception as ex:
                 record_dispatch(item["recipient"], item["subject"], item["source_file"], item["priority"], "SMTP", f"ERR:{str(ex)[:60]}")
                 print(f"     -> [ERR] {ex}")
@@ -235,10 +315,8 @@ def main():
     with open(READY_BUNDLE, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n\n".join(bundle_blocks))
 
-    print(f"\n[OK] Exported today's ready batch -> {READY_BUNDLE}")
-    if args.send and not app_pass:
-        print("[ACTION] Set GMAIL_APP_PASSWORD in C:\\Users\\toome\\LocalAI_Core\\.env to enable 100% hands-free SMTP dispatch.")
-    elif args.send:
+    print(f"\n[OK] Exported ready batch -> {READY_BUNDLE}")
+    if args.send:
         print(f"[OK] Live dispatch complete: {sent_ok}/{len(candidates)} sent.")
 
 
