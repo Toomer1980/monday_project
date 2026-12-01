@@ -140,3 +140,5 @@ backups/
 deliverables/
 data/*.json
 data/*.csv
+
+data/monday_holo_avatar.png

@@ -726,6 +726,26 @@ def _oracle_enhance_4d_store_and_portal(resp):
     return resp
 # === ORACLE_4D_STOREFRONT_HOOK_END ===
 
+
+# === PROXY_8010_STREAMS_HUB ===
+@app.route("/catalog", methods=["GET"])
+@app.route("/api/streams/<path:subpath>", methods=["GET", "POST", "OPTIONS"])
+def _proxy_8010_streams_hub(subpath=None):
+    import requests as _req
+    from flask import Response as _Resp, request as _flask_req
+    target_path = "/catalog" if subpath is None else f"/api/streams/{subpath}"
+    qs = _flask_req.query_string.decode("utf-8", errors="ignore")
+    url = f"http://127.0.0.1:8010{target_path}" + (f"?{qs}" if qs else "")
+    hdrs = {h: _flask_req.headers[h] for h in ("Content-Type", "Stripe-Signature", "Accept") if h in _flask_req.headers}
+    try:
+        up = _req.request(method=_flask_req.method, url=url, headers=hdrs, data=_flask_req.get_data(), timeout=30)
+        out_h = {h: up.headers[h] for h in ("Content-Type", "Content-Disposition") if h in up.headers}
+        return _Resp(up.content, status=up.status_code, headers=out_h)
+    except Exception as ex:
+        return _Resp(f'{{"ok":false,"error":"Hub 8010 proxy error: {ex}"}}', status=502, mimetype="application/json")
+# === END_PROXY_8010_STREAMS_HUB ===
+
+
 if __name__ == "__main__":
     p = int(os.environ.get("PORT", 8000))
     threading.Thread(target=lambda: app.run(host="0.0.0.0", port=p, debug=False, use_reloader=False, threaded=True), daemon=True).start()
