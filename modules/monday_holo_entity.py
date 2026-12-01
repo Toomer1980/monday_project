@@ -292,7 +292,7 @@ def api_status():
         ]
     return jsonify({
         "entity": "M.O.N.D.A.Y.",
-        "version": "5.2",
+        "version": "5.3",
         "renderer": "WebGL2 GLSL 300 es // 39,200-Tri 3D GPU Relief Mesh + Off-Axis Depth Parallax + PBR Specular + 3D-10D Dekeract",
         "dimensions_supported": [3, 4, 5, 6, 7, 8, 9, 10],
         "custom_avatar_loaded": os.path.exists(AVATAR_PATH),
@@ -452,7 +452,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>M.O.N.D.A.Y. v5.2 // Hyper-Real 3D Relief GPU Engine</title>
+<title>M.O.N.D.A.Y. v5.3 // Hyper-Real 3D Relief GPU Engine</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #010308; color: #e2f1ff; font-family: Consolas, 'Segoe UI', monospace; }
@@ -654,7 +654,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <body>
   <div class="stage" id="stageWrap">
     <div class="hud-top">
-      <div class="badge">M.O.N.D.A.Y. v5.2 // <span id="dimLabel" style="color:#38bdf8">4D TESSERACT</span> <span id="shaderTag" style="color:#f472b6">[PHOTOREAL 3D]</span></div>
+      <div class="badge">M.O.N.D.A.Y. v5.3 // <span id="dimLabel" style="color:#38bdf8">4D TESSERACT</span> <span id="shaderTag" style="color:#f472b6">[PHOTOREAL 3D]</span></div>
       <div class="badge" id="geoStats">WebGL2 3D Relief GPU // Initializing...</div>
     </div>
     <div class="paste-banner" id="pasteBanner">Copy the Flagship Portrait &amp; press <b>Ctrl + V</b> here (or Drop / Load Avatar) for 3D Pop-Out Relief</div>
@@ -665,6 +665,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         <button class="mode-btn toggle-on" id="togMobius">MOBIUS: ON</button>
         <button class="mode-btn toggle-on" id="togSuperpos">10D LATTICE: ON</button>
         <button class="mode-btn toggle-on" id="togBloom">OPTICAL BLOOM: ON</button>
+        <button class="mode-btn" id="togHeadTrack" title="Webcam off-axis hologram parallax (local, 0 VRAM)">HEAD TRACK: OFF</button>
         <button class="mode-btn" id="togCleanHud" title="Fade controls until hover (Hotkey: H)">CLEAN HUD</button>
         <div class="depth-wrap" title="Controls physical 3D Z-extrusion out of the screen">
           <span>3D POP</span>
@@ -718,7 +719,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
 <script>
 // ============================================================================
-// M.O.N.D.A.Y. v5.2 // TRUE 3D GPU RELIEF MESH + OFF-AXIS PARALLAX ENGINE
+// M.O.N.D.A.Y. v5.3 // TRUE 3D GPU RELIEF MESH + OFF-AXIS PARALLAX ENGINE
 // ============================================================================
 const canvas = document.getElementById("glcanvas");
 const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
@@ -743,6 +744,110 @@ let smoothMX = 0.0, smoothMY = 0.0;
 let depthStrength = 0.62;
 let shaderMode = 0; // 0=PHOTOREAL_3D, 1=HOLOGRAM_PRO, 2=LIQUID_CHROME, 3=PURE_10D
 let showMobius = true, showLattice = true, showBloom = true;
+
+let headTrackOn = false, htStream = null, htVideo = null, htCanvas = null, htCtx = null, htTimer = null, htFaceDet = null;
+
+function stopHeadTrack() {
+  headTrackOn = false;
+  if (htTimer) { clearInterval(htTimer); htTimer = null; }
+  if (htStream) { htStream.getTracks().forEach(t => t.stop()); htStream = null; }
+  htVideo = null;
+  const btn = document.getElementById("togHeadTrack");
+  if (btn) { btn.textContent = "HEAD TRACK: OFF"; btn.classList.remove("toggle-on"); }
+}
+
+async function startHeadTrack() {
+  const btn = document.getElementById("togHeadTrack");
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      addMsg("err", "Webcam API unavailable in this browser context.");
+      return;
+    }
+    htStream = await navigator.mediaDevices.getUserMedia({ video: { width: 160, height: 120, facingMode: "user" }, audio: false });
+    htVideo = document.createElement("video");
+    htVideo.srcObject = htStream;
+    htVideo.muted = true;
+    htVideo.playsInline = true;
+    await htVideo.play();
+    htCanvas = document.createElement("canvas");
+    htCanvas.width = 80; htCanvas.height = 60;
+    htCtx = htCanvas.getContext("2d", { willReadFrequently: true });
+    if ("FaceDetector" in window) {
+      try { htFaceDet = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 }); } catch (_) { htFaceDet = null; }
+    }
+    headTrackOn = true;
+    if (btn) { btn.textContent = "HEAD TRACK: ON"; btn.classList.add("toggle-on"); }
+    addMsg("ai", "[HOLOGRAM WINDOW ACTIVE]: Webcam head-tracking locked. Lean left, right, up, or down to shift 3D perspective.");
+
+    let busy = false;
+    htTimer = setInterval(async () => {
+      if (!headTrackOn || busy || !htVideo || htVideo.readyState < 2) return;
+      busy = true;
+      try {
+        let tx = null, ty = null;
+        if (htFaceDet) {
+          try {
+            const faces = await htFaceDet.detect(htVideo);
+            if (faces && faces.length > 0) {
+              const b = faces[0].boundingBox;
+              tx = -(((b.x + b.width * 0.5) / Math.max(1, htVideo.videoWidth)) * 2.0 - 1.0);
+              ty =  (((b.y + b.height * 0.5) / Math.max(1, htVideo.videoHeight)) * 2.0 - 1.0);
+            }
+          } catch (_) { htFaceDet = null; }
+        }
+        if (tx === null && htCtx) {
+          htCtx.drawImage(htVideo, 0, 0, 80, 60);
+          const d = htCtx.getImageData(0, 0, 80, 60).data;
+          let sx = 0, sy = 0, cnt = 0;
+          for (let y = 4; y < 56; y++) {
+            for (let x = 6; x < 74; x++) {
+              const i = (y * 80 + x) * 4;
+              const r = d[i], g = d[i + 1], b = d[i + 2];
+              const Y  =  0.299 * r + 0.587 * g + 0.114 * b;
+              const Cb = 128 - 0.1687 * r - 0.3313 * g + 0.500 * b;
+              const Cr = 128 + 0.500 * r - 0.4187 * g - 0.0813 * b;
+              if (Y > 48 && Cb >= 77 && Cb <= 127 && Cr >= 133 && Cr <= 173) {
+                sx += x; sy += y; cnt++;
+              }
+            }
+          }
+          if (cnt > 22) {
+            tx = -((sx / cnt / 80.0) * 2.0 - 1.0);
+            ty =  ((sy / cnt / 60.0) * 2.0 - 1.0);
+          }
+        }
+        if (tx !== null) {
+          normMouseX = Math.max(-1.0, Math.min(1.0, tx * 1.65));
+          normMouseY = Math.max(-1.0, Math.min(1.0, ty * 1.45));
+        }
+      } finally { busy = false; }
+    }, 66);
+  } catch (err) {
+    stopHeadTrack();
+    addMsg("err", "Head-track webcam unavailable: " + err.message);
+  }
+}
+
+function checkBrowserZoom() {
+  const ratio = window.outerWidth / Math.max(1, window.innerWidth);
+  let zEl = document.getElementById("zoomGuard");
+  if (ratio < 0.72) {
+    if (!zEl) {
+      zEl = document.createElement("div");
+      zEl.id = "zoomGuard";
+      zEl.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#be185d;color:#fff;padding:14px 28px;border-radius:14px;font-weight:bold;border:2px solid #fbcfe8;box-shadow:0 0 30px rgba(236,72,153,0.85);cursor:pointer;";
+      zEl.onclick = () => zEl.remove();
+      document.body.appendChild(zEl);
+    }
+    zEl.style.fontSize = Math.round(16 / Math.max(0.25, ratio)) + "px";
+    zEl.textContent = "EDGE ZOOMED OUT (" + Math.round(ratio * 100) + "%) ? PRESS CTRL + 0 TO RESTORE 100% UI";
+  } else if (zEl) {
+    zEl.remove();
+  }
+}
+window.addEventListener("resize", checkBrowserZoom);
+setTimeout(checkBrowserZoom, 500);
+
 let hasAvatar = false, texAspect = 1.0;
 
 let speakingPulse = 0.0, voiceBass = 0.0, voiceMid = 0.0, voiceHigh = 0.0;
@@ -776,7 +881,7 @@ canvas.addEventListener("mousedown", e => { isDragging = true; lastMX = e.client
 window.addEventListener("mouseup", () => { isDragging = false; });
 window.addEventListener("mousemove", e => {
   const r = canvas.getBoundingClientRect();
-  if (r.width > 0 && r.height > 0) {
+  if (!headTrackOn && r.width > 0 && r.height > 0) {
     normMouseX = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
     normMouseY = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
   }
@@ -1069,7 +1174,7 @@ void main() {
   vHeight = h;
 
   // True Off-Axis Perspective Camera
-  vec3 eye = vec3(uMouse.x * 0.22 + sin(uTime * 0.58) * 0.06, -uMouse.y * 0.14 + 0.04, 2.08);
+  vec3 eye = vec3(uMouse.x * 0.30 + sin(uTime * 0.58) * 0.06, -uMouse.y * 0.20 + 0.04, 2.04);
   vec3 rel = p2 - eye;
   float focal = 2.02;
   float dist = max(0.35, -rel.z);
@@ -1795,6 +1900,7 @@ function syncToggleBtns() {
 document.getElementById("togMobius").onclick = () => { showMobius = !showMobius; syncToggleBtns(); };
 document.getElementById("togSuperpos").onclick = () => { showLattice = !showLattice; syncToggleBtns(); };
 document.getElementById("togBloom").onclick = () => { showBloom = !showBloom; syncToggleBtns(); };
+document.getElementById("togHeadTrack").onclick = () => { if (headTrackOn) stopHeadTrack(); else startHeadTrack(); };
 document.getElementById("togCleanHud").onclick = () => stageWrap.classList.toggle("clean-hud");
 document.getElementById("depthSlider").oninput = e => { depthStrength = parseFloat(e.target.value); };
 window.addEventListener("keydown", e => {
@@ -1898,7 +2004,7 @@ async function refreshStatus() {
 
   document.getElementById("statusBar").innerHTML =
     "<b>Engine:</b> " + (j.ollama_online ? "<span style='color:#34d399'>ONLINE</span> (" + (sel.value || j.active_model) + ")" : "<span style='color:#f87171'>OFFLINE</span>") +
-    " | <b>v5.2 3D Cinema</b> | <b>Memory:</b> " + j.memory_messages +
+    " | <b>v5.3 Hologram Window</b> | <b>Memory:</b> " + j.memory_messages +
     " | <b>Rules:</b> " + j.learned_rules_count;
 }
 
@@ -2003,5 +2109,5 @@ def index():
 
 if __name__ == "__main__":
     init_db()
-    print("[+] M.O.N.D.A.Y. v5.2 (True 3D Relief GPU Engine) starting on http://127.0.0.1:8008")
+    print("[+] M.O.N.D.A.Y. v5.3 (True 3D Relief GPU Engine) starting on http://127.0.0.1:8008")
     app.run(host="127.0.0.1", port=8008, debug=False)
