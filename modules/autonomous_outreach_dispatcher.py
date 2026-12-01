@@ -22,8 +22,8 @@ RENDER_CATALOG = "https://sovereigncore-gateway.onrender.com/catalog"
 SELF_EMAILS = {"toomer1980@gmail.com"}
 
 
-def load_env_map() -> dict:
-    env = dict(os.environ)
+def load_env_map():
+    env, sources = {}, {}
     for fp in (r"C:\Users\toome\LocalAI_Core\.env", os.path.join(ROOT, ".env")):
         if not os.path.exists(fp):
             continue
@@ -32,16 +32,29 @@ def load_env_map() -> dict:
             if not line or line.startswith("#") or "=" not in line:
                 continue
             k, v = line.split("=", 1)
-            k = k.strip()
-            v = v.strip().strip('"').strip("'")
-            if k and v and "xxxx" not in v.lower() and k not in env:
+            k, v = k.strip(), v.strip().strip('"').strip("'")
+            if k and v and "xxxx" not in v.lower():
                 env[k] = v
-    return env
+                sources[k] = fp
+    for k, v in os.environ.items():
+        if k not in env and v:
+            env[k], sources[k] = v, "os.environ"
+    return env, sources
+
+
+def resolve_mail_creds():
+    env, sources = load_env_map()
+    sender = env.get("SMTP_USER") or env.get("GMAIL_USER") or "Toomer1980@gmail.com"
+    for key_name in ("GMAIL_APP_PASSWORD", "SMTP_PASS", "SMTP_PASSWORD", "EMAIL_APP_PASSWORD"):
+        cleaned = re.sub(r"\s+", "", env.get(key_name, ""))
+        if cleaned and "xxxx" not in cleaned.lower():
+            return sender, cleaned, key_name, sources.get(key_name, "unknown")
+    return sender, "", None, None
 
 
 def clean_text(s: str) -> str:
     s = re.sub(r"https://[A-Za-z0-9-]+\.trycloudflare\.com", "https://sovereigncore-gateway.onrender.com", s)
-    return s.replace("\u2014", "--").replace("â€”", "--").replace("\u2019", "'").strip()
+    return s.replace("\u2014", "--").replace("\u00e2\u20ac\u201d", "--").replace("\u2019", "'").strip()
 
 
 def ensure_dispatch_table():
@@ -72,7 +85,7 @@ def already_sent_recipients() -> set:
     return {r[0] for r in rows if r[0]}
 
 
-def record_dispatch(recipient: str, subject: str, source_file: str, priority: str, mode: str, status: str, sku_hint: str = ""):
+def record_dispatch(recipient: str, subject: str, source_file: str, priority: str, mode: str, status: str):
     now = datetime.now(timezone.utc).isoformat()
     with sqlite3.connect(LEARNING_DB) as con:
         con.execute(
@@ -92,15 +105,11 @@ def record_dispatch(recipient: str, subject: str, source_file: str, priority: st
             except Exception:
                 pass
             try:
-                # Increment stream_bandit.pitches_sent for matched SKU or top VFX/agency stream
-                sku_match = sku_hint
-                if not sku_match:
-                    row = con.execute(
-                        "SELECT sku FROM stream_bandit WHERE sku LIKE '%vfx%' OR sku LIKE '%reels%' OR sku LIKE '%agency%' ORDER BY last_score DESC LIMIT 1"
-                    ).fetchone()
-                    sku_match = row[0] if row else None
-                if sku_match:
-                    con.execute("UPDATE stream_bandit SET pitches_sent = COALESCE(pitches_sent, 0) + 1 WHERE sku=?", (sku_match,))
+                row = con.execute(
+                    "SELECT sku FROM stream_bandit WHERE sku LIKE '%vfx%' OR sku LIKE '%reels%' OR sku LIKE '%agency%' ORDER BY last_score DESC LIMIT 1"
+                ).fetchone()
+                if row and row[0]:
+                    con.execute("UPDATE stream_bandit SET pitches_sent = COALESCE(pitches_sent, 0) + 1 WHERE sku=?", (row[0],))
             except Exception:
                 pass
 
@@ -111,15 +120,13 @@ def parse_pitch_file(fp: str):
     m_sub = re.search(r"^SUBJECT:\s*(.+)$", txt, flags=re.M | re.I)
     if not m_to or not m_sub:
         return None
-    to_addr = m_to.group(1).strip()
-    subject = m_sub.group(1).strip()
     body = re.sub(r"^TO:.*\n?", "", txt, count=1, flags=re.I)
     body = re.sub(r"^SUBJECT:.*\n?", "", body, count=1, flags=re.I).strip()
     if "unsubscribe" not in body.lower() and "opt out" not in body.lower():
         body += "\n\n---\nOracle Systems LLC | Oxford, NY | Reply 'STOP' anytime to opt out."
     return {
-        "recipient": to_addr,
-        "subject": subject,
+        "recipient": m_to.group(1).strip(),
+        "subject": m_sub.group(1).strip(),
         "body": body,
         "source_file": os.path.basename(fp),
         "priority": "QUEUED_B2B",
@@ -128,8 +135,7 @@ def parse_pitch_file(fp: str):
 
 def collect_candidates(include_self: bool = False) -> list:
     sent = already_sent_recipients()
-    items = []
-    seen = set()
+    items, seen = [], set()
 
     if os.path.exists(CRM_DB):
         with sqlite3.connect(CRM_DB) as con:
@@ -138,9 +144,7 @@ def collect_candidates(include_self: bool = False) -> list:
             em = (email_addr or "").strip()
             if not em or "@" not in em:
                 continue
-            if not include_self and em.lower() in SELF_EMAILS:
-                continue
-            if em.lower() in sent or em.lower() in seen:
+            if (not include_self and em.lower() in SELF_EMAILS) or em.lower() in sent or em.lower() in seen:
                 continue
             seen.add(em.lower())
             co = (company or "your team").strip()
@@ -168,39 +172,49 @@ def collect_candidates(include_self: bool = False) -> list:
         if not parsed:
             continue
         em_low = parsed["recipient"].lower()
-        if not include_self and em_low in SELF_EMAILS:
-            continue
-        if em_low in sent or em_low in seen:
+        if (not include_self and em_low in SELF_EMAILS) or em_low in sent or em_low in seen:
             continue
         seen.add(em_low)
         items.append(parsed)
-
     return items
 
 
-def send_smtp_gmail(sender: str, app_pass: str, item: dict):
+def open_smtp_connection(sender: str, app_pass: str):
+    ctx = ssl.create_default_context()
+    last_err = ""
+    try:
+        srv = smtplib.SMTP("smtp.gmail.com", 587, timeout=20)
+        srv.ehlo()
+        srv.starttls(context=ctx)
+        srv.ehlo()
+        srv.login(sender, app_pass)
+        return srv, "STARTTLS:587"
+    except Exception as ex587:
+        last_err = f"587({ex587})"
+    try:
+        srv = smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ctx, timeout=20)
+        srv.login(sender, app_pass)
+        return srv, "SSL:465"
+    except Exception as ex465:
+        raise RuntimeError(f"SMTP failed -> {last_err} | 465({ex465})")
+
+
+def build_email_msg(sender: str, item: dict) -> EmailMessage:
     msg = EmailMessage()
     msg["From"] = f"Thomas Toomer II <{sender}>"
     msg["To"] = item["recipient"]
     msg["Subject"] = item["subject"]
     msg["Reply-To"] = sender
     msg.set_content(item["body"])
-    ctx = ssl.create_default_context()
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ctx, timeout=20) as srv:
-        srv.login(sender, app_pass)
-        srv.send_message(msg)
+    return msg
 
 
 def _decode_hdr(val: str) -> str:
     if not val:
         return ""
-    parts = decode_header(val)
     out = []
-    for text, enc in parts:
-        if isinstance(text, bytes):
-            out.append(text.decode(enc or "utf-8", errors="replace"))
-        else:
-            out.append(str(text))
+    for text, enc in decode_header(val):
+        out.append(text.decode(enc or "utf-8", errors="replace") if isinstance(text, bytes) else str(text))
     return "".join(out)
 
 
@@ -254,67 +268,90 @@ def check_imap_replies(sender: str, app_pass: str) -> dict:
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Oracle Systems LLC Throttled B2B Outreach Dispatcher v1.1")
-    ap.add_argument("--limit", type=int, default=5, help="Max emails per run (default 5)")
-    ap.add_argument("--send", action="store_true", help="Dispatch live via Gmail SMTP")
-    ap.add_argument("--check-replies", action="store_true", help="Scan Gmail IMAP inbox for prospect replies")
-    ap.add_argument("--include-self", action="store_true", help="Include internal test address")
+    ap = argparse.ArgumentParser(description="Oracle Systems LLC Throttled B2B Outreach Dispatcher v1.2")
+    ap.add_argument("--limit", type=int, default=5)
+    ap.add_argument("--send", action="store_true")
+    ap.add_argument("--check-replies", action="store_true")
+    ap.add_argument("--test-auth", action="store_true")
+    ap.add_argument("--include-self", action="store_true")
     args = ap.parse_args()
 
-    env = load_env_map()
-    sender = env.get("SMTP_USER") or env.get("GMAIL_USER") or "Toomer1980@gmail.com"
-    app_pass = (
-        env.get("GMAIL_APP_PASSWORD")
-        or env.get("SMTP_PASS")
-        or env.get("SMTP_PASSWORD")
-        or env.get("EMAIL_APP_PASSWORD")
-        or ""
-    ).replace(" ", "")
-
+    sender, app_pass, key_name, key_src = resolve_mail_creds()
     ensure_dispatch_table()
+
+    if args.test_auth:
+        print(f"[AUTH TEST] Sender={sender} | Key={key_name} ({len(app_pass)} chars) from {key_src}")
+        if not app_pass:
+            print("[FAIL] No Gmail App Password found.")
+            raise SystemExit(2)
+        try:
+            srv, transport = open_smtp_connection(sender, app_pass)
+            srv.quit()
+            mail = imaplib.IMAP4_SSL("imap.gmail.com", 993, timeout=20)
+            mail.login(sender, app_pass)
+            mail.logout()
+            print(f"[PASS] Gmail SMTP ({transport}) + IMAP (993) verified!")
+            raise SystemExit(0)
+        except Exception as ex:
+            print(f"[FAIL] {ex}")
+            raise SystemExit(1)
 
     if args.check_replies:
         if not app_pass:
-            print("[ERR] Cannot scan IMAP replies: SMTP/Gmail App Password not set.")
+            print("[ERR] Gmail App Password not set.")
             return
-        rep = check_imap_replies(sender, app_pass)
-        print(f"[IMAP WATCHER] Tracked={rep['tracked_prospects']} | Matched Replies (14d)={rep['matched_replies_14d']}")
-        for r in rep["replies"][:10]:
-            print(f"   - {r['from']} | {r['subject']} ({r['date']})")
+        try:
+            rep = check_imap_replies(sender, app_pass)
+            print(f"[IMAP WATCHER] Tracked={rep['tracked_prospects']} | Matched Replies (14d)={rep['matched_replies_14d']}")
+            for r in rep["replies"][:10]:
+                print(f"   - {r['from']} | {r['subject']} ({r['date']})")
+        except Exception as ex:
+            print(f"[IMAP ERR] {ex}")
         return
 
     candidates = collect_candidates(include_self=args.include_self)[: max(1, args.limit)]
-
     print("============================================================")
-    print(" ORACLE SYSTEMS LLC // AUTONOMOUS OUTREACH DISPATCHER v1.1")
+    print(" ORACLE SYSTEMS LLC // AUTONOMOUS OUTREACH DISPATCHER v1.2")
     print(f" Mode       : {'LIVE SMTP SEND' if (args.send and app_pass) else 'DRY-RUN / BUNDLE EXPORT'}")
-    print(f" Sender     : {sender} | SMTP App Key: {'CONFIGURED' if app_pass else 'NOT SET'}")
+    print(f" Sender     : {sender} | Key={key_name or 'NONE'} ({len(app_pass)} chars)")
     print(f" Batch Size : {len(candidates)} prospect(s) queued for this run")
     print("============================================================")
 
     os.makedirs(os.path.dirname(READY_BUNDLE), exist_ok=True)
-    bundle_blocks = []
-    sent_ok = 0
+    bundle_blocks, sent_ok = [], 0
+    srv, transport = None, None
+    if args.send and app_pass:
+        try:
+            srv, transport = open_smtp_connection(sender, app_pass)
+            print(f"[OK] Authenticated to Gmail via {transport}")
+        except Exception as ex:
+            print(f"[AUTH ERROR] {ex}")
 
-    for idx, item in enumerate(candidates, 1):
-        print(f"  {idx}. [{item['priority']}] {item['recipient']} | {item['subject'][:65]}")
-        bundle_blocks.append(
-            f"=== #{idx} [{item['priority']}] ({item['source_file']}) ===\n"
-            f"TO: {item['recipient']}\nSUBJECT: {item['subject']}\n\n{item['body']}\n"
-        )
-        if args.send and app_pass:
+    try:
+        for idx, item in enumerate(candidates, 1):
+            print(f"  {idx}. [{item['priority']}] {item['recipient']} | {item['subject'][:65]}")
+            bundle_blocks.append(
+                f"=== #{idx} [{item['priority']}] ({item['source_file']}) ===\n"
+                f"TO: {item['recipient']}\nSUBJECT: {item['subject']}\n\n{item['body']}\n"
+            )
+            if srv is not None:
+                try:
+                    srv.send_message(build_email_msg(sender, item))
+                    record_dispatch(item["recipient"], item["subject"], item["source_file"], item["priority"], f"SMTP:{transport}", "SENT")
+                    sent_ok += 1
+                    print(f"     -> [SENT] Delivered via {transport}")
+                except Exception as ex:
+                    record_dispatch(item["recipient"], item["subject"], item["source_file"], item["priority"], "SMTP", f"ERR:{str(ex)[:60]}")
+                    print(f"     -> [ERR] {ex}")
+    finally:
+        if srv is not None:
             try:
-                send_smtp_gmail(sender, app_pass, item)
-                record_dispatch(item["recipient"], item["subject"], item["source_file"], item["priority"], "SMTP", "SENT")
-                sent_ok += 1
-                print("     -> [SENT] Delivered via smtp.gmail.com")
-            except Exception as ex:
-                record_dispatch(item["recipient"], item["subject"], item["source_file"], item["priority"], "SMTP", f"ERR:{str(ex)[:60]}")
-                print(f"     -> [ERR] {ex}")
+                srv.quit()
+            except Exception:
+                pass
 
     with open(READY_BUNDLE, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n\n".join(bundle_blocks))
-
     print(f"\n[OK] Exported ready batch -> {READY_BUNDLE}")
     if args.send:
         print(f"[OK] Live dispatch complete: {sent_ok}/{len(candidates)} sent.")
