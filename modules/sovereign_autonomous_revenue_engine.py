@@ -56,7 +56,32 @@ def load_env(key_names):
     return ""
 
 
+
+# === RENDER_KEEPALIVE_V41 ===
+RENDER_BASE = "https://sovereigncore-gateway.onrender.com"
+
+def check_render_cloud_gateway() -> dict:
+    try:
+        r = requests.get(f"{RENDER_BASE}/api/streams/status", timeout=15)
+        if r.status_code == 200:
+            j = r.json()
+            return {
+                "reachable": True,
+                "url": f"{RENDER_BASE}/catalog",
+                "version": j.get("version"),
+                "streams_count": j.get("streams_count"),
+                "stripe_key_mode": j.get("stripe_key_mode"),
+            }
+        return {"reachable": False, "http_status": r.status_code}
+    except Exception as ex:
+        return {"reachable": False, "error": str(ex)[:140]}
+# === END_RENDER_KEEPALIVE_V41 ===
+
 def get_public_url() -> str:
+    # Prefer permanent 24/7 Render cloud gateway once LIVE Stripe is active there
+    cloud = check_render_cloud_gateway()
+    if cloud.get("reachable") and cloud.get("stripe_key_mode") == "LIVE":
+        return RENDER_BASE
     url_re = re.compile(r"^https?://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?::\d+)?(?:/[^\s]*)?$")
     for rel in ("CURRENT_STORE_URL.txt", "config/public_url.txt"):
         fp = os.path.join(BASE_DIR, rel)
@@ -64,7 +89,7 @@ def get_public_url() -> str:
             u = open(fp, encoding="utf-8-sig", errors="replace").read().strip().rstrip("/")
             if url_re.match(u):
                 return re.sub(r"/(?:store|catalog|portal|dashboard)$", "", u)
-    return "https://sovereigncore-gateway.onrender.com"
+    return RENDER_BASE
 
 
 def acquire_pid_lock() -> bool:
@@ -381,6 +406,7 @@ def generate_self_promo_pack(catalog: dict, ranked: list) -> dict:
 def run_cycle() -> dict:
     catalog = json.load(open(CATALOG_PATH, encoding="utf-8-sig"))
     heal = self_heal_services()
+    cloud_gw = check_render_cloud_gateway()
     ranked = run_bandit_learning_pass(catalog)
     outreach = run_pitch_and_followup_pass(catalog, ranked)
     promo = generate_self_promo_pack(catalog, ranked)
@@ -390,6 +416,7 @@ def run_cycle() -> dict:
         "total_streams_active": len(catalog.get("streams", [])),
         "waves": catalog.get("waves"),
         "services": heal,
+        "cloud_gateway": cloud_gw,
         "bandit_top_5": ranked[:5],
         "outreach": outreach,
         "self_promo": promo,
