@@ -1,6 +1,4 @@
-flask
-waitress
-stripe
-Pillow
-edge-tts
-requests
+flask>=3.0.0
+gunicorn>=22.0.0
+stripe>=10.0.0
+requests>=2.31.0

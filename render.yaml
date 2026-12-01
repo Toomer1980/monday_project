@@ -1,13 +1,11 @@
 services:
   - type: web
-    name: oracle-systems-sovereign-storefront
-    env: docker
-    plan: starter
-    autoDeploy: true
+    name: sovereigncore-gateway
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements_cloud.txt
+    startCommand: gunicorn cloud_gateway:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
+    healthCheckPath: /api/health
     envVars:
-      - key: STRIPE_SECRET_KEY
-        sync: false
-      - key: GROQ_API_KEY
-        sync: false
-      - key: OPENROUTER_API_KEY
-        sync: false
+      - key: PYTHON_VERSION
+        value: "3.11.9"
