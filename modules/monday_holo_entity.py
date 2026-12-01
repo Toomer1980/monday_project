@@ -292,7 +292,7 @@ def api_status():
         ]
     return jsonify({
         "entity": "M.O.N.D.A.Y.",
-        "version": "5.0",
+        "version": "5.1",
         "renderer": "WebGL2 GLSL 300 es // 39,200-Tri 3D GPU Relief Mesh + Off-Axis Depth Parallax + PBR Specular + 3D-10D Dekeract",
         "dimensions_supported": [3, 4, 5, 6, 7, 8, 9, 10],
         "custom_avatar_loaded": os.path.exists(AVATAR_PATH),
@@ -452,7 +452,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>M.O.N.D.A.Y. v5.0 // Hyper-Real 3D Relief GPU Engine</title>
+<title>M.O.N.D.A.Y. v5.1 // Hyper-Real 3D Relief GPU Engine</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #010308; color: #e2f1ff; font-family: Consolas, 'Segoe UI', monospace; }
@@ -654,7 +654,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <body>
   <div class="stage" id="stageWrap">
     <div class="hud-top">
-      <div class="badge">M.O.N.D.A.Y. v5.0 // <span id="dimLabel" style="color:#38bdf8">4D TESSERACT</span> <span id="shaderTag" style="color:#f472b6">[PHOTOREAL 3D]</span></div>
+      <div class="badge">M.O.N.D.A.Y. v5.1 // <span id="dimLabel" style="color:#38bdf8">4D TESSERACT</span> <span id="shaderTag" style="color:#f472b6">[PHOTOREAL 3D]</span></div>
       <div class="badge" id="geoStats">WebGL2 3D Relief GPU // Initializing...</div>
     </div>
     <div class="paste-banner" id="pasteBanner">Copy the Flagship Portrait &amp; press <b>Ctrl + V</b> here (or Drop / Load Avatar) for 3D Pop-Out Relief</div>
@@ -718,7 +718,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
 <script>
 // ============================================================================
-// M.O.N.D.A.Y. v5.0 // TRUE 3D GPU RELIEF MESH + OFF-AXIS PARALLAX ENGINE
+// M.O.N.D.A.Y. v5.1 // TRUE 3D GPU RELIEF MESH + OFF-AXIS PARALLAX ENGINE
 // ============================================================================
 const canvas = document.getElementById("glcanvas");
 const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
@@ -1041,7 +1041,7 @@ void main() {
   float mouthW = smoothstep(0.11, 0.01, length(mouthRel));
   float voiceZ = mouthW * (uPulse * 0.032 + uBass * 0.025) * (0.5 + 0.5 * sin(uTime * 26.0));
 
-  float zOut = (h * 0.52 * uDepthScale) + breath + voiceZ;
+  float zOut = (h * 0.66 * uDepthScale) + breath + voiceZ;
 
   // Preserve exact image aspect ratio (zero stretching!)
   float sx = (uTexAspect >= 1.0) ? 1.0 : uTexAspect;
@@ -1052,8 +1052,8 @@ void main() {
   vec3 pos = vec3(centered.x, centered.y + 0.10 + hoverY, zOut);
 
   // Natural living head sway + user orbit
-  float yaw = uYaw + uMouse.x * 0.24 + sin(uTime * 0.52) * 0.065;
-  float pitch = uPitch + uMouse.y * 0.14 + cos(uTime * 0.41) * 0.032;
+  float yaw = uYaw + uMouse.x * 0.28 + sin(uTime * 0.64) * 0.12;
+  float pitch = uPitch + uMouse.y * 0.16 + sin(uTime * 0.96) * 0.05;
 
   float cy = cos(yaw), syw = sin(yaw);
   vec3 p1 = vec3(pos.x * cy - pos.z * syw, pos.y, pos.x * syw + pos.z * cy);
@@ -1065,7 +1065,7 @@ void main() {
   vMask = fgMask;
 
   // True Off-Axis Perspective Projection ("Window Popping Out of the Screen")
-  vec3 eye = vec3(uMouse.x * 0.22 + sin(uTime * 0.45) * 0.04, -uMouse.y * 0.14 + 0.08, 2.05);
+  vec3 eye = vec3(uMouse.x * 0.28 + sin(uTime * 0.64) * 0.10, -uMouse.y * 0.18 + 0.08 + cos(uTime * 0.48) * 0.04, 1.94);
   vec3 rel = p2 - eye;
   float focal = 1.98;
   float dist = max(0.35, -rel.z);
@@ -1107,10 +1107,10 @@ void main() {
   // Natural periodic eye blink (~every 4.6s, crisp 0.14s blink)
   float bCycle = mod(uTime, 4.6);
   float blink = smoothstep(0.0, 0.06, bCycle) * (1.0 - smoothstep(0.07, 0.15, bCycle));
-  float eL = length((fuv - vec2(0.412, 0.562)) * vec2(1.0, 2.3));
-  float eR = length((fuv - vec2(0.588, 0.562)) * vec2(1.0, 2.3));
+  float eL = length((fuv - vec2(0.398, 0.595)) * vec2(1.0, 2.3));
+  float eR = length((fuv - vec2(0.602, 0.595)) * vec2(1.0, 2.3));
   float eyeMask = smoothstep(0.072, 0.012, min(eL, eR));
-  fuv.y = mix(fuv.y, 0.562, eyeMask * blink * 0.82);
+  fuv.y = mix(fuv.y, 0.595, eyeMask * blink * 0.85);
 
   // Subtle voice-driven lip articulation
   vec2 mRel = (fuv - vec2(0.50, 0.402)) * vec2(1.0, 2.7);
@@ -1137,7 +1137,7 @@ void main() {
   vec2 edgeDist = (vUv - vec2(0.50, 0.49)) / vec2(0.48, 0.49);
   float radialFade = smoothstep(1.03, 0.72, length(edgeDist));
   float bottomFade = smoothstep(0.0, 0.14, vUv.y);
-  float alpha = smoothstep(0.018, 0.115, lum) * radialFade * bottomFade;
+  float alpha = smoothstep(0.010, 0.082, lum) * radialFade * bottomFade;
   if (alpha < 0.015) discard;
 
   // Real-time GPU Sobel 3D Normal Reconstruction from high-res texture + mesh surface derivatives
@@ -1147,7 +1147,8 @@ void main() {
   float hD = lumaAt(fuv - vec2(0.0, eps.y));
   float hU = lumaAt(fuv + vec2(0.0, eps.y));
   vec3 texN = normalize(vec3((hL - hR) * 2.2 * uDepthScale, (hD - hU) * 2.2 * uDepthScale, 1.0));
-  vec3 geoN = normalize(cross(dFdx(vWorldPos), dFdy(vWorldPos)));
+  vec3 rawGeoN = cross(dFdx(vWorldPos), dFdy(vWorldPos));
+  vec3 geoN = length(rawGeoN) > 1e-6 ? normalize(rawGeoN) : vec3(0.0, 0.0, 1.0);
   if (geoN.z < 0.0) geoN = -geoN;
   vec3 N = normalize(mix(geoN, texN, 0.58));
 
@@ -1899,7 +1900,7 @@ async function refreshStatus() {
 
   document.getElementById("statusBar").innerHTML =
     "<b>Engine:</b> " + (j.ollama_online ? "<span style='color:#34d399'>ONLINE</span> (" + (sel.value || j.active_model) + ")" : "<span style='color:#f87171'>OFFLINE</span>") +
-    " | <b>v5.0 3D Relief</b> | <b>Memory:</b> " + j.memory_messages +
+    " | <b>v5.1 3D Relief</b> | <b>Memory:</b> " + j.memory_messages +
     " | <b>Rules:</b> " + j.learned_rules_count;
 }
 
@@ -1986,6 +1987,7 @@ buildHypercube(4);
 initGL();
 syncToggleBtns();
 loadSavedAvatar();
+setInterval(() => { if (!hasAvatar) loadSavedAvatar(); }, 2000);
 refreshStatus();
 requestAnimationFrame(renderFrame);
 </script>
@@ -2003,5 +2005,5 @@ def index():
 
 if __name__ == "__main__":
     init_db()
-    print("[+] M.O.N.D.A.Y. v5.0 (True 3D Relief GPU Engine) starting on http://127.0.0.1:8008")
+    print("[+] M.O.N.D.A.Y. v5.1 (True 3D Relief GPU Engine) starting on http://127.0.0.1:8008")
     app.run(host="127.0.0.1", port=8008, debug=False)
