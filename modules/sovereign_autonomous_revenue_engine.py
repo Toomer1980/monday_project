@@ -29,7 +29,7 @@ SERVICES = [
     {"name": "ollama", "url": "http://127.0.0.1:11434/api/tags", "script": None, "cmd": ["ollama", "serve"]},
     {"name": "sovereign_daemon", "url": "http://127.0.0.1:8000/api/health", "script": os.path.join(BASE_DIR, "sovereign_daemon.py"), "cmd": [sys.executable, os.path.join(BASE_DIR, "sovereign_daemon.py")]},
     {"name": "monday_holo_entity", "url": "http://127.0.0.1:8008/api/entity/status", "script": os.path.join(BASE_DIR, "modules", "monday_holo_entity.py"), "cmd": [sys.executable, os.path.join(BASE_DIR, "modules", "monday_holo_entity.py")]},
-    {"name": "revenue_streams_hub", "url": "http://127.0.0.1:8010/api/streams/status", "script": os.path.join(BASE_DIR, "modules", "revenue_streams_hub.py"), "cmd": [sys.executable, os.path.join(BASE_DIR, "modules", "revenue_streams_hub.py")]},
+    {"name": "revenue_streams_hub", "url": "http://127.0.0.1:8010/api/streams/status", "script": os.path.join(BASE_DIR, "modules", "local_100stream_hub.py"), "cmd": [sys.executable, os.path.join(BASE_DIR, "modules", "local_100stream_hub.py")]},
 ]
 
 TOUCH_COOLDOWN_DAYS = {0: 0, 1: 3, 2: 4, 3: 7}
