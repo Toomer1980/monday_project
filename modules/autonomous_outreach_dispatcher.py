@@ -1,5 +1,4 @@
 import argparse
-import base64
 import email
 import glob
 import imaplib
@@ -12,7 +11,6 @@ import ssl
 from datetime import datetime, timedelta, timezone
 from email.header import decode_header
 from email.message import EmailMessage
-import requests
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PITCH_DIR = os.path.join(ROOT, "deliverables", "autonomous_pitches")
@@ -54,68 +52,6 @@ def resolve_mail_creds():
     return sender, "", None, None
 
 
-def get_gmail_oauth_token():
-    """Auto-discover and refresh a Google OAuth token with gmail.send/modify/compose scope (HTTPS 443)."""
-    search_roots = [ROOT, r"C:\Users\toome\LocalAI_Core"]
-    for base in search_roots:
-        if not os.path.exists(base):
-            continue
-        for fp in glob.glob(os.path.join(base, "**", "*token*.json"), recursive=True):
-            if "node_modules" in fp.lower():
-                continue
-            try:
-                tok = json.load(open(fp, encoding="utf-8-sig", errors="replace"))
-            except Exception:
-                continue
-            if not isinstance(tok, dict) or not (tok.get("refresh_token") or tok.get("token") or tok.get("access_token")):
-                continue
-            scopes = tok.get("scopes") or tok.get("scope") or []
-            if isinstance(scopes, str):
-                scopes = scopes.split()
-            has_gmail_send = any(
-                s in ("https://www.googleapis.com/auth/gmail.send", "https://www.googleapis.com/auth/gmail.modify", "https://mail.google.com/")
-                for s in scopes
-            )
-            if not has_gmail_send:
-                continue
-            access_token = tok.get("token") or tok.get("access_token")
-            if tok.get("refresh_token") and tok.get("client_id") and tok.get("client_secret"):
-                try:
-                    rr = requests.post(
-                        tok.get("token_uri") or "https://oauth2.googleapis.com/token",
-                        data={
-                            "client_id": tok["client_id"],
-                            "client_secret": tok["client_secret"],
-                            "refresh_token": tok["refresh_token"],
-                            "grant_type": "refresh_token",
-                        },
-                        timeout=15,
-                    )
-                    if rr.status_code == 200 and rr.json().get("access_token"):
-                        access_token = rr.json()["access_token"]
-                        tok["token"] = access_token
-                        with open(fp, "w", encoding="utf-8", newline="\n") as wf:
-                            json.dump(tok, wf, indent=2)
-                except Exception:
-                    pass
-            if access_token:
-                return access_token, fp
-    return None, None
-
-
-def send_via_gmail_api(access_token: str, msg: EmailMessage):
-    raw_b64 = base64.urlsafe_b64encode(msg.as_bytes()).decode("ascii")
-    r = requests.post(
-        "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
-        headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/json"},
-        json={"raw": raw_b64},
-        timeout=20,
-    )
-    if r.status_code not in (200, 201):
-        raise RuntimeError(f"Gmail API HTTP {r.status_code}: {r.text[:180]}")
-    return r.json().get("id", "ok")
-
-
 def clean_text(s: str) -> str:
     s = re.sub(r"https://[A-Za-z0-9-]+\.trycloudflare\.com", "https://sovereigncore-gateway.onrender.com", s)
     return s.replace("\u2014", "--").replace("\u00e2\u20ac\u201d", "--").replace("\u2019", "'").strip()
@@ -143,7 +79,9 @@ def ensure_dispatch_table():
 def already_sent_recipients() -> set:
     ensure_dispatch_table()
     with sqlite3.connect(LEARNING_DB) as con:
-        rows = con.execute("SELECT LOWER(recipient) FROM dispatched_pitches WHERE status IN ('SENT','LOGGED')").fetchall()
+        rows = con.execute(
+            "SELECT LOWER(recipient) FROM dispatched_pitches WHERE status IN ('SENT','LOGGED')"
+        ).fetchall()
     return {r[0] for r in rows if r[0]}
 
 
@@ -245,7 +183,7 @@ def open_smtp_connection(sender: str, app_pass: str):
     ctx = ssl.create_default_context()
     last_err = ""
     try:
-        srv = smtplib.SMTP("smtp.gmail.com", 587, timeout=15)
+        srv = smtplib.SMTP("smtp.gmail.com", 587, timeout=20)
         srv.ehlo()
         srv.starttls(context=ctx)
         srv.ehlo()
@@ -254,7 +192,7 @@ def open_smtp_connection(sender: str, app_pass: str):
     except Exception as ex587:
         last_err = f"587({ex587})"
     try:
-        srv = smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ctx, timeout=15)
+        srv = smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ctx, timeout=20)
         srv.login(sender, app_pass)
         return srv, "SSL:465"
     except Exception as ex465:
@@ -330,53 +268,37 @@ def check_imap_replies(sender: str, app_pass: str) -> dict:
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Oracle Systems LLC Throttled B2B Outreach Dispatcher v1.3")
+    ap = argparse.ArgumentParser(description="Oracle Systems LLC Throttled B2B Outreach Dispatcher v1.2")
     ap.add_argument("--limit", type=int, default=5)
     ap.add_argument("--send", action="store_true")
     ap.add_argument("--check-replies", action="store_true")
     ap.add_argument("--test-auth", action="store_true")
-    ap.add_argument("--set-app-password", type=str, default="", help="Save a 16-char Gmail App Password non-interactively")
     ap.add_argument("--include-self", action="store_true")
     args = ap.parse_args()
 
-    if args.set_app_password:
-        clean_p = re.sub(r"\s+", "", args.set_app_password)
-        for ef in (r"C:\Users\toome\LocalAI_Core\.env", os.path.join(ROOT, ".env")):
-            lines = []
-            if os.path.exists(ef):
-                lines = [ln for ln in open(ef, encoding="utf-8-sig", errors="replace").read().splitlines()
-                         if not re.match(r"^\s*(GMAIL_APP_PASSWORD|SMTP_PASS|SMTP_PASSWORD|EMAIL_APP_PASSWORD)\s*=", ln)]
-            lines.append(f"GMAIL_APP_PASSWORD={clean_p}")
-            os.makedirs(os.path.dirname(ef), exist_ok=True)
-            with open(ef, "w", encoding="utf-8", newline="\n") as wf:
-                wf.write("\n".join(lines) + "\n")
-        print(f"[OK] Saved GMAIL_APP_PASSWORD ({len(clean_p)} chars) to both .env files.")
-
     sender, app_pass, key_name, key_src = resolve_mail_creds()
-    oauth_tok, oauth_fp = get_gmail_oauth_token()
     ensure_dispatch_table()
 
     if args.test_auth:
-        print(f"[AUTH TEST] Sender={sender} | OAuth443={'YES (' + oauth_fp + ')' if oauth_tok else 'NONE'} | SMTPKey={key_name} ({len(app_pass)} chars)")
-        if oauth_tok:
-            r = requests.get("https://gmail.googleapis.com/gmail/v1/users/me/profile", headers={"Authorization": f"Bearer {oauth_tok}"}, timeout=15)
-            if r.status_code == 200:
-                print(f"[PASS] Gmail HTTPS 443 OAuth verified for {r.json().get('emailAddress')}!")
-                raise SystemExit(0)
-            print(f"[WARN] OAuth profile HTTP {r.status_code}: {r.text[:140]}")
-        if app_pass:
-            try:
-                srv, transport = open_smtp_connection(sender, app_pass)
-                srv.quit()
-                print(f"[PASS] Gmail SMTP ({transport}) verified!")
-                raise SystemExit(0)
-            except Exception as ex:
-                print(f"[FAIL] {ex}")
-        raise SystemExit(1)
+        print(f"[AUTH TEST] Sender={sender} | Key={key_name} ({len(app_pass)} chars) from {key_src}")
+        if not app_pass:
+            print("[FAIL] No Gmail App Password found.")
+            raise SystemExit(2)
+        try:
+            srv, transport = open_smtp_connection(sender, app_pass)
+            srv.quit()
+            mail = imaplib.IMAP4_SSL("imap.gmail.com", 993, timeout=20)
+            mail.login(sender, app_pass)
+            mail.logout()
+            print(f"[PASS] Gmail SMTP ({transport}) + IMAP (993) verified!")
+            raise SystemExit(0)
+        except Exception as ex:
+            print(f"[FAIL] {ex}")
+            raise SystemExit(1)
 
     if args.check_replies:
         if not app_pass:
-            print("[ERR] Gmail App Password not set for IMAP.")
+            print("[ERR] Gmail App Password not set.")
             return
         try:
             rep = check_imap_replies(sender, app_pass)
@@ -388,20 +310,20 @@ def main():
         return
 
     candidates = collect_candidates(include_self=args.include_self)[: max(1, args.limit)]
-    transport_label = "GMAIL_API_HTTPS_443" if oauth_tok else ("SMTP_587_465" if app_pass else "NONE")
     print("============================================================")
-    print(" ORACLE SYSTEMS LLC // AUTONOMOUS OUTREACH DISPATCHER v1.3")
-    print(f" Mode       : {'LIVE SEND (' + transport_label + ')' if (args.send and (oauth_tok or app_pass)) else 'DRY-RUN / BUNDLE EXPORT'}")
-    print(f" Sender     : {sender} | Batch Size: {len(candidates)}")
+    print(" ORACLE SYSTEMS LLC // AUTONOMOUS OUTREACH DISPATCHER v1.2")
+    print(f" Mode       : {'LIVE SMTP SEND' if (args.send and app_pass) else 'DRY-RUN / BUNDLE EXPORT'}")
+    print(f" Sender     : {sender} | Key={key_name or 'NONE'} ({len(app_pass)} chars)")
+    print(f" Batch Size : {len(candidates)} prospect(s) queued for this run")
     print("============================================================")
 
     os.makedirs(os.path.dirname(READY_BUNDLE), exist_ok=True)
     bundle_blocks, sent_ok = [], 0
-    srv, smtp_transport = None, None
-    if args.send and not oauth_tok and app_pass:
+    srv, transport = None, None
+    if args.send and app_pass:
         try:
-            srv, smtp_transport = open_smtp_connection(sender, app_pass)
-            print(f"[OK] Authenticated to Gmail via {smtp_transport}")
+            srv, transport = open_smtp_connection(sender, app_pass)
+            print(f"[OK] Authenticated to Gmail via {transport}")
         except Exception as ex:
             print(f"[AUTH ERROR] {ex}")
 
@@ -412,21 +334,12 @@ def main():
                 f"=== #{idx} [{item['priority']}] ({item['source_file']}) ===\n"
                 f"TO: {item['recipient']}\nSUBJECT: {item['subject']}\n\n{item['body']}\n"
             )
-            if args.send and oauth_tok:
-                try:
-                    mid = send_via_gmail_api(oauth_tok, build_email_msg(sender, item))
-                    record_dispatch(item["recipient"], item["subject"], item["source_file"], item["priority"], "GMAIL_API:443", "SENT")
-                    sent_ok += 1
-                    print(f"     -> [SENT] Delivered via HTTPS 443 Gmail API (id={mid})")
-                except Exception as ex:
-                    record_dispatch(item["recipient"], item["subject"], item["source_file"], item["priority"], "GMAIL_API:443", f"ERR:{str(ex)[:60]}")
-                    print(f"     -> [ERR] {ex}")
-            elif srv is not None:
+            if srv is not None:
                 try:
                     srv.send_message(build_email_msg(sender, item))
-                    record_dispatch(item["recipient"], item["subject"], item["source_file"], item["priority"], f"SMTP:{smtp_transport}", "SENT")
+                    record_dispatch(item["recipient"], item["subject"], item["source_file"], item["priority"], f"SMTP:{transport}", "SENT")
                     sent_ok += 1
-                    print(f"     -> [SENT] Delivered via {smtp_transport}")
+                    print(f"     -> [SENT] Delivered via {transport}")
                 except Exception as ex:
                     record_dispatch(item["recipient"], item["subject"], item["source_file"], item["priority"], "SMTP", f"ERR:{str(ex)[:60]}")
                     print(f"     -> [ERR] {ex}")
