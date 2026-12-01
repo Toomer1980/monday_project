@@ -292,7 +292,7 @@ def api_status():
         ]
     return jsonify({
         "entity": "M.O.N.D.A.Y.",
-        "version": "5.1",
+        "version": "5.2",
         "renderer": "WebGL2 GLSL 300 es // 39,200-Tri 3D GPU Relief Mesh + Off-Axis Depth Parallax + PBR Specular + 3D-10D Dekeract",
         "dimensions_supported": [3, 4, 5, 6, 7, 8, 9, 10],
         "custom_avatar_loaded": os.path.exists(AVATAR_PATH),
@@ -452,7 +452,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>M.O.N.D.A.Y. v5.1 // Hyper-Real 3D Relief GPU Engine</title>
+<title>M.O.N.D.A.Y. v5.2 // Hyper-Real 3D Relief GPU Engine</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #010308; color: #e2f1ff; font-family: Consolas, 'Segoe UI', monospace; }
@@ -654,7 +654,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <body>
   <div class="stage" id="stageWrap">
     <div class="hud-top">
-      <div class="badge">M.O.N.D.A.Y. v5.1 // <span id="dimLabel" style="color:#38bdf8">4D TESSERACT</span> <span id="shaderTag" style="color:#f472b6">[PHOTOREAL 3D]</span></div>
+      <div class="badge">M.O.N.D.A.Y. v5.2 // <span id="dimLabel" style="color:#38bdf8">4D TESSERACT</span> <span id="shaderTag" style="color:#f472b6">[PHOTOREAL 3D]</span></div>
       <div class="badge" id="geoStats">WebGL2 3D Relief GPU // Initializing...</div>
     </div>
     <div class="paste-banner" id="pasteBanner">Copy the Flagship Portrait &amp; press <b>Ctrl + V</b> here (or Drop / Load Avatar) for 3D Pop-Out Relief</div>
@@ -668,7 +668,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         <button class="mode-btn" id="togCleanHud" title="Fade controls until hover (Hotkey: H)">CLEAN HUD</button>
         <div class="depth-wrap" title="Controls physical 3D Z-extrusion out of the screen">
           <span>3D POP</span>
-          <input type="range" id="depthSlider" min="0.20" max="1.25" step="0.05" value="0.78" />
+          <input type="range" id="depthSlider" min="0.20" max="1.25" step="0.05" value="0.62" />
         </div>
         <button class="mode-btn" id="uploadAvatarBtn" style="border-color:#f472b6;color:#fbcfe8;">LOAD / PASTE FACE</button>
         <button class="mode-btn" id="clearAvatarBtn" style="display:none;">CLEAR FACE</button>
@@ -718,7 +718,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
 <script>
 // ============================================================================
-// M.O.N.D.A.Y. v5.1 // TRUE 3D GPU RELIEF MESH + OFF-AXIS PARALLAX ENGINE
+// M.O.N.D.A.Y. v5.2 // TRUE 3D GPU RELIEF MESH + OFF-AXIS PARALLAX ENGINE
 // ============================================================================
 const canvas = document.getElementById("glcanvas");
 const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
@@ -740,7 +740,7 @@ let camYaw = 0.0, camPitch = 0.02, zoomScale = 1.0;
 let isDragging = false, lastMX = 0, lastMY = 0;
 let normMouseX = 0.0, normMouseY = 0.0;
 let smoothMX = 0.0, smoothMY = 0.0;
-let depthStrength = 0.78;
+let depthStrength = 0.62;
 let shaderMode = 0; // 0=PHOTOREAL_3D, 1=HOLOGRAM_PRO, 2=LIQUID_CHROME, 3=PURE_10D
 let showMobius = true, showLattice = true, showBloom = true;
 let hasAvatar = false, texAspect = 1.0;
@@ -781,8 +781,8 @@ window.addEventListener("mousemove", e => {
     normMouseY = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
   }
   if (isDragging) {
-    camYaw = Math.max(-0.68, Math.min(0.68, camYaw + (e.clientX - lastMX) * 0.005));
-    camPitch = Math.max(-0.45, Math.min(0.45, camPitch + (e.clientY - lastMY) * 0.005));
+    camYaw = Math.max(-0.34, Math.min(0.34, camYaw + (e.clientX - lastMX) * 0.005));
+    camPitch = Math.max(-0.22, Math.min(0.22, camPitch + (e.clientY - lastMY) * 0.005));
     lastMX = e.clientX; lastMY = e.clientY;
   }
 });
@@ -987,73 +987,78 @@ uniform float uDepthScale;
 out vec2 vUv;
 out vec3 vWorldPos;
 out float vHeight;
-out float vMask;
 
-float sampleSmoothLuma(vec2 uv) {
-  vec2 px = vec2(0.007, 0.007);
-  vec3 c0 = textureLod(uAvatarTex, uv, 0.0).rgb;
-  vec3 c1 = textureLod(uAvatarTex, clamp(uv + vec2(px.x, 0.0), 0.002, 0.998), 0.0).rgb;
-  vec3 c2 = textureLod(uAvatarTex, clamp(uv - vec2(px.x, 0.0), 0.002, 0.998), 0.0).rgb;
-  vec3 c3 = textureLod(uAvatarTex, clamp(uv + vec2(0.0, px.y), 0.002, 0.998), 0.0).rgb;
-  vec3 c4 = textureLod(uAvatarTex, clamp(uv - vec2(0.0, px.y), 0.002, 0.998), 0.0).rgb;
-  vec3 avg = (c0 * 2.0 + c1 + c2 + c3 + c4) / 6.0;
-  return dot(avg, vec3(0.299, 0.587, 0.114));
+// Wide 9-tap Gaussian-blurred luminance so dark shadows NEVER tear or spike vertices
+float sampleUltraSmoothLuma(vec2 uv) {
+  vec2 px = vec2(0.018, 0.018);
+  vec3 sum = textureLod(uAvatarTex, uv, 0.0).rgb * 4.0;
+  sum += textureLod(uAvatarTex, clamp(uv + vec2( px.x,  0.0), 0.002, 0.998), 0.0).rgb * 2.0;
+  sum += textureLod(uAvatarTex, clamp(uv + vec2(-px.x,  0.0), 0.002, 0.998), 0.0).rgb * 2.0;
+  sum += textureLod(uAvatarTex, clamp(uv + vec2( 0.0,  px.y), 0.002, 0.998), 0.0).rgb * 2.0;
+  sum += textureLod(uAvatarTex, clamp(uv + vec2( 0.0, -px.y), 0.002, 0.998), 0.0).rgb * 2.0;
+  sum += textureLod(uAvatarTex, clamp(uv + vec2( px.x,  px.y), 0.002, 0.998), 0.0).rgb;
+  sum += textureLod(uAvatarTex, clamp(uv + vec2(-px.x,  px.y), 0.002, 0.998), 0.0).rgb;
+  sum += textureLod(uAvatarTex, clamp(uv + vec2( px.x, -px.y), 0.002, 0.998), 0.0).rgb;
+  sum += textureLod(uAvatarTex, clamp(uv + vec2(-px.x, -px.y), 0.002, 0.998), 0.0).rgb;
+  return dot(sum / 16.0, vec3(0.299, 0.587, 0.114));
 }
 
-// Anatomical 3D Human Head + Nose + Cheekbones + Shoulders Relief Volume
+// Smooth, spike-free anatomical 3D head, nose, cheekbones, neck & shoulders volume
 float anatomicalDepth(vec2 uv) {
-  // Oval cranium dome
-  vec2 headP = (uv - vec2(0.50, 0.57)) / vec2(0.32, 0.39);
-  float headDome = sqrt(max(0.0, 1.0 - min(dot(headP, headP), 1.0)));
+  vec2 headP = (uv - vec2(0.50, 0.56)) / vec2(0.31, 0.37);
+  float headDome = pow(max(0.0, 1.0 - min(dot(headP, headP), 1.0)), 0.65);
 
-  // Protruding nose bridge & tip
-  vec2 noseP = (uv - vec2(0.50, 0.505)) / vec2(0.065, 0.13);
-  float nose = exp(-dot(noseP, noseP) * 1.9) * 0.38;
+  vec2 noseP = (uv - vec2(0.50, 0.505)) / vec2(0.075, 0.135);
+  float nose = exp(-dot(noseP, noseP) * 1.65) * 0.24;
 
-  // Sculpted cheekbones & brow ridge
-  vec2 ckL = (uv - vec2(0.385, 0.495)) / vec2(0.11, 0.09);
-  vec2 ckR = (uv - vec2(0.615, 0.495)) / vec2(0.11, 0.09);
-  float cheeks = (exp(-dot(ckL, ckL) * 1.5) + exp(-dot(ckR, ckR) * 1.5)) * 0.14;
+  vec2 ckL = (uv - vec2(0.38, 0.50)) / vec2(0.12, 0.10);
+  vec2 ckR = (uv - vec2(0.62, 0.50)) / vec2(0.12, 0.10);
+  float cheeks = (exp(-dot(ckL, ckL) * 1.4) + exp(-dot(ckR, ckR) * 1.4)) * 0.11;
 
-  // Chin & lips forward contour
-  vec2 chinP = (uv - vec2(0.50, 0.34)) / vec2(0.12, 0.11);
-  float chin = exp(-dot(chinP, chinP) * 1.6) * 0.18;
+  vec2 chinP = (uv - vec2(0.50, 0.345)) / vec2(0.14, 0.12);
+  float chin = exp(-dot(chinP, chinP) * 1.45) * 0.14;
 
-  // Neck & shoulders cylinder
-  vec2 shP = (uv - vec2(0.50, 0.12)) / vec2(0.46, 0.24);
-  float shoulders = sqrt(max(0.0, 1.0 - min(dot(shP, shP), 1.0))) * 0.65;
+  // Continuous neck cylinder + shoulder slope (prevents chin-to-neck drop-off)
+  vec2 neckP = (uv - vec2(0.50, 0.20)) / vec2(0.18, 0.20);
+  float neck = exp(-dot(neckP, neckP) * 1.2) * 0.44;
+  vec2 shP = (uv - vec2(0.50, 0.06)) / vec2(0.52, 0.24);
+  float shoulders = pow(max(0.0, 1.0 - min(dot(shP, shP), 1.0)), 0.7) * 0.52;
 
-  return clamp(max(headDome * 0.85, shoulders) + nose + cheeks + chin, 0.0, 1.45);
+  float baseVol = max(headDome * 0.76, max(neck, shoulders));
+  return clamp(baseVol + nose + cheeks + chin, 0.0, 1.25);
 }
 
 void main() {
   vUv = aUv;
-  float luma = sampleSmoothLuma(aUv);
-  float fgMask = smoothstep(0.015, 0.14, luma);
+  float smoothLuma = sampleUltraSmoothLuma(aUv);
   float anat = anatomicalDepth(aUv);
 
-  // Combine smooth anatomical volume + luminance micro-relief so face physically juts out in +Z
-  float h = (anat * 0.68 + luma * 0.42) * fgMask;
+  // Soft outer border taper so outer edges curve smoothly back without jagged cliffs
+  vec2 bDist = (aUv - vec2(0.50, 0.50)) * 2.0;
+  float borderTaper = smoothstep(1.05, 0.58, length(bDist));
 
-  // Subtle living chest breathing & vocal mouth micro-articulation in 3D space
-  float breath = sin(uTime * 1.55) * 0.016 * smoothstep(0.55, 0.05, aUv.y);
-  vec2 mouthRel = (aUv - vec2(0.50, 0.405)) * vec2(1.0, 2.5);
-  float mouthW = smoothstep(0.11, 0.01, length(mouthRel));
-  float voiceZ = mouthW * (uPulse * 0.032 + uBass * 0.025) * (0.5 + 0.5 * sin(uTime * 26.0));
+  // Pure smooth volume + subtle micro-relief (ZERO hard mask tearing!)
+  float h = (anat * 0.88 + smoothLuma * 0.14) * borderTaper;
 
-  float zOut = (h * 0.66 * uDepthScale) + breath + voiceZ;
+  // Natural living breathing & subtle vocal projection
+  float breath = sin(uTime * 1.55) * 0.012 * smoothstep(0.50, 0.05, aUv.y);
+  vec2 mouthRel = (aUv - vec2(0.50, 0.395)) * vec2(1.0, 2.5);
+  float mouthW = smoothstep(0.10, 0.01, length(mouthRel));
+  float voiceZ = mouthW * (uPulse * 0.022 + uBass * 0.018) * (0.5 + 0.5 * sin(uTime * 24.0));
 
-  // Preserve exact image aspect ratio (zero stretching!)
+  float zOut = (h * 0.42 * uDepthScale) + breath + voiceZ;
+
   float sx = (uTexAspect >= 1.0) ? 1.0 : uTexAspect;
   float sy = (uTexAspect >= 1.0) ? (1.0 / uTexAspect) : 1.0;
 
-  vec2 centered = (aUv * 2.0 - 1.0) * vec2(sx, sy) * 0.72 * uZoom;
-  float hoverY = sin(uTime * 1.55) * 0.014;
-  vec3 pos = vec3(centered.x, centered.y + 0.10 + hoverY, zOut);
+  // Framed cleanly so crown of hair & shoulders stay 100% inside the stage
+  vec2 centered = (aUv * 2.0 - 1.0) * vec2(sx, sy) * 0.67 * uZoom;
+  float hoverY = sin(uTime * 1.55) * 0.011;
+  vec3 pos = vec3(centered.x, centered.y + 0.03 + hoverY, zOut);
 
-  // Natural living head sway + user orbit
-  float yaw = uYaw + uMouse.x * 0.28 + sin(uTime * 0.64) * 0.12;
-  float pitch = uPitch + uMouse.y * 0.16 + sin(uTime * 0.96) * 0.05;
+  // Smooth clamped natural head rotation + off-axis cursor tracking
+  float yaw = clamp(uYaw, -0.34, 0.34) + uMouse.x * 0.17 + sin(uTime * 0.58) * 0.075;
+  float pitch = clamp(uPitch, -0.22, 0.22) + uMouse.y * 0.10 + sin(uTime * 0.86) * 0.030;
 
   float cy = cos(yaw), syw = sin(yaw);
   vec3 p1 = vec3(pos.x * cy - pos.z * syw, pos.y, pos.x * syw + pos.z * cy);
@@ -1062,16 +1067,13 @@ void main() {
 
   vWorldPos = p2;
   vHeight = h;
-  vMask = fgMask;
 
-  // True Off-Axis Perspective Projection ("Window Popping Out of the Screen")
-  vec3 eye = vec3(uMouse.x * 0.28 + sin(uTime * 0.64) * 0.10, -uMouse.y * 0.18 + 0.08 + cos(uTime * 0.48) * 0.04, 1.94);
+  // True Off-Axis Perspective Camera
+  vec3 eye = vec3(uMouse.x * 0.22 + sin(uTime * 0.58) * 0.06, -uMouse.y * 0.14 + 0.04, 2.08);
   vec3 rel = p2 - eye;
-  float focal = 1.98;
+  float focal = 2.02;
   float dist = max(0.35, -rel.z);
   vec2 ndc = vec2((rel.x * focal / dist) / uAspect, (rel.y * focal / dist));
-
-  // Map Z to WebGL clip depth [-1, 1] (closer objects = smaller depth)
   float clipZ = clamp((dist - 0.35) / 4.0 * 2.0 - 1.0, -0.99, 0.99);
   gl_Position = vec4(ndc, clipZ, 1.0);
 }`;
@@ -1082,7 +1084,6 @@ precision highp float;
 in vec2 vUv;
 in vec3 vWorldPos;
 in float vHeight;
-in float vMask;
 
 uniform sampler2D uAvatarTex;
 uniform float uTime;
@@ -1104,24 +1105,24 @@ float lumaAt(vec2 uv) {
 void main() {
   vec2 fuv = vUv;
 
-  // Natural periodic eye blink (~every 4.6s, crisp 0.14s blink)
-  float bCycle = mod(uTime, 4.6);
-  float blink = smoothstep(0.0, 0.06, bCycle) * (1.0 - smoothstep(0.07, 0.15, bCycle));
-  float eL = length((fuv - vec2(0.398, 0.595)) * vec2(1.0, 2.3));
-  float eR = length((fuv - vec2(0.602, 0.595)) * vec2(1.0, 2.3));
-  float eyeMask = smoothstep(0.072, 0.012, min(eL, eR));
-  fuv.y = mix(fuv.y, 0.595, eyeMask * blink * 0.85);
+  // Natural crisp eyelid blink (~every 4.8s, 0.13s duration) without smearing iris texture
+  float bCycle = mod(uTime, 4.8);
+  float blink = smoothstep(0.0, 0.055, bCycle) * (1.0 - smoothstep(0.065, 0.135, bCycle));
+  float eL = length((fuv - vec2(0.398, 0.598)) * vec2(1.0, 2.6));
+  float eR = length((fuv - vec2(0.602, 0.598)) * vec2(1.0, 2.6));
+  float eyeMask = smoothstep(0.068, 0.015, min(eL, eR));
+  fuv.y = mix(fuv.y, 0.618, eyeMask * blink * 0.78);
 
-  // Subtle voice-driven lip articulation
-  vec2 mRel = (fuv - vec2(0.50, 0.402)) * vec2(1.0, 2.7);
-  float mouthMask = smoothstep(0.095, 0.01, length(mRel));
-  float talkWave = (uPulse * 0.011 + uBass * 0.009) * sin(uTime * 28.0 + fuv.x * 18.0);
-  fuv.y += sign(fuv.y - 0.402) * mouthMask * abs(talkWave);
+  // Subtle voice-reactive lip movement
+  vec2 mRel = (fuv - vec2(0.50, 0.395)) * vec2(1.0, 2.8);
+  float mouthMask = smoothstep(0.088, 0.012, length(mRel));
+  float talkWave = (uPulse * 0.009 + uBass * 0.008) * sin(uTime * 26.0 + fuv.x * 16.0);
+  fuv.y += sign(fuv.y - 0.395) * mouthMask * abs(talkWave);
 
-  // Ultra-sharp native texture fetch (optional micro chromatic dispersion ONLY in Hologram Pro mode)
+  // Pure native HD texture fetch (zero chromatic blur in Photoreal 3D mode)
   vec3 albedo;
   if (uShaderMode == 1) {
-    float ch = 0.0018 + uPulse * 0.0035;
+    float ch = 0.0014 + uPulse * 0.0025;
     albedo = vec3(
       texture(uAvatarTex, clamp(fuv + vec2(ch, 0.0), 0.001, 0.999)).r,
       texture(uAvatarTex, clamp(fuv, 0.001, 0.999)).g,
@@ -1133,62 +1134,58 @@ void main() {
 
   float lum = dot(albedo, vec3(0.299, 0.587, 0.114));
 
-  // Seamless dark-void alpha key + soft outer vignette (zero hard box borders!)
-  vec2 edgeDist = (vUv - vec2(0.50, 0.49)) / vec2(0.48, 0.49);
-  float radialFade = smoothstep(1.03, 0.72, length(edgeDist));
-  float bottomFade = smoothstep(0.0, 0.14, vUv.y);
-  float alpha = smoothstep(0.010, 0.082, lum) * radialFade * bottomFade;
-  if (alpha < 0.015) discard;
-
-  // Real-time GPU Sobel 3D Normal Reconstruction from high-res texture + mesh surface derivatives
-  vec2 eps = vec2(0.0028, 0.0028);
+  // Smooth geometric + subtle micro-surface normals (zero plastic/wet bumps!)
+  vec2 eps = vec2(0.004, 0.004);
   float hL = lumaAt(fuv - vec2(eps.x, 0.0));
   float hR = lumaAt(fuv + vec2(eps.x, 0.0));
   float hD = lumaAt(fuv - vec2(0.0, eps.y));
   float hU = lumaAt(fuv + vec2(0.0, eps.y));
-  vec3 texN = normalize(vec3((hL - hR) * 2.2 * uDepthScale, (hD - hU) * 2.2 * uDepthScale, 1.0));
+  vec3 texN = normalize(vec3((hL - hR) * 0.32 * uDepthScale, (hD - hU) * 0.32 * uDepthScale, 1.0));
   vec3 rawGeoN = cross(dFdx(vWorldPos), dFdy(vWorldPos));
   vec3 geoN = length(rawGeoN) > 1e-6 ? normalize(rawGeoN) : vec3(0.0, 0.0, 1.0);
   if (geoN.z < 0.0) geoN = -geoN;
-  vec3 N = normalize(mix(geoN, texN, 0.58));
+  vec3 N = normalize(mix(geoN, texN, 0.22));
 
-  vec3 V = normalize(vec3(uMouse.x * 0.22, -uMouse.y * 0.14 + 0.08, 2.05) - vWorldPos);
+  vec3 V = normalize(vec3(uMouse.x * 0.22, -uMouse.y * 0.14 + 0.04, 2.08) - vWorldPos);
+  float ndotv = max(dot(N, V), 0.0);
 
-  // Moving 3-Point Cinema Studio Lights (key light tracks subtly with cursor for genuine 3D specular slide)
-  vec3 Lkey = normalize(vec3(uMouse.x * 0.85 + sin(uTime * 0.6) * 0.35, 0.48 - uMouse.y * 0.4, 1.15));
-  vec3 Lcyan = normalize(vec3(-0.95, 0.25, 0.38));
-  vec3 Lmag  = normalize(vec3( 0.95, 0.18, 0.36));
+  // Seamless black-void keying + grazing-angle feathering (eliminates thin side-edge slicing!)
+  vec2 edgeDist = (vUv - vec2(0.50, 0.49)) / vec2(0.47, 0.48);
+  float radialFade = smoothstep(1.02, 0.74, length(edgeDist));
+  float bottomFade = smoothstep(0.0, 0.15, vUv.y);
+  float grazingFade = smoothstep(0.04, 0.26, ndotv);
+  float alpha = smoothstep(0.012, 0.088, lum) * radialFade * bottomFade * grazingFade;
+  if (alpha < 0.015) discard;
+
+  // Soft 3-point cinema studio lighting that enhances 3D form WITHOUT bleaching eyes or skin
+  vec3 Lkey  = normalize(vec3(uMouse.x * 0.65 + sin(uTime * 0.5) * 0.28, 0.45 - uMouse.y * 0.3, 1.25));
+  vec3 Lcyan = normalize(vec3(-0.92, 0.22, 0.42));
+  vec3 Lmag  = normalize(vec3( 0.92, 0.18, 0.40));
 
   float diffKey = max(dot(N, Lkey), 0.0);
   vec3 Hkey = normalize(Lkey + V);
-  float specSkin = pow(max(dot(N, Hkey), 0.0), 34.0);
-  float specEye  = pow(max(dot(N, Hkey), 0.0), 110.0);
-  float fresnel  = pow(1.0 - max(dot(N, V), 0.0), 2.85);
+  float specSkin = pow(max(dot(N, Hkey), 0.0), 48.0);
+  float fresnel  = pow(1.0 - ndotv, 3.2);
 
-  float rimL = pow(max(dot(N, Lcyan), 0.0), 1.6) * fresnel;
-  float rimR = pow(max(dot(N, Lmag),  0.0), 1.6) * fresnel;
+  float rimL = pow(max(dot(N, Lcyan), 0.0), 1.8) * fresnel;
+  float rimR = pow(max(dot(N, Lmag),  0.0), 1.8) * fresnel;
 
-  // Base cinema photoreal grade — preserves 100% of skin/eye realism while adding live 3D light interaction
-  vec3 col = albedo * (0.86 + diffKey * 0.26);
-  col += vec3(0.88, 0.96, 1.0) * specSkin * 0.18;
-  col += vec3(0.18, 0.92, 1.0) * rimL * (0.55 + uPulse * 0.45);
-  col += vec3(0.96, 0.34, 0.82) * rimR * (0.50 + uSpeaking * 0.45);
+  // True-to-photo color fidelity + gentle real-time 3D shading + colored rim wrap
+  vec3 col = albedo * (0.90 + diffKey * 0.16);
+  col += vec3(0.95, 0.97, 1.0) * specSkin * 0.055;
+  col += vec3(0.16, 0.88, 1.0) * rimL * (0.38 + uPulse * 0.35);
+  col += vec3(0.94, 0.36, 0.80) * rimR * (0.34 + uSpeaking * 0.35);
 
-  // Crisp living corneal catchlight & subtle vocal energy
-  vec3 eyeGlint = mix(vec3(0.45, 0.96, 1.0), vec3(0.98, 0.55, 0.92), uThinking * 0.5 + uSpeaking * 0.4);
-  col += eyeGlint * eyeMask * (1.0 - blink) * (0.14 + specEye * 0.95 + uPulse * 0.25);
-  col += vec3(0.25, 0.96, 0.88) * mouthMask * uPulse * 0.22;
+  // Subtle iris sparkle only when speaking/thinking ? keeps sapphire eyes 100% crisp & lifelike
+  col *= 1.0 + eyeMask * (1.0 - blink) * (0.04 + uPulse * 0.12 + uThinking * 0.08);
 
-  // Shader Mode variations
   if (uShaderMode == 1) {
-    // HOLOGRAM PRO: ultra-fine cinema scanlines + sweeping volumetric refresh beam
-    float scan = 0.92 + 0.08 * sin(fuv.y * 340.0 - uTime * 8.0);
+    float scan = 0.94 + 0.06 * sin(fuv.y * 340.0 - uTime * 7.5);
     float sweep = exp(-pow(fract(fuv.y - uTime * 0.18) - 0.5, 2.0) * 190.0);
-    col = col * scan + vec3(0.22, 0.92, 1.0) * (sweep * 0.28 + fresnel * 0.25);
+    col = col * scan + vec3(0.20, 0.90, 1.0) * (sweep * 0.22 + fresnel * 0.20);
   } else if (uShaderMode == 2) {
-    // LIQUID CHROME: iridescent reflective specular sheen
-    vec3 irid = 0.55 + 0.45 * cos(6.28318 * (vec3(0.0, 0.33, 0.67) + fresnel * 1.4 + uTime * 0.14));
-    col = mix(col, col * irid * 1.45, 0.52) + irid * specSkin * 0.55;
+    vec3 irid = 0.55 + 0.45 * cos(6.28318 * (vec3(0.0, 0.33, 0.67) + fresnel * 1.3 + uTime * 0.14));
+    col = mix(col, col * irid * 1.35, 0.42) + irid * specSkin * 0.45;
   }
 
   fragColor = vec4(col, alpha);
@@ -1615,6 +1612,7 @@ function renderFrame(ms) {
   }
 
   smoothMX += (normMouseX - smoothMX) * 0.08;
+  if (!isDragging) { camYaw *= 0.965; camPitch += (0.02 - camPitch) * 0.035; }
   smoothMY += (normMouseY - smoothMY) * 0.08;
 
   if (isSpeaking && analyser && freqData) {
@@ -1900,7 +1898,7 @@ async function refreshStatus() {
 
   document.getElementById("statusBar").innerHTML =
     "<b>Engine:</b> " + (j.ollama_online ? "<span style='color:#34d399'>ONLINE</span> (" + (sel.value || j.active_model) + ")" : "<span style='color:#f87171'>OFFLINE</span>") +
-    " | <b>v5.1 3D Relief</b> | <b>Memory:</b> " + j.memory_messages +
+    " | <b>v5.2 3D Cinema</b> | <b>Memory:</b> " + j.memory_messages +
     " | <b>Rules:</b> " + j.learned_rules_count;
 }
 
@@ -2005,5 +2003,5 @@ def index():
 
 if __name__ == "__main__":
     init_db()
-    print("[+] M.O.N.D.A.Y. v5.1 (True 3D Relief GPU Engine) starting on http://127.0.0.1:8008")
+    print("[+] M.O.N.D.A.Y. v5.2 (True 3D Relief GPU Engine) starting on http://127.0.0.1:8008")
     app.run(host="127.0.0.1", port=8008, debug=False)
