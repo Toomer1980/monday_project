@@ -608,6 +608,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
   }
   .stage.clean-hud .hud-top, .stage.clean-hud .hud-bottom { opacity: 0.05; transition: opacity 0.25s ease; }
   .stage.clean-hud .hud-top:hover, .stage.clean-hud .hud-bottom:hover { opacity: 1.0; }
+  .stage.clean-hud .hud-top, .stage.clean-hud .hud-bottom { opacity: 0.05; transition: opacity 0.25s ease; }
+  .stage.clean-hud .hud-top:hover, .stage.clean-hud .hud-bottom:hover { opacity: 1.0; }
   canvas { width: 100%; height: 100%; display: block; cursor: grab; }
   canvas:active { cursor: grabbing; }
   .panel {
@@ -696,6 +698,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         <button class="mode-btn toggle-on" id="togSuperpos">SUPERPOS: ON</button>
         <button class="mode-btn toggle-on" id="togEntity">FACE CORE: ON</button>
         <button class="mode-btn toggle-on" id="togBloom">GPU BLOOM: ON</button>
+        <button class="mode-btn" id="togCleanHud" title="Fade controls until hover (Hotkey: H)">CLEAN HUD</button>
         <button class="mode-btn" id="togCleanHud" title="Fade controls until hover (Hotkey: H)">CLEAN HUD</button>
         <button class="mode-btn" id="uploadAvatarBtn" style="border-color:#f472b6;color:#fbcfe8;">LOAD AVATAR</button>
         <button class="mode-btn" id="clearAvatarBtn" style="display:none;">3D SDF BUST</button>
@@ -1721,6 +1724,8 @@ document.getElementById("togMobius").onclick = () => { showMobius = !showMobius;
 document.getElementById("togSuperpos").onclick = () => { showSuperpos = !showSuperpos; syncToggleBtns(); };
 document.getElementById("togEntity").onclick = () => { showEntity = !showEntity; syncToggleBtns(); };
 document.getElementById("togBloom").onclick = () => { showBloom = !showBloom; syncToggleBtns(); };
+document.getElementById("togCleanHud").onclick = () => { stageWrap.classList.toggle("clean-hud"); };
+window.addEventListener("keydown", e => { if (e.key.toLowerCase() === "h" && document.activeElement.tagName !== "INPUT") stageWrap.classList.toggle("clean-hud"); });
 document.getElementById("togCleanHud").onclick = () => { stageWrap.classList.toggle("clean-hud"); };
 window.addEventListener("keydown", e => { if (e.key.toLowerCase() === "h" && document.activeElement.tagName !== "INPUT") stageWrap.classList.toggle("clean-hud"); });
 
