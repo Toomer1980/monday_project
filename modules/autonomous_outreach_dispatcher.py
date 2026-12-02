@@ -1,5 +1,4 @@
 import argparse
-import base64
 import email
 import glob
 import imaplib
@@ -12,7 +11,6 @@ import ssl
 from datetime import datetime, timedelta, timezone
 from email.header import decode_header
 from email.message import EmailMessage
-import requests
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PITCH_DIR = os.path.join(ROOT, "deliverables", "autonomous_pitches")
@@ -24,8 +22,8 @@ RENDER_CATALOG = "https://sovereigncore-gateway.onrender.com/catalog"
 SELF_EMAILS = {"toomer1980@gmail.com"}
 
 
-def load_env_map():
-    env, sources = {}, {}
+def load_env_map() -> dict:
+    env = dict(os.environ)
     for fp in (r"C:\Users\toome\LocalAI_Core\.env", os.path.join(ROOT, ".env")):
         if not os.path.exists(fp):
             continue
@@ -34,91 +32,16 @@ def load_env_map():
             if not line or line.startswith("#") or "=" not in line:
                 continue
             k, v = line.split("=", 1)
-            k, v = k.strip(), v.strip().strip('"').strip("'")
-            if k and v and "xxxx" not in v.lower():
+            k = k.strip()
+            v = v.strip().strip('"').strip("'")
+            if k and v and "xxxx" not in v.lower() and k not in env:
                 env[k] = v
-                sources[k] = fp
-    for k, v in os.environ.items():
-        if k not in env and v:
-            env[k], sources[k] = v, "os.environ"
-    return env, sources
-
-
-def resolve_mail_creds():
-    env, sources = load_env_map()
-    sender = env.get("SMTP_USER") or env.get("GMAIL_USER") or "Toomer1980@gmail.com"
-    for key_name in ("GMAIL_APP_PASSWORD", "SMTP_PASS", "SMTP_PASSWORD", "EMAIL_APP_PASSWORD"):
-        cleaned = re.sub(r"\s+", "", env.get(key_name, ""))
-        if cleaned and "xxxx" not in cleaned.lower():
-            return sender, cleaned, key_name, sources.get(key_name, "unknown")
-    return sender, "", None, None
-
-
-def get_gmail_oauth_token():
-    """Auto-discover and refresh a Google OAuth token with gmail.send/modify/compose scope (HTTPS 443)."""
-    search_roots = [ROOT, r"C:\Users\toome\LocalAI_Core"]
-    for base in search_roots:
-        if not os.path.exists(base):
-            continue
-        for fp in glob.glob(os.path.join(base, "**", "*token*.json"), recursive=True):
-            if "node_modules" in fp.lower():
-                continue
-            try:
-                tok = json.load(open(fp, encoding="utf-8-sig", errors="replace"))
-            except Exception:
-                continue
-            if not isinstance(tok, dict) or not (tok.get("refresh_token") or tok.get("token") or tok.get("access_token")):
-                continue
-            scopes = tok.get("scopes") or tok.get("scope") or []
-            if isinstance(scopes, str):
-                scopes = scopes.split()
-            has_gmail_send = any(
-                s in ("https://www.googleapis.com/auth/gmail.send", "https://www.googleapis.com/auth/gmail.modify", "https://mail.google.com/")
-                for s in scopes
-            )
-            if not has_gmail_send:
-                continue
-            access_token = tok.get("token") or tok.get("access_token")
-            if tok.get("refresh_token") and tok.get("client_id") and tok.get("client_secret"):
-                try:
-                    rr = requests.post(
-                        tok.get("token_uri") or "https://oauth2.googleapis.com/token",
-                        data={
-                            "client_id": tok["client_id"],
-                            "client_secret": tok["client_secret"],
-                            "refresh_token": tok["refresh_token"],
-                            "grant_type": "refresh_token",
-                        },
-                        timeout=15,
-                    )
-                    if rr.status_code == 200 and rr.json().get("access_token"):
-                        access_token = rr.json()["access_token"]
-                        tok["token"] = access_token
-                        with open(fp, "w", encoding="utf-8", newline="\n") as wf:
-                            json.dump(tok, wf, indent=2)
-                except Exception:
-                    pass
-            if access_token:
-                return access_token, fp
-    return None, None
-
-
-def send_via_gmail_api(access_token: str, msg: EmailMessage):
-    raw_b64 = base64.urlsafe_b64encode(msg.as_bytes()).decode("ascii")
-    r = requests.post(
-        "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
-        headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/json"},
-        json={"raw": raw_b64},
-        timeout=20,
-    )
-    if r.status_code not in (200, 201):
-        raise RuntimeError(f"Gmail API HTTP {r.status_code}: {r.text[:180]}")
-    return r.json().get("id", "ok")
+    return env
 
 
 def clean_text(s: str) -> str:
     s = re.sub(r"https://[A-Za-z0-9-]+\.trycloudflare\.com", "https://sovereigncore-gateway.onrender.com", s)
-    return s.replace("\u2014", "--").replace("\u00e2\u20ac\u201d", "--").replace("\u2019", "'").strip()
+    return s.replace("\u2014", "--").replace("â€”", "--").replace("\u2019", "'").strip()
 
 
 def ensure_dispatch_table():
@@ -143,11 +66,13 @@ def ensure_dispatch_table():
 def already_sent_recipients() -> set:
     ensure_dispatch_table()
     with sqlite3.connect(LEARNING_DB) as con:
-        rows = con.execute("SELECT LOWER(recipient) FROM dispatched_pitches WHERE status IN ('SENT','LOGGED')").fetchall()
+        rows = con.execute(
+            "SELECT LOWER(recipient) FROM dispatched_pitches WHERE status IN ('SENT','LOGGED')"
+        ).fetchall()
     return {r[0] for r in rows if r[0]}
 
 
-def record_dispatch(recipient: str, subject: str, source_file: str, priority: str, mode: str, status: str):
+def record_dispatch(recipient: str, subject: str, source_file: str, priority: str, mode: str, status: str, sku_hint: str = ""):
     now = datetime.now(timezone.utc).isoformat()
     with sqlite3.connect(LEARNING_DB) as con:
         con.execute(
@@ -167,11 +92,15 @@ def record_dispatch(recipient: str, subject: str, source_file: str, priority: st
             except Exception:
                 pass
             try:
-                row = con.execute(
-                    "SELECT sku FROM stream_bandit WHERE sku LIKE '%vfx%' OR sku LIKE '%reels%' OR sku LIKE '%agency%' ORDER BY last_score DESC LIMIT 1"
-                ).fetchone()
-                if row and row[0]:
-                    con.execute("UPDATE stream_bandit SET pitches_sent = COALESCE(pitches_sent, 0) + 1 WHERE sku=?", (row[0],))
+                # Increment stream_bandit.pitches_sent for matched SKU or top VFX/agency stream
+                sku_match = sku_hint
+                if not sku_match:
+                    row = con.execute(
+                        "SELECT sku FROM stream_bandit WHERE sku LIKE '%vfx%' OR sku LIKE '%reels%' OR sku LIKE '%agency%' ORDER BY last_score DESC LIMIT 1"
+                    ).fetchone()
+                    sku_match = row[0] if row else None
+                if sku_match:
+                    con.execute("UPDATE stream_bandit SET pitches_sent = COALESCE(pitches_sent, 0) + 1 WHERE sku=?", (sku_match,))
             except Exception:
                 pass
 
@@ -182,13 +111,15 @@ def parse_pitch_file(fp: str):
     m_sub = re.search(r"^SUBJECT:\s*(.+)$", txt, flags=re.M | re.I)
     if not m_to or not m_sub:
         return None
+    to_addr = m_to.group(1).strip()
+    subject = m_sub.group(1).strip()
     body = re.sub(r"^TO:.*\n?", "", txt, count=1, flags=re.I)
     body = re.sub(r"^SUBJECT:.*\n?", "", body, count=1, flags=re.I).strip()
     if "unsubscribe" not in body.lower() and "opt out" not in body.lower():
         body += "\n\n---\nOracle Systems LLC | Oxford, NY | Reply 'STOP' anytime to opt out."
     return {
-        "recipient": m_to.group(1).strip(),
-        "subject": m_sub.group(1).strip(),
+        "recipient": to_addr,
+        "subject": subject,
         "body": body,
         "source_file": os.path.basename(fp),
         "priority": "QUEUED_B2B",
@@ -197,7 +128,8 @@ def parse_pitch_file(fp: str):
 
 def collect_candidates(include_self: bool = False) -> list:
     sent = already_sent_recipients()
-    items, seen = [], set()
+    items = []
+    seen = set()
 
     if os.path.exists(CRM_DB):
         with sqlite3.connect(CRM_DB) as con:
@@ -206,7 +138,9 @@ def collect_candidates(include_self: bool = False) -> list:
             em = (email_addr or "").strip()
             if not em or "@" not in em:
                 continue
-            if (not include_self and em.lower() in SELF_EMAILS) or em.lower() in sent or em.lower() in seen:
+            if not include_self and em.lower() in SELF_EMAILS:
+                continue
+            if em.lower() in sent or em.lower() in seen:
                 continue
             seen.add(em.lower())
             co = (company or "your team").strip()
@@ -234,49 +168,39 @@ def collect_candidates(include_self: bool = False) -> list:
         if not parsed:
             continue
         em_low = parsed["recipient"].lower()
-        if (not include_self and em_low in SELF_EMAILS) or em_low in sent or em_low in seen:
+        if not include_self and em_low in SELF_EMAILS:
+            continue
+        if em_low in sent or em_low in seen:
             continue
         seen.add(em_low)
         items.append(parsed)
+
     return items
 
 
-def open_smtp_connection(sender: str, app_pass: str):
-    ctx = ssl.create_default_context()
-    last_err = ""
-    try:
-        srv = smtplib.SMTP("smtp.gmail.com", 587, timeout=15)
-        srv.ehlo()
-        srv.starttls(context=ctx)
-        srv.ehlo()
-        srv.login(sender, app_pass)
-        return srv, "STARTTLS:587"
-    except Exception as ex587:
-        last_err = f"587({ex587})"
-    try:
-        srv = smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ctx, timeout=15)
-        srv.login(sender, app_pass)
-        return srv, "SSL:465"
-    except Exception as ex465:
-        raise RuntimeError(f"SMTP failed -> {last_err} | 465({ex465})")
-
-
-def build_email_msg(sender: str, item: dict) -> EmailMessage:
+def send_smtp_gmail(sender: str, app_pass: str, item: dict):
     msg = EmailMessage()
     msg["From"] = f"Thomas Toomer II <{sender}>"
     msg["To"] = item["recipient"]
     msg["Subject"] = item["subject"]
     msg["Reply-To"] = sender
     msg.set_content(item["body"])
-    return msg
+    ctx = ssl.create_default_context()
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ctx, timeout=20) as srv:
+        srv.login(sender, app_pass)
+        srv.send_message(msg)
 
 
 def _decode_hdr(val: str) -> str:
     if not val:
         return ""
+    parts = decode_header(val)
     out = []
-    for text, enc in decode_header(val):
-        out.append(text.decode(enc or "utf-8", errors="replace") if isinstance(text, bytes) else str(text))
+    for text, enc in parts:
+        if isinstance(text, bytes):
+            out.append(text.decode(enc or "utf-8", errors="replace"))
+        else:
+            out.append(str(text))
     return "".join(out)
 
 
@@ -330,115 +254,67 @@ def check_imap_replies(sender: str, app_pass: str) -> dict:
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Oracle Systems LLC Throttled B2B Outreach Dispatcher v1.3")
-    ap.add_argument("--limit", type=int, default=5)
-    ap.add_argument("--send", action="store_true")
-    ap.add_argument("--check-replies", action="store_true")
-    ap.add_argument("--test-auth", action="store_true")
-    ap.add_argument("--set-app-password", type=str, default="", help="Save a 16-char Gmail App Password non-interactively")
-    ap.add_argument("--include-self", action="store_true")
+    ap = argparse.ArgumentParser(description="Oracle Systems LLC Throttled B2B Outreach Dispatcher v1.1")
+    ap.add_argument("--limit", type=int, default=5, help="Max emails per run (default 5)")
+    ap.add_argument("--send", action="store_true", help="Dispatch live via Gmail SMTP")
+    ap.add_argument("--check-replies", action="store_true", help="Scan Gmail IMAP inbox for prospect replies")
+    ap.add_argument("--include-self", action="store_true", help="Include internal test address")
     args = ap.parse_args()
 
-    if args.set_app_password:
-        clean_p = re.sub(r"\s+", "", args.set_app_password)
-        for ef in (r"C:\Users\toome\LocalAI_Core\.env", os.path.join(ROOT, ".env")):
-            lines = []
-            if os.path.exists(ef):
-                lines = [ln for ln in open(ef, encoding="utf-8-sig", errors="replace").read().splitlines()
-                         if not re.match(r"^\s*(GMAIL_APP_PASSWORD|SMTP_PASS|SMTP_PASSWORD|EMAIL_APP_PASSWORD)\s*=", ln)]
-            lines.append(f"GMAIL_APP_PASSWORD={clean_p}")
-            os.makedirs(os.path.dirname(ef), exist_ok=True)
-            with open(ef, "w", encoding="utf-8", newline="\n") as wf:
-                wf.write("\n".join(lines) + "\n")
-        print(f"[OK] Saved GMAIL_APP_PASSWORD ({len(clean_p)} chars) to both .env files.")
+    env = load_env_map()
+    sender = env.get("SMTP_USER") or env.get("GMAIL_USER") or "Toomer1980@gmail.com"
+    app_pass = (
+        env.get("GMAIL_APP_PASSWORD")
+        or env.get("SMTP_PASS")
+        or env.get("SMTP_PASSWORD")
+        or env.get("EMAIL_APP_PASSWORD")
+        or ""
+    ).replace(" ", "")
 
-    sender, app_pass, key_name, key_src = resolve_mail_creds()
-    oauth_tok, oauth_fp = get_gmail_oauth_token()
     ensure_dispatch_table()
-
-    if args.test_auth:
-        print(f"[AUTH TEST] Sender={sender} | OAuth443={'YES (' + oauth_fp + ')' if oauth_tok else 'NONE'} | SMTPKey={key_name} ({len(app_pass)} chars)")
-        if oauth_tok:
-            r = requests.get("https://gmail.googleapis.com/gmail/v1/users/me/profile", headers={"Authorization": f"Bearer {oauth_tok}"}, timeout=15)
-            if r.status_code == 200:
-                print(f"[PASS] Gmail HTTPS 443 OAuth verified for {r.json().get('emailAddress')}!")
-                raise SystemExit(0)
-            print(f"[WARN] OAuth profile HTTP {r.status_code}: {r.text[:140]}")
-        if app_pass:
-            try:
-                srv, transport = open_smtp_connection(sender, app_pass)
-                srv.quit()
-                print(f"[PASS] Gmail SMTP ({transport}) verified!")
-                raise SystemExit(0)
-            except Exception as ex:
-                print(f"[FAIL] {ex}")
-        raise SystemExit(1)
 
     if args.check_replies:
         if not app_pass:
-            print("[ERR] Gmail App Password not set for IMAP.")
+            print("[ERR] Cannot scan IMAP replies: SMTP/Gmail App Password not set.")
             return
-        try:
-            rep = check_imap_replies(sender, app_pass)
-            print(f"[IMAP WATCHER] Tracked={rep['tracked_prospects']} | Matched Replies (14d)={rep['matched_replies_14d']}")
-            for r in rep["replies"][:10]:
-                print(f"   - {r['from']} | {r['subject']} ({r['date']})")
-        except Exception as ex:
-            print(f"[IMAP ERR] {ex}")
+        rep = check_imap_replies(sender, app_pass)
+        print(f"[IMAP WATCHER] Tracked={rep['tracked_prospects']} | Matched Replies (14d)={rep['matched_replies_14d']}")
+        for r in rep["replies"][:10]:
+            print(f"   - {r['from']} | {r['subject']} ({r['date']})")
         return
 
     candidates = collect_candidates(include_self=args.include_self)[: max(1, args.limit)]
-    transport_label = "GMAIL_API_HTTPS_443" if oauth_tok else ("SMTP_587_465" if app_pass else "NONE")
+
     print("============================================================")
-    print(" ORACLE SYSTEMS LLC // AUTONOMOUS OUTREACH DISPATCHER v1.3")
-    print(f" Mode       : {'LIVE SEND (' + transport_label + ')' if (args.send and (oauth_tok or app_pass)) else 'DRY-RUN / BUNDLE EXPORT'}")
-    print(f" Sender     : {sender} | Batch Size: {len(candidates)}")
+    print(" ORACLE SYSTEMS LLC // AUTONOMOUS OUTREACH DISPATCHER v1.1")
+    print(f" Mode       : {'LIVE SMTP SEND' if (args.send and app_pass) else 'DRY-RUN / BUNDLE EXPORT'}")
+    print(f" Sender     : {sender} | SMTP App Key: {'CONFIGURED' if app_pass else 'NOT SET'}")
+    print(f" Batch Size : {len(candidates)} prospect(s) queued for this run")
     print("============================================================")
 
     os.makedirs(os.path.dirname(READY_BUNDLE), exist_ok=True)
-    bundle_blocks, sent_ok = [], 0
-    srv, smtp_transport = None, None
-    if args.send and not oauth_tok and app_pass:
-        try:
-            srv, smtp_transport = open_smtp_connection(sender, app_pass)
-            print(f"[OK] Authenticated to Gmail via {smtp_transport}")
-        except Exception as ex:
-            print(f"[AUTH ERROR] {ex}")
+    bundle_blocks = []
+    sent_ok = 0
 
-    try:
-        for idx, item in enumerate(candidates, 1):
-            print(f"  {idx}. [{item['priority']}] {item['recipient']} | {item['subject'][:65]}")
-            bundle_blocks.append(
-                f"=== #{idx} [{item['priority']}] ({item['source_file']}) ===\n"
-                f"TO: {item['recipient']}\nSUBJECT: {item['subject']}\n\n{item['body']}\n"
-            )
-            if args.send and oauth_tok:
-                try:
-                    mid = send_via_gmail_api(oauth_tok, build_email_msg(sender, item))
-                    record_dispatch(item["recipient"], item["subject"], item["source_file"], item["priority"], "GMAIL_API:443", "SENT")
-                    sent_ok += 1
-                    print(f"     -> [SENT] Delivered via HTTPS 443 Gmail API (id={mid})")
-                except Exception as ex:
-                    record_dispatch(item["recipient"], item["subject"], item["source_file"], item["priority"], "GMAIL_API:443", f"ERR:{str(ex)[:60]}")
-                    print(f"     -> [ERR] {ex}")
-            elif srv is not None:
-                try:
-                    srv.send_message(build_email_msg(sender, item))
-                    record_dispatch(item["recipient"], item["subject"], item["source_file"], item["priority"], f"SMTP:{smtp_transport}", "SENT")
-                    sent_ok += 1
-                    print(f"     -> [SENT] Delivered via {smtp_transport}")
-                except Exception as ex:
-                    record_dispatch(item["recipient"], item["subject"], item["source_file"], item["priority"], "SMTP", f"ERR:{str(ex)[:60]}")
-                    print(f"     -> [ERR] {ex}")
-    finally:
-        if srv is not None:
+    for idx, item in enumerate(candidates, 1):
+        print(f"  {idx}. [{item['priority']}] {item['recipient']} | {item['subject'][:65]}")
+        bundle_blocks.append(
+            f"=== #{idx} [{item['priority']}] ({item['source_file']}) ===\n"
+            f"TO: {item['recipient']}\nSUBJECT: {item['subject']}\n\n{item['body']}\n"
+        )
+        if args.send and app_pass:
             try:
-                srv.quit()
-            except Exception:
-                pass
+                send_smtp_gmail(sender, app_pass, item)
+                record_dispatch(item["recipient"], item["subject"], item["source_file"], item["priority"], "SMTP", "SENT")
+                sent_ok += 1
+                print("     -> [SENT] Delivered via smtp.gmail.com")
+            except Exception as ex:
+                record_dispatch(item["recipient"], item["subject"], item["source_file"], item["priority"], "SMTP", f"ERR:{str(ex)[:60]}")
+                print(f"     -> [ERR] {ex}")
 
     with open(READY_BUNDLE, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n\n".join(bundle_blocks))
+
     print(f"\n[OK] Exported ready batch -> {READY_BUNDLE}")
     if args.send:
         print(f"[OK] Live dispatch complete: {sent_ok}/{len(candidates)} sent.")
