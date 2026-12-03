@@ -8,42 +8,37 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CATALOG_PATH = os.path.join(BASE_DIR, "data", "revenue_streams_10_catalog.json")
 B2B_LEADS_PATH = os.path.join(BASE_DIR, "data", "verified_b2b_agency_leads.json")
 DRAFTS_DIR = os.path.join(BASE_DIR, "deliverables", "b2b_drafts")
-EXTRA_ENV_PATHS = [r"C:\Users\toome\LocalAI_Core\.env"]
 
 app = Flask(__name__)
 
 
-def _extract_keys_from_obj(obj):
-    sk_live, rk_live, sk_test = "", "", ""
+def _extract_sk_from_obj(obj):
+    live_hit, test_hit = "", ""
     if isinstance(obj, dict):
         for v in obj.values():
-            a, b, c = _extract_keys_from_obj(v)
-            sk_live = sk_live or a
-            rk_live = rk_live or b
-            sk_test = sk_test or c
+            l, t = _extract_sk_from_obj(v)
+            live_hit = live_hit or l
+            test_hit = test_hit or t
     elif isinstance(obj, list):
         for item in obj:
-            a, b, c = _extract_keys_from_obj(item)
-            sk_live = sk_live or a
-            rk_live = rk_live or b
-            sk_test = sk_test or c
+            l, t = _extract_sk_from_obj(item)
+            live_hit = live_hit or l
+            test_hit = test_hit or t
     elif isinstance(obj, str):
         s = obj.strip().strip('"').strip("'")
         if s.startswith("sk_live_") and len(s) > 20:
-            sk_live = s
-        elif s.startswith("rk_live_") and len(s) > 20:
-            rk_live = s
+            live_hit = s
         elif s.startswith("sk_test_") and len(s) > 20:
-            sk_test = s
-    return sk_live, rk_live, sk_test
+            test_hit = s
+    return live_hit, test_hit
 
 
 def load_stripe_key():
-    # Priority: sk_live_ (full live permissions) -> rk_live_ (restricted live) -> sk_test_
+    # Priority: live key first, then test key, across env vars, .env files, and .stripe_env.json
     candidates = []
     for k in ("STRIPE_SECRET_KEY", "STRIPE_API_KEY", "STRIPE_LIVE_KEY", "STRIPE_LIVE_SECRET_KEY"):
         v = os.environ.get(k, "").strip()
-        if v.startswith(("sk_live_", "rk_live_", "sk_test_")) and len(v) > 20:
+        if v.startswith(("sk_live_", "sk_test_")):
             candidates.append((v, f"env:{k}"))
 
     for rel in (".stripe_env.json", "config/stripe_env.json", "config/stripe.json"):
@@ -51,30 +46,32 @@ def load_stripe_key():
         if os.path.exists(fp):
             try:
                 obj = json.load(open(fp, encoding="utf-8-sig", errors="replace"))
-                a, b, c = _extract_keys_from_obj(obj)
-                if a: candidates.append((a, rel))
-                if b: candidates.append((b, rel))
-                if c: candidates.append((c, rel))
+                l, t = _extract_sk_from_obj(obj)
+                if l:
+                    candidates.append((l, rel))
+                if t:
+                    candidates.append((t, rel))
             except Exception:
                 pass
 
-    env_files = [os.path.join(BASE_DIR, r) for r in (".env", "(2).env", "env.txt")] + EXTRA_ENV_PATHS
-    for fp in env_files:
+    for rel in (".env", "(2).env", "env.txt"):
+        fp = os.path.join(BASE_DIR, rel)
         if os.path.exists(fp):
-            label = os.path.relpath(fp, BASE_DIR) if fp.startswith(BASE_DIR) else fp
             for ln in open(fp, encoding="utf-8-sig", errors="replace").read().splitlines():
                 ln = ln.strip()
                 if not ln or ln.startswith("#") or "=" not in ln:
                     continue
                 _, v = ln.split("=", 1)
                 v = v.strip().strip('"').strip("'")
-                if v.startswith(("sk_live_", "rk_live_", "sk_test_")) and len(v) > 20:
-                    candidates.append((v, label))
+                if v.startswith(("sk_live_", "sk_test_")) and len(v) > 20:
+                    candidates.append((v, rel))
 
-    for prefix, mode in (("sk_live_", "LIVE"), ("rk_live_", "LIVE"), ("sk_test_", "TEST")):
-        for val, src in candidates:
-            if val.startswith(prefix):
-                return val, mode, src
+    for val, src in candidates:
+        if val.startswith("sk_live_"):
+            return val, "LIVE", src
+    for val, src in candidates:
+        if val.startswith("sk_test_"):
+            return val, "TEST", src
     return "", "UNCONFIGURED", "none"
 
 
@@ -102,14 +99,12 @@ def favicon():
 @app.route("/api/streams/status")
 def api_status():
     cat = load_catalog()
-    val, mode, src = load_stripe_key()
-    key_prefix = val[:7] if val else "none"
+    _, mode, src = load_stripe_key()
     return jsonify({
         "org": cat.get("org"),
         "port": 8010,
         "streams_count": len(cat.get("streams") or []),
         "stripe_key_mode": mode,
-        "stripe_key_prefix": key_prefix,
         "stripe_key_source": src,
         "public_url": get_public_base_url(),
         "ts_utc": datetime.now(timezone.utc).isoformat(),
@@ -131,9 +126,9 @@ def api_checkout():
     if not item:
         return jsonify({"ok": False, "error": f"Unknown SKU: {sku}"}), 404
 
-    sk, mode, src = load_stripe_key()
+    sk, mode, _ = load_stripe_key()
     if not sk:
-        return jsonify({"ok": False, "error": "No Stripe key found"}), 400
+        return jsonify({"ok": False, "error": "No Stripe key found in env, .env, or .stripe_env.json"}), 400
 
     try:
         import stripe
@@ -161,7 +156,6 @@ def api_checkout():
         return jsonify({
             "ok": True,
             "mode": mode,
-            "source": src,
             "checkout_url": sess.url,
             "session_id": sess.id,
             "sku": sku,
