@@ -58,7 +58,7 @@ def fetch_real_stripe_ledger():
         import stripe
         stripe.api_key = sk
         try:
-            bal = stripe.Balance.retrieve().to_dict().to_dict().to_dict()
+            bal = stripe.Balance.retrieve().to_dict().to_dict().to_dict().to_dict()
             avail = sum(x.get("amount", 0) for x in bal.get("available", []) if x.get("currency") == "usd")
             pend = sum(x.get("amount", 0) for x in bal.get("pending", []) if x.get("currency") == "usd")
             res["available_usd"] = round(avail / 100.0, 2)
@@ -66,7 +66,7 @@ def fetch_real_stripe_ledger():
         except Exception as bex:
             res["balance_note"] = str(bex)[:160]
 
-        sessions = stripe.checkout.Session.list(limit=25).to_dict().to_dict().to_dict()
+        sessions = stripe.checkout.Session.list(limit=25).to_dict().to_dict().to_dict().to_dict()
         paid = [s for s in sessions.get("data", []) if s.get("payment_status") == "paid"]
         res["recent_paid_sessions_count"] = len(paid)
         res["recent_paid_gross_usd"] = round(sum((s.get("amount_total") or 0) for s in paid) / 100.0, 2)
