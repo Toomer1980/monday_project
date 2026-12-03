@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from flask import Flask, Response, jsonify, request
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CATALOG_PATH = os.path.join(BASE_DIR, "data", "revenue_streams_10_catalog.json")
+CATALOG_PATH = os.path.join(BASE_DIR, "data", "master_corporate_catalog.json")
 B2B_LEADS_PATH = os.path.join(BASE_DIR, "data", "verified_b2b_agency_leads.json")
 DRAFTS_DIR = os.path.join(BASE_DIR, "deliverables", "b2b_drafts")
 EXTRA_ENV_PATHS = [r"C:\Users\toome\LocalAI_Core\.env"]
