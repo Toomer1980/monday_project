@@ -27,6 +27,11 @@ DEFAULT_CATALOG = {
     ],
 }
 
+import sys
+if os.path.dirname(os.path.dirname(os.path.abspath(__file__))) not in sys.path:
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from modules.sovereign_env import get_stripe_secret_key as _env_stripe_key, get_public_domain as _env_public_domain
+
 app = Flask(__name__)
 
 
@@ -63,6 +68,9 @@ def _extract_keys_from_obj(obj):
 
 
 def load_stripe_key():
+    k, m, s = _env_stripe_key()
+    if k:
+        return k, m, s
     candidates = []
     for k in ("STRIPE_SECRET_KEY", "STRIPE_API_KEY", "STRIPE_LIVE_KEY", "STRIPE_LIVE_SECRET_KEY"):
         v = os.environ.get(k, "").strip()
@@ -105,6 +113,9 @@ def load_stripe_key():
 
 
 def get_public_base_url() -> str:
+    return _env_public_domain()
+
+def _legacy_public_base_url() -> str:
     url_re = re.compile(r"^https?://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?::\d+)?(?:/[^\s]*)?$")
     for rel in ("CURRENT_STORE_URL.txt", "config/public_url.txt"):
         fp = os.path.join(BASE_DIR, rel)
