@@ -140,7 +140,7 @@ def api_checkout():
         stripe.api_key = sk
         price_data = {
             "currency": "usd",
-            "product_data": {"tax_code": item.get("tax_code", "txcd_10000000"), "name": item["name"], "description": item["desc"]},
+            "product_data": {"name": item["name"], "description": item["desc"]},
             "unit_amount": int(item["price_cents"]),
         }
         if item.get("mode") == "subscription" and item.get("interval"):
@@ -152,7 +152,6 @@ def api_checkout():
             "mode": item.get("mode", "payment"),
             "success_url": f"{base_url}/catalog?paid=1&sku={sku}&session_id={{CHECKOUT_SESSION_ID}}",
             "cancel_url": f"{base_url}/catalog?canceled=1&sku={sku}",
-            "managed_payments": {"enabled": False},
             "metadata": {"sku": sku, "org": "Oracle Systems LLC"},
         }
         if email and "@" in email:
