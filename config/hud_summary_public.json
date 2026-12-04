@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-04T23:49:28.272926+00:00",
+  "updated_utc": "2026-12-04T23:56:32.313399+00:00",
   "crm_pipeline": {
     "ARCHIVED_SANDBOX": 1,
     "CONTACTED": 37,
@@ -21,10 +21,66 @@
     "voice_hud": 12
   },
   "paper_arb_summary": {
-    "scans": 2,
+    "scans": 3,
     "trades_count": 2,
     "gross_pnl_usd": 7.58,
     "net_pnl_usd": 2.58,
     "pro_hurdle_bps": 25
+  },
+  "youtube_metrics": {
+    "video_count": 25,
+    "tracked_views": 604,
+    "tracked_likes": 28,
+    "subscribers": 10,
+    "top_video": {
+      "id": "kBpD-10RNaQ",
+      "title": "#Shorts 4D PORTAL OPEN | Sudden Windfall - Watch Before This Shift Locks",
+      "views": 183
+    },
+    "buckets": {
+      "codex_drops": {
+        "videos": 1,
+        "views": 72
+      },
+      "vault_4d": {
+        "videos": 5,
+        "views": 1
+      },
+      "tarot_shorts": {
+        "videos": 16,
+        "views": 195
+      },
+      "other": {
+        "videos": 3,
+        "views": 336
+      }
+    }
+  },
+  "quant_backtest": {
+    "trades_analyzed": 2,
+    "avg_spread_bps": 37.9,
+    "best_corridor": "Kraken->Coinbase",
+    "fee_tier_sensitivity": {
+      "10_bps": {
+        "net_pnl_usd": 5.58,
+        "win_rate_pct": 100.0,
+        "profitable_trades": 2
+      },
+      "25_bps": {
+        "net_pnl_usd": 2.58,
+        "win_rate_pct": 100.0,
+        "profitable_trades": 2
+      },
+      "35_bps": {
+        "net_pnl_usd": 0.58,
+        "win_rate_pct": 50.0,
+        "profitable_trades": 1
+      },
+      "50_bps": {
+        "net_pnl_usd": -2.42,
+        "win_rate_pct": 0.0,
+        "profitable_trades": 0
+      }
+    }
   }
 }
