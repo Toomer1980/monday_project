@@ -313,7 +313,7 @@ def web_catalog():
           <button onclick="buy('{s['sku']}')">Launch Stripe Checkout</button>
         </div>""")
     html = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8" />
-<title>Oracle Systems LLC // 10-Stream SaaS & Revenue Hub</title>
+<title>Oracle Systems LLC // Sovereign Storefront (LIVE)</title>
 <style>
   body {{ background:#030712; color:#e2f1ff; font-family:Consolas,'Segoe UI',sans-serif; margin:0; padding:28px; }}
   .top {{ max-width:1180px; margin:0 auto 24px; display:flex; justify-content:space-between; align-items:center; background:#0b1324; border:1px solid #1e3a5f; padding:16px 22px; border-radius:12px; flex-wrap:wrap; gap:12px; }}
@@ -332,7 +332,8 @@ def web_catalog():
     <div><b style="color:#34d399;font-size:16px;">ORACLE SYSTEMS LLC // 10-STREAM REVENUE HUB</b> <span style="margin-left:10px;color:{badge_color};font-size:12px;font-weight:bold;">[STRIPE {mode}]</span></div>
     <div><input id="custEmail" placeholder="Customer email" value="Toomer1980@gmail.com" /></div>
   </div>
-  <div id="msg"></div><div class="grid">{''.join(cards)}</div>
+  <div id="msg"></div>
+<div id="skuFilterBar" style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px 0;align-items:center;"><input id="skuSearch" type="text" placeholder="Search SKUs, Codex drops, SaaS, merch..." style="flex:1;min-width:220px;padding:10px 12px;border-radius:8px;border:1px solid #1e3a5f;background:#071426;color:#e2f1ff;" oninput="filterCards()" /><button type="button" onclick="setCat('')" style="padding:9px 12px;border-radius:8px;border:1px solid #34d399;background:#064e3b;color:#fff;cursor:pointer;">All</button><button type="button" onclick="setCat('codex')" style="padding:9px 12px;border-radius:8px;border:1px solid #38bdf8;background:#0c2d48;color:#fff;cursor:pointer;">Codex Drops</button><button type="button" onclick="setCat('core')" style="padding:9px 12px;border-radius:8px;border:1px solid #38bdf8;background:#0c2d48;color:#fff;cursor:pointer;">Core 4D</button><button type="button" onclick="setCat('merch')" style="padding:9px 12px;border-radius:8px;border:1px solid #38bdf8;background:#0c2d48;color:#fff;cursor:pointer;">Merch</button><button type="button" onclick="setCat('saas')" style="padding:9px 12px;border-radius:8px;border:1px solid #38bdf8;background:#0c2d48;color:#fff;cursor:pointer;">SaaS / B2B</button></div><script>let _activeCat="";function setCat(c){_activeCat=c;filterCards();}function filterCards(){const q=(document.getElementById("skuSearch").value||"").toLowerCase();document.querySelectorAll(".card").forEach(el=>{const t=el.innerText.toLowerCase();const okQ=!q||t.includes(q);const okC=!_activeCat||t.includes(_activeCat);el.style.display=(okQ&&okC)?"":"none";});}</script><div class="grid">{''.join(cards)}</div>
 <script>
 async function buy(sku) {{
   const el = document.getElementById('msg');
