@@ -207,7 +207,8 @@ def repair_content_vault():
     return {"valid_mp4s": len(valid), "quarantined_0mb": quarantined_corrupt, "thumbnails_ready": len(thumbs)}
 
 
-def wake_render():
+def subprocess.run([sys.executable, os.path.join(ROOT, "modules", "stripe_order_fulfiller_443.py")], cwd=ROOT, creationflags=CREATE_NO_WINDOW, timeout=35)
+        wake_render():
     for path in ("/api/streams/status", "/catalog"):
         url = RENDER_BASE + path
         try:
@@ -235,7 +236,7 @@ def check_live_youtube_channel():
             client_secret=td.get("client_secret"),
             scopes=td.get("scopes"),
         )
-        if not creds.valid and creds.refresh_token:
+        if creds.refresh_token:
             creds.refresh(Request())
         r = requests.get(
             "https://www.googleapis.com/youtube/v3/channels",
