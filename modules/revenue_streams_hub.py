@@ -141,15 +141,6 @@ def favicon():
 @app.route("/health")
 def api_health():
     cat = load_catalog()
-    paper_arb = pub_sum.get("paper_arb_summary") or {"scans": 0, "trades_count": 0, "net_pnl_usd": 0.0, "pro_hurdle_bps": 25}
-    _pfp = os.path.join(BASE_DIR, "data", "quant_paper_ledger.json")
-    if os.path.exists(_pfp):
-        try:
-            _pl = json.load(open(_pfp, encoding="utf-8-sig"))
-            paper_arb = {"scans": _pl.get("scans", 0), "trades_count": _pl.get("trades_count", 0), "net_pnl_usd": _pl.get("net_pnl_usd", 0.0), "pro_hurdle_bps": _pl.get("pro_hurdle_bps", 25)}
-        except Exception:
-            pass
-
     return jsonify({
         "ok": True,
         "status": "HEALTHY",
@@ -389,6 +380,15 @@ def api_hud_live():
         quant = scan_spreads()
     except Exception:
         quant = pub_sum.get("quant_spreads") or {}
+
+    paper_arb = pub_sum.get("paper_arb_summary") or {"scans": 0, "trades_count": 0, "net_pnl_usd": 0.0, "pro_hurdle_bps": 25}
+    _pfp = os.path.join(BASE_DIR, "data", "quant_paper_ledger.json")
+    if os.path.exists(_pfp):
+        try:
+            _pl = json.load(open(_pfp, encoding="utf-8-sig"))
+            paper_arb = {"scans": _pl.get("scans", 0), "trades_count": _pl.get("trades_count", 0), "net_pnl_usd": _pl.get("net_pnl_usd", 0.0), "pro_hurdle_bps": _pl.get("pro_hurdle_bps", 25)}
+        except Exception:
+            pass
 
     return jsonify({
         "ok": True,

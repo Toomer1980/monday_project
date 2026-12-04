@@ -129,7 +129,7 @@ def main():
             now_iso = datetime.now(timezone.utc).isoformat()
             with sqlite3.connect(CRM_DB) as con:
                 con.execute("UPDATE prospects SET stage='REPLIED', updated_utc=? WHERE id=?", (now_iso, pid))
-            alert = MIMEText(f"NEW B2B REPLY FROM {company} <{em}>\nSubject: {subj}\nSnippet: {snip}\n\nAI Draft Saved: {draft_fp}\nAuto-Sample Reel: {sample_path or "N/A"}\n\n{ai_out}", "plain", "utf-8")
+            alert = MIMEText(f"NEW B2B REPLY FROM {company} <{em}>\nSubject: {subj}\nSnippet: {snip}\n\nAI Draft Saved: {draft_fp}\nAuto-Sample Reel: {sample_path or 'N/A'}\n\n{ai_out}", "plain", "utf-8")
             alert["To"] = OWNER_EMAIL
             alert["Subject"] = f"[HOT B2B REPLY] {company} - AI Closing Draft Ready"
             requests.post(
