@@ -1,9 +1,9 @@
 {
-  "updated_utc": "2026-12-04T21:34:04.842159+00:00",
+  "updated_utc": "2026-12-04T21:38:43.207211+00:00",
   "crm_pipeline": {
     "ARCHIVED_SANDBOX": 1,
     "CONTACTED": 37,
-    "QUEUED_B2B": 7,
+    "QUEUED_B2B": 19,
     "REPLIED": 1
   },
   "next_codex_drop": {
