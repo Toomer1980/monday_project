@@ -6,6 +6,7 @@ from flask import Flask, Response, jsonify, request
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CATALOG_PATH = os.path.join(BASE_DIR, "data", "master_corporate_catalog.json")
+PUBLIC_CATALOG_PATH = os.path.join(BASE_DIR, "config", "master_catalog_public.json")
 B2B_LEADS_PATH = os.path.join(BASE_DIR, "data", "verified_b2b_agency_leads.json")
 DRAFTS_DIR = os.path.join(BASE_DIR, "deliverables", "b2b_drafts")
 EXTRA_ENV_PATHS = [r"C:\Users\toome\LocalAI_Core\.env"]
@@ -36,13 +37,14 @@ app = Flask(__name__)
 
 
 def load_catalog() -> dict:
-    try:
-        if os.path.exists(CATALOG_PATH) and os.path.getsize(CATALOG_PATH) > 20:
-            data = json.load(open(CATALOG_PATH, encoding="utf-8-sig"))
-            if isinstance(data, dict) and data.get("streams"):
-                return data
-    except Exception:
-        pass
+    for path in (CATALOG_PATH, PUBLIC_CATALOG_PATH):
+        try:
+            if os.path.exists(path) and os.path.getsize(path) > 20:
+                data = json.load(open(path, encoding="utf-8-sig"))
+                if isinstance(data, dict) and data.get("streams"):
+                    return data
+        except Exception:
+            pass
     os.makedirs(os.path.dirname(CATALOG_PATH), exist_ok=True)
     with open(CATALOG_PATH, "w", encoding="utf-8", newline="\n") as f:
         json.dump(DEFAULT_CATALOG, f, indent=2)
@@ -133,6 +135,19 @@ def _legacy_public_base_url() -> str:
 def favicon():
     svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#030712"/><circle cx="32" cy="32" r="20" fill="none" stroke="#34d399" stroke-width="5"/></svg>'
     return Response(svg, mimetype="image/svg+xml")
+
+
+@app.route("/api/health")
+@app.route("/health")
+def api_health():
+    cat = load_catalog()
+    return jsonify({
+        "ok": True,
+        "status": "HEALTHY",
+        "org": cat.get("org", "Oracle Systems LLC"),
+        "streams_count": len(cat.get("streams") or []),
+        "ts_utc": datetime.now(timezone.utc).isoformat(),
+    })
 
 
 @app.route("/api/streams/status")
