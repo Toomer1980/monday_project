@@ -47,11 +47,21 @@ os.makedirs(os.path.dirname(OUT_JSON), exist_ok=True)
 json.dump(hud, open(OUT_JSON, "w", encoding="utf-8", newline="\n"), indent=2)
 
 # Write PII-free summary for Render 24/7 HUD display
+paper_fp = os.path.join(ROOT, "data", "quant_paper_ledger.json")
+paper_raw = json.load(open(paper_fp, encoding="utf-8-sig")) if os.path.exists(paper_fp) else {}
+paper_sum = {
+    "scans": paper_raw.get("scans", 0),
+    "trades_count": paper_raw.get("trades_count", 0),
+    "gross_pnl_usd": paper_raw.get("gross_pnl_usd", 0.0),
+    "net_pnl_usd": paper_raw.get("net_pnl_usd", 0.0),
+    "pro_hurdle_bps": paper_raw.get("pro_hurdle_bps", 25),
+}
 pub_payload = {
     "updated_utc": hud["ts_utc"],
     "crm_pipeline": crm_counts,
     "next_codex_drop": hud["next_codex_drop"],
     "assimilated_domains": hud["assimilated_domains"],
+    "paper_arb_summary": paper_sum,
 }
 json.dump(pub_payload, open(PUB_SUMMARY, "w", encoding="utf-8", newline="\n"), indent=2)
 

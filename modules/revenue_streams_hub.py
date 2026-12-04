@@ -141,6 +141,15 @@ def favicon():
 @app.route("/health")
 def api_health():
     cat = load_catalog()
+    paper_arb = pub_sum.get("paper_arb_summary") or {"scans": 0, "trades_count": 0, "net_pnl_usd": 0.0, "pro_hurdle_bps": 25}
+    _pfp = os.path.join(BASE_DIR, "data", "quant_paper_ledger.json")
+    if os.path.exists(_pfp):
+        try:
+            _pl = json.load(open(_pfp, encoding="utf-8-sig"))
+            paper_arb = {"scans": _pl.get("scans", 0), "trades_count": _pl.get("trades_count", 0), "net_pnl_usd": _pl.get("net_pnl_usd", 0.0), "pro_hurdle_bps": _pl.get("pro_hurdle_bps", 25)}
+        except Exception:
+            pass
+
     return jsonify({
         "ok": True,
         "status": "HEALTHY",
@@ -297,6 +306,7 @@ th{color:#7dd3fc;font-size:11px;text-transform:uppercase}
   <div class="card"><div class="k">Unified Storefront Catalog</div><div id="skuVal" class="v">116 SKUs</div><div id="phaseSub" class="sub">Phases 1-4: 100% Operational</div></div>
   <div class="card"><div class="k">B2B Agency Pipeline</div><div id="crmVal" class="v">46 Total</div><div id="crmSub" class="sub">Loading CRM counts...</div></div>
   <div class="card"><div class="k">Next Scheduled Codex Drop</div><div id="cdxVal" class="v">CDX-002</div><div id="cdxSub" class="sub">2026-12-05 | $29 | Cap 233 | 09:05 AM</div></div>
+  <div class="card"><div class="k">Quant Arb Paper Sim ($1k/Leg)</div><div id="arbVal" class="v">$0.00</div><div id="arbSub" class="sub">Fee-netted (25 bps hurdle) | 0 trades</div></div>
 </div>
 <div class="card" style="margin-bottom:16px">
   <div class="k">Live Multi-Exchange Crypto Quant Spread Telemetry (Kraken / Coinbase / Binance.US)</div>
@@ -327,6 +337,9 @@ async function refreshHud(){
     const nx = d.next_codex_drop || {};
     document.getElementById("cdxVal").textContent = nx.sku || "CDX-002";
     document.getElementById("cdxSub").textContent = (nx.date||"2026-12-05") + " | $" + (nx.price_usd||29) + " | Cap " + (nx.cap||233) + " | Auto " + (nx.auto_time||"09:05 AM");
+    const pa = d.paper_arb || {};
+    document.getElementById("arbVal").textContent = "$" + (pa.net_pnl_usd || 0).toFixed(2);
+    document.getElementById("arbSub").textContent = "Trades: " + (pa.trades_count || 0) + " | Scans: " + (pa.scans || 0) + " | Hurdle: " + (pa.pro_hurdle_bps || 25) + " bps";
     const qa = (d.quant_spreads && d.quant_spreads.assets) ? d.quant_spreads.assets : {};
     const qRows = Object.keys(qa).map(sym=>{
       const x = qa[sym];
@@ -389,6 +402,7 @@ def api_hud_live():
         "crm_pipeline": pub_sum.get("crm_pipeline") or {},
         "next_codex_drop": pub_sum.get("next_codex_drop") or {"sku": "CDX-002", "date": "2026-12-05", "price_usd": 29, "cap": 233, "auto_time": "09:05 AM"},
         "quant_spreads": quant,
+        "paper_arb": paper_arb,
     })
 
 

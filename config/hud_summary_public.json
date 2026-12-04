@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-04T21:38:43.207211+00:00",
+  "updated_utc": "2026-12-04T21:46:06.990507+00:00",
   "crm_pipeline": {
     "ARCHIVED_SANDBOX": 1,
     "CONTACTED": 37,
@@ -19,5 +19,12 @@
     "revenue_crm": 16,
     "infra_ops": 140,
     "voice_hud": 12
+  },
+  "paper_arb_summary": {
+    "scans": 1,
+    "trades_count": 1,
+    "gross_pnl_usd": 4.92,
+    "net_pnl_usd": 2.42,
+    "pro_hurdle_bps": 25
   }
 }

@@ -117,11 +117,19 @@ def main():
             f"TO: {em}\nSUBJECT: Re: {subj}\nGENERATED_BY: {model}\n\n{ai_out}\n"
         )
 
+        sample_path = ""
+        if "HOT_SAMPLE_REQUEST" in ai_out.upper():
+            try:
+                import subprocess, sys
+                subprocess.run([sys.executable, os.path.join(ROOT, "modules", "render_agency_sample.py"), company], cwd=ROOT, timeout=60)
+                sample_path = os.path.join(ROOT, "deliverables", "agency_samples", f"Sample_{safe_co}_1080p.mp4")
+            except Exception:
+                pass
         if not is_ooo:
             now_iso = datetime.now(timezone.utc).isoformat()
             with sqlite3.connect(CRM_DB) as con:
                 con.execute("UPDATE prospects SET stage='REPLIED', updated_utc=? WHERE id=?", (now_iso, pid))
-            alert = MIMEText(f"NEW B2B REPLY FROM {company} <{em}>\nSubject: {subj}\nSnippet: {snip}\n\nAI Draft Saved: {draft_fp}\n\n{ai_out}", "plain", "utf-8")
+            alert = MIMEText(f"NEW B2B REPLY FROM {company} <{em}>\nSubject: {subj}\nSnippet: {snip}\n\nAI Draft Saved: {draft_fp}\nAuto-Sample Reel: {sample_path or "N/A"}\n\n{ai_out}", "plain", "utf-8")
             alert["To"] = OWNER_EMAIL
             alert["Subject"] = f"[HOT B2B REPLY] {company} - AI Closing Draft Ready"
             requests.post(
