@@ -474,6 +474,11 @@ def api_stripe_webhook():
 SKU_FILTER_BAR_HTML = r"""<div id="skuFilterBar" style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px 0;align-items:center;"><input id="skuSearch" type="text" placeholder="Search 116 SKUs: Codex drops, 4D stack, SaaS, merch..." style="flex:1;min-width:220px;padding:10px 12px;border-radius:8px;border:1px solid #1e3a5f;background:#071426;color:#e2f1ff;" oninput="filterCards()" /><button type="button" onclick="setCat('')" style="padding:9px 12px;border-radius:8px;border:1px solid #34d399;background:#064e3b;color:#fff;cursor:pointer;">All (116)</button><button type="button" onclick="setCat('codex')" style="padding:9px 12px;border-radius:8px;border:1px solid #38bdf8;background:#0c2d48;color:#fff;cursor:pointer;">Codex Drops</button><button type="button" onclick="setCat('4d|vault|aura|blueprint|pro_node')" style="padding:9px 12px;border-radius:8px;border:1px solid #38bdf8;background:#0c2d48;color:#fff;cursor:pointer;">Core 4D</button><button type="button" onclick="setCat('merch|collector')" style="padding:9px 12px;border-radius:8px;border:1px solid #38bdf8;background:#0c2d48;color:#fff;cursor:pointer;">Merch</button><button type="button" onclick="setCat('oracle stream|month|saas|b2b')" style="padding:9px 12px;border-radius:8px;border:1px solid #38bdf8;background:#0c2d48;color:#fff;cursor:pointer;">SaaS / B2B</button></div><script>let _activeCat="";function setCat(c){_activeCat=c;filterCards();}function filterCards(){const q=(document.getElementById("skuSearch").value||"").toLowerCase();const parts=_activeCat?_activeCat.split("|"):[];document.querySelectorAll(".card").forEach(el=>{const t=el.innerText.toLowerCase();const okQ=!q||t.includes(q);const okC=!parts.length||parts.some(k=>t.includes(k));el.style.display=(okQ&&okC)?"":"none";});}</script>"""
 # === END FILTER BAR ===
 
+
+# === 1-CLICK SKU/CATEGORY DEEPLINK ROUTER ===
+URL_DEEPLINK_JS = r"""<script>window.addEventListener("DOMContentLoaded",function(){const p=new URLSearchParams(window.location.search);const sku=p.get("sku");const cat=p.get("cat");const inp=document.getElementById("skuSearch");if(sku&&inp){inp.value=sku;if(typeof filterCards==="function")filterCards();}else if(cat&&typeof setCat==="function"){setCat(cat);}});</script>"""
+# === END DEEPLINK ROUTER ===
+
 @app.route("/")
 @app.route("/catalog")
 def web_catalog():
@@ -531,6 +536,8 @@ async function buy(sku) {{
         html = html.replace('<div id="msg"></div>', f'<div id="msg" style="background:#064e3b;border:1px solid #34d399;padding:14px;border-radius:8px;margin-bottom:16px;font-weight:bold;">{paid_msg}</div>', 1)
     if 'id="skuFilterBar"' not in html and '<div id="msg"></div>' in html:
         html = html.replace('<div id="msg"></div>', '<div id="msg"></div>\n' + SKU_FILTER_BAR_HTML, 1)
+    if "URLSearchParams" not in html and "</body>" in html:
+        html = html.replace("</body>", URL_DEEPLINK_JS + "</body>", 1)
     return Response(html, mimetype="text/html")
 
 

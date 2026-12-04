@@ -142,3 +142,9 @@ data/*.json
 data/*.csv
 
 data/monday_holo_avatar.png
+
+# Phase 9 Hygiene
+data/*.lock
+tmp_*.py
+deliverables/agency_samples/*.mp4
+deliverables/tarot_shorts/*.mp4

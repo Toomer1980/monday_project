@@ -159,7 +159,7 @@ def main():
                     f"{drop['line']}\n\n"
                     f"{drop['sku']} [{drop['code']}] - {drop['layer']} is LIVE now ({drop['price']}, strictly capped at {drop['cap']} units).\n\n"
                     "Claim directly via 24/7 Live Stripe Checkout:\n"
-                    "https://sovereigncore-gateway.onrender.com/catalog\n\n"
+                    f"https://sovereigncore-gateway.onrender.com/catalog?sku={drop['sku']}\n\n"
                     "Fibonacci-Mobius Series by Oracle Systems LLC.\n#Shorts #CodexDrop #OracleSystems #SovereignCore #4D"
                 ),
                 "tags": ["Shorts", "CodexDrop", "OracleSystems", "4D", "SovereignCore", drop["sku"]],
