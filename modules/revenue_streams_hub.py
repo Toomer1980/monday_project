@@ -267,6 +267,136 @@ def _verify_paid_return() -> str:
     return ""
 
 
+
+HUD_PAGE_HTML = r"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oracle Systems LLC // Executive Command HUD</title>
+<style>
+body{margin:0;background:#030916;color:#e2f1ff;font-family:Segoe UI,system-ui,sans-serif;padding:20px}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #16324f;padding-bottom:14px;margin-bottom:18px}
+.pill{background:#064e3b;border:1px solid #34d399;color:#d1fae5;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700}
+.btn{background:#0c2d48;border:1px solid #38bdf8;color:#e2f1ff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:18px}
+.card{background:#071426;border:1px solid #16324f;border-radius:12px;padding:16px}
+.k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#7dd3fc;margin-bottom:6px}
+.v{font-size:26px;font-weight:800;color:#34d399}
+.sub{font-size:12px;color:#94a3b8;margin-top:6px;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #12263f}
+th{color:#7dd3fc;font-size:11px;text-transform:uppercase}
+.sig-arb{color:#fbbf24;font-weight:700}.sig-ok{color:#34d399;font-weight:700}
+</style></head><body><div class="wrap">
+<div class="top">
+  <div><h2 style="margin:0;color:#38bdf8">ORACLE SYSTEMS LLC // EXECUTIVE COMMAND HUD</h2>
+  <div id="ts" class="sub">Loading live telemetry...</div></div>
+  <div style="display:flex;gap:10px;align-items:center"><span id="modePill" class="pill">STRIPE LIVE</span><a class="btn" href="/catalog">Open Storefront</a></div>
+</div>
+<div class="grid">
+  <div class="card"><div class="k">Live Revenue (Recent Stripe)</div><div id="revVal" class="v">$0.00</div><div id="revSub" class="sub">Checking Stripe API...</div></div>
+  <div class="card"><div class="k">Unified Storefront Catalog</div><div id="skuVal" class="v">116 SKUs</div><div id="phaseSub" class="sub">Phases 1-4: 100% Operational</div></div>
+  <div class="card"><div class="k">B2B Agency Pipeline</div><div id="crmVal" class="v">46 Total</div><div id="crmSub" class="sub">Loading CRM counts...</div></div>
+  <div class="card"><div class="k">Next Scheduled Codex Drop</div><div id="cdxVal" class="v">CDX-002</div><div id="cdxSub" class="sub">2026-12-05 | $29 | Cap 233 | 09:05 AM</div></div>
+</div>
+<div class="card" style="margin-bottom:16px">
+  <div class="k">Live Multi-Exchange Crypto Quant Spread Telemetry (Kraken / Coinbase / Binance.US)</div>
+  <table><thead><tr><th>Asset</th><th>Best Buy</th><th>Best Sell</th><th>Spread %</th><th>BPS</th><th>Status</th></tr></thead>
+  <tbody id="qBody"><tr><td colspan="6">Scanning exchanges...</td></tr></tbody></table>
+</div>
+<div class="card">
+  <div class="k">Recent Verified Paid Stripe Orders</div>
+  <table><thead><tr><th>Session ID</th><th>SKU</th><th>Amount (USD)</th></tr></thead>
+  <tbody id="oBody"><tr><td colspan="3">Loading orders...</td></tr></tbody></table>
+</div>
+</div>
+<script>
+async function refreshHud(){
+  try{
+    const r = await fetch("/api/hud/live");
+    const d = await r.json();
+    document.getElementById("ts").textContent = "Updated UTC: " + d.ts_utc + " (auto-refreshes every 30s)";
+    document.getElementById("modePill").textContent = "STRIPE " + (d.stripe_mode || "LIVE");
+    document.getElementById("skuVal").textContent = (d.storefront_skus || 116) + " SKUs";
+    const totalUsd = (d.stripe_paid_usd || 0).toFixed(2);
+    document.getElementById("revVal").textContent = "$" + totalUsd;
+    document.getElementById("revSub").textContent = "Paid Orders (last 20 sessions): " + (d.stripe_paid_count || 0);
+    const c = d.crm_pipeline || {};
+    const tot = Object.values(c).reduce((a,b)=>a+(+b||0), 0);
+    document.getElementById("crmVal").textContent = tot + " Agencies";
+    document.getElementById("crmSub").textContent = "Contacted: " + (c.CONTACTED||0) + " | Queued: " + (c.QUEUED_B2B||0) + " | Replied: " + (c.REPLIED||0);
+    const nx = d.next_codex_drop || {};
+    document.getElementById("cdxVal").textContent = nx.sku || "CDX-002";
+    document.getElementById("cdxSub").textContent = (nx.date||"2026-12-05") + " | $" + (nx.price_usd||29) + " | Cap " + (nx.cap||233) + " | Auto " + (nx.auto_time||"09:05 AM");
+    const qa = (d.quant_spreads && d.quant_spreads.assets) ? d.quant_spreads.assets : {};
+    const qRows = Object.keys(qa).map(sym=>{
+      const x = qa[sym];
+      const cls = x.signal === "ARB_WATCH" ? "sig-arb" : "sig-ok";
+      return "<tr><td><b>"+sym+"</b></td><td>"+x.best_buy.exchange+" ($"+x.best_buy.price.toLocaleString()+")</td><td>"+x.best_sell.exchange+" ($"+x.best_sell.price.toLocaleString()+")</td><td>"+x.spread_pct+"%</td><td>"+x.spread_bps+"</td><td class='"+cls+"'>"+x.signal+"</td></tr>";
+    }).join("");
+    document.getElementById("qBody").innerHTML = qRows || "<tr><td colspan='6'>No exchange quotes available</td></tr>";
+    const ord = d.recent_orders || [];
+    document.getElementById("oBody").innerHTML = ord.length ? ord.map(o=>"<tr><td>"+o.session_id.slice(0,26)+"...</td><td>"+o.sku+"</td><td>$"+o.amount_usd.toFixed(2)+"</td></tr>").join("") : "<tr><td colspan='3'>No completed live checkouts yet ? storefront armed 24/7</td></tr>";
+  }catch(e){ document.getElementById("ts").textContent = "Refresh error: " + e; }
+}
+refreshHud();
+setInterval(refreshHud, 30000);
+</script></body></html>"""
+
+
+@app.route("/api/hud/live")
+def api_hud_live():
+    cat = load_catalog()
+    sk, mode, _ = load_stripe_key()
+    orders, paid_usd = [], 0.0
+    if sk:
+        try:
+            import stripe
+            stripe.api_key = sk
+            for s in stripe.checkout.Session.list(limit=20).data:
+                if s.payment_status == "paid":
+                    d = s.to_dict()
+                    amt = round((d.get("amount_total") or 0) / 100.0, 2)
+                    paid_usd += amt
+                    orders.append({"session_id": d.get("id", ""), "sku": (d.get("metadata") or {}).get("sku", "unknown"), "amount_usd": amt})
+        except Exception:
+            pass
+
+    pub_sum = {}
+    for p in (os.path.join(BASE_DIR, "reports", "executive_hud_live.json"), os.path.join(BASE_DIR, "config", "hud_summary_public.json")):
+        if os.path.exists(p):
+            try:
+                pub_sum = json.load(open(p, encoding="utf-8-sig"))
+                break
+            except Exception:
+                pass
+
+    quant = {}
+    try:
+        from modules.quant_spread_monitor import scan_spreads
+        quant = scan_spreads()
+    except Exception:
+        quant = pub_sum.get("quant_spreads") or {}
+
+    return jsonify({
+        "ok": True,
+        "ts_utc": datetime.now(timezone.utc).isoformat(),
+        "org": cat.get("org", "Oracle Systems LLC"),
+        "storefront_skus": len(cat.get("streams") or []),
+        "stripe_mode": mode,
+        "stripe_paid_count": len(orders),
+        "stripe_paid_usd": round(paid_usd, 2),
+        "recent_orders": orders,
+        "crm_pipeline": pub_sum.get("crm_pipeline") or {},
+        "next_codex_drop": pub_sum.get("next_codex_drop") or {"sku": "CDX-002", "date": "2026-12-05", "price_usd": 29, "cap": 233, "auto_time": "09:05 AM"},
+        "quant_spreads": quant,
+    })
+
+
+@app.route("/hud")
+def executive_hud_page():
+    return Response(HUD_PAGE_HTML, mimetype="text/html")
+
+
 @app.route("/api/orders/live")
 def api_orders_live():
     sk, mode, _ = load_stripe_key()

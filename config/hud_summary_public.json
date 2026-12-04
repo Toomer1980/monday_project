@@ -1,0 +1,23 @@
+{
+  "updated_utc": "2026-12-04T21:34:04.842159+00:00",
+  "crm_pipeline": {
+    "ARCHIVED_SANDBOX": 1,
+    "CONTACTED": 37,
+    "QUEUED_B2B": 7,
+    "REPLIED": 1
+  },
+  "next_codex_drop": {
+    "sku": "CDX-002",
+    "date": "2026-12-05",
+    "price_usd": 29,
+    "cap": 233,
+    "auto_time": "09:05 AM"
+  },
+  "assimilated_domains": {
+    "ai_agents": 33,
+    "crypto_quant": 16,
+    "revenue_crm": 16,
+    "infra_ops": 140,
+    "voice_hud": 12
+  }
+}
