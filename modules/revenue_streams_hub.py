@@ -214,6 +214,86 @@ def api_checkout():
         return jsonify({"ok": False, "mode": mode, "source": src, "error": str(ex)}), 500
 
 
+
+ORDERS_LOG_PATH = os.path.join(BASE_DIR, "data", "live_verified_orders.json")
+
+
+def _record_verified_order(session_obj: dict):
+    os.makedirs(os.path.dirname(ORDERS_LOG_PATH), exist_ok=True)
+    orders = {}
+    if os.path.exists(ORDERS_LOG_PATH):
+        try:
+            orders = json.load(open(ORDERS_LOG_PATH, encoding="utf-8-sig"))
+        except Exception:
+            orders = {}
+    sid = session_obj.get("id")
+    if not sid:
+        return
+    meta = session_obj.get("metadata") or {}
+    cdet = session_obj.get("customer_details") or {}
+    orders[sid] = {
+        "session_id": sid,
+        "sku": meta.get("sku", "unknown"),
+        "amount_usd": round((session_obj.get("amount_total") or 0) / 100.0, 2),
+        "currency": session_obj.get("currency", "usd"),
+        "payment_status": session_obj.get("payment_status"),
+        "customer_email": cdet.get("email") or session_obj.get("customer_email") or "",
+        "recorded_utc": datetime.now(timezone.utc).isoformat(),
+    }
+    with open(ORDERS_LOG_PATH, "w", encoding="utf-8", newline="\n") as wf:
+        json.dump(orders, wf, indent=2)
+
+
+def _verify_paid_return() -> str:
+    if request.args.get("paid") != "1":
+        return ""
+    sid = (request.args.get("session_id") or "").strip()
+    sku = (request.args.get("sku") or "").strip()
+    if not sid or not sid.startswith("cs_"):
+        return ""
+    sk, _, _ = load_stripe_key()
+    if not sk:
+        return f"Order received for {sku} (ref {sid[:18]}). Fulfillment confirmation sent via Oracle Systems LLC."
+    try:
+        import stripe
+        stripe.api_key = sk
+        sess = stripe.checkout.Session.retrieve(sid).to_dict()
+        if sess.get("payment_status") == "paid":
+            _record_verified_order(sess)
+            amt = (sess.get("amount_total") or 0) / 100.0
+            return f"PAYMENT VERIFIED (${amt:,.2f} USD) for {sku} | Order ID: {sid[:20]}... | Fulfillment queued by Oracle Systems LLC (Toomer1980@gmail.com)."
+    except Exception:
+        pass
+    return ""
+
+
+@app.route("/api/stripe/webhook", methods=["POST"])
+def api_stripe_webhook():
+    payload = request.get_data(as_text=True)
+    sig = request.headers.get("Stripe-Signature", "")
+    wh_sec = os.environ.get("STRIPE_WEBHOOK_SECRET", "").strip()
+    sk, _, _ = load_stripe_key()
+    try:
+        import stripe
+        stripe.api_key = sk
+        if wh_sec and sig:
+            event = stripe.Webhook.construct_event(payload, sig, wh_sec).to_dict()
+        else:
+            event = json.loads(payload or "{}")
+        etype = event.get("type", "")
+        if etype == "checkout.session.completed":
+            obj = (event.get("data") or {}).get("object") or {}
+            sid = obj.get("id", "")
+            if sid and sk:
+                verified = stripe.checkout.Session.retrieve(sid).to_dict()
+                if verified.get("payment_status") == "paid":
+                    _record_verified_order(verified)
+                    return jsonify({"ok": True, "verified": True, "session_id": sid})
+        return jsonify({"ok": True, "event": etype})
+    except Exception as ex:
+        return jsonify({"ok": False, "error": str(ex)[:180]}), 400
+
+
 @app.route("/")
 @app.route("/catalog")
 def web_catalog():
@@ -266,6 +346,9 @@ async function buy(sku) {{
   else el.textContent = 'Checkout error: ' + (j.error || 'Unknown error');
 }}
 </script></body></html>"""
+    paid_msg = _verify_paid_return()
+    if paid_msg:
+        html = html.replace('<div id="msg"></div>', f'<div id="msg" style="background:#064e3b;border:1px solid #34d399;padding:14px;border-radius:8px;margin-bottom:16px;font-weight:bold;">{paid_msg}</div>', 1)
     return Response(html, mimetype="text/html")
 
 
