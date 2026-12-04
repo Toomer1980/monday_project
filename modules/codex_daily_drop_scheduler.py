@@ -139,7 +139,7 @@ def main():
         token_uri=td.get("token_uri") or "https://oauth2.googleapis.com/token",
         client_id=td.get("client_id"), client_secret=td.get("client_secret"), scopes=td.get("scopes"),
     )
-    if not creds.valid and creds.refresh_token:
+    if creds.refresh_token:
         creds.refresh(Request())
     cid = ((requests.get("https://www.googleapis.com/youtube/v3/channels", params={"part": "id", "mine": "true"}, headers={"Authorization": f"Bearer {creds.token}"}, timeout=15).json().get("items") or [{}])[0]).get("id")
     if cid != PRIMARY_CH:

@@ -48,7 +48,7 @@ def main():
         token_uri=td.get("token_uri") or "https://oauth2.googleapis.com/token",
         client_id=td.get("client_id"), client_secret=td.get("client_secret"), scopes=td.get("scopes"),
     )
-    if not creds.valid and creds.refresh_token:
+    if creds.refresh_token:
         creds.refresh(Request())
 
     sent = 0
@@ -80,6 +80,8 @@ def main():
                 )
             sent += 1
             print(f"  [SENT] {r['email']} -> id={resp.json().get('id')}")
+        else:
+            print(f"  [FAIL] {r['email']} -> HTTP {resp.status_code}: {resp.text[:140]}")
     print(f"[FOLLOWUP 443] Completed live follow-ups: {sent}/{len(rows)}")
 
 

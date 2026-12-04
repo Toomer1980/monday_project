@@ -50,7 +50,7 @@ def load_or_auth_primary():
                 client_secret=td.get("client_secret"),
                 scopes=td.get("scopes") or SCOPES,
             )
-            if not creds.valid and creds.refresh_token:
+            if creds.refresh_token:
                 creds.refresh(Request())
             cid, title = get_channel_id(creds.token)
             if cid == PRIMARY_CH:
