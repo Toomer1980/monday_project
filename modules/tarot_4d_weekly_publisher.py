@@ -19,7 +19,7 @@ PRIMARY_CH = "UCa-c8zShp_fB8o36nG2zolA"
 TOKEN_FP = os.path.join(ROOT, "config", "youtube_token.json")
 STATE_FP = os.path.join(ROOT, "data", "tarot_shorts_state.json")
 OUT_DIR = os.path.join(ROOT, "deliverables", "tarot_shorts")
-CATALOG_URL = "https://sovereigncore-gateway.onrender.com/catalog?cat=merch"
+CATALOG_URL = "https://sovereigncore-gateway.onrender.com/catalog?cat=merch&src=yt_tarot"
 
 ARCANA = [
     ("0 // THE FOOL", "Leap before the floor appears. New timeline unlocked."),

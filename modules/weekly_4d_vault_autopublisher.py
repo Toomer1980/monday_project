@@ -21,7 +21,7 @@ VAULT_DIR = os.path.join(ROOT, "Content_Vault_52Weeks")
 THUMB_DIR = os.path.join(VAULT_DIR, "thumbnails")
 TOKEN_FP = os.path.join(ROOT, "config", "youtube_token.json")
 STATE_FP = os.path.join(ROOT, "data", "weekly_vault_autopublish_state.json")
-CATALOG_URL = "https://sovereigncore-gateway.onrender.com/catalog"
+CATALOG_URL = "https://sovereigncore-gateway.onrender.com/catalog?src=yt_vault"
 
 FREQS = [432.0, 528.0, 639.0, 741.0, 852.0]
 PALETTES = [

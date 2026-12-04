@@ -22,6 +22,9 @@ def main():
     print(f" Storefront  : {d.get('storefront_skus')} SKUs | Stripe {d.get('stripe_mode')} | Paid: ${d.get('stripe_paid_usd', 0):.2f} ({d.get('stripe_paid_count', 0)} orders)")
     print(f" B2B CRM     : {sum(crm.values())} Total | Contacted={crm.get('CONTACTED', 0)} | Queued={crm.get('QUEUED_B2B', 0)} | Replied={crm.get('REPLIED', 0)}")
     print(f" Next Codex  : {nx.get('sku')} on {nx.get('date')} (${nx.get('price_usd')}, Cap {nx.get('cap')}, {nx.get('auto_time')})")
+    rbs = d.get("revenue_by_source") or {}
+    if rbs:
+        print(" Rev By Src  :", ", ".join(f"{k}=${v:.2f}" for k, v in rbs.items()))
     print(f" Paper Arb   : Net=${pa.get('net_pnl_usd', 0):.2f} | Trades={pa.get('trades_count', 0)} | Scans={pa.get('scans', 0)} | Hurdle={pa.get('pro_hurdle_bps', 25)} bps")
     print("-" * 60)
     for sym in ("BTC", "ETH", "SOL"):

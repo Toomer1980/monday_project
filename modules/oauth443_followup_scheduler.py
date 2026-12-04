@@ -12,7 +12,7 @@ from google.auth.transport.requests import Request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CRM_DB = os.path.join(ROOT, "data", "pronode_crm.db")
 TOK_FP = os.path.join(ROOT, "config", "gmail_token.json")
-CATALOG_URL = "https://sovereigncore-gateway.onrender.com/catalog"
+CATALOG_URL = "https://sovereigncore-gateway.onrender.com/catalog?src=b2b_followup"
 
 
 def main():

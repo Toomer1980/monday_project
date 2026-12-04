@@ -351,7 +351,7 @@ setInterval(refreshHud, 30000);
 def api_hud_live():
     cat = load_catalog()
     sk, mode, _ = load_stripe_key()
-    orders, paid_usd = [], 0.0
+    orders, paid_usd, rev_by_src = [], 0.0, {}
     if sk:
         try:
             import stripe
@@ -361,6 +361,8 @@ def api_hud_live():
                     d = s.to_dict()
                     amt = round((d.get("amount_total") or 0) / 100.0, 2)
                     paid_usd += amt
+                    _src_tag = (d.get("metadata") or {}).get("source") or "direct"
+                    rev_by_src[_src_tag] = round(rev_by_src.get(_src_tag, 0.0) + amt, 2)
                     orders.append({"session_id": d.get("id", ""), "sku": (d.get("metadata") or {}).get("sku", "unknown"), "amount_usd": amt})
         except Exception:
             pass
@@ -399,6 +401,7 @@ def api_hud_live():
         "stripe_paid_count": len(orders),
         "stripe_paid_usd": round(paid_usd, 2),
         "recent_orders": orders,
+        "revenue_by_source": rev_by_src,
         "crm_pipeline": pub_sum.get("crm_pipeline") or {},
         "next_codex_drop": pub_sum.get("next_codex_drop") or {"sku": "CDX-002", "date": "2026-12-05", "price_usd": 29, "cap": 233, "auto_time": "09:05 AM"},
         "quant_spreads": quant,
@@ -479,6 +482,11 @@ SKU_FILTER_BAR_HTML = r"""<div id="skuFilterBar" style="display:flex;flex-wrap:w
 URL_DEEPLINK_JS = r"""<script>window.addEventListener("DOMContentLoaded",function(){const p=new URLSearchParams(window.location.search);const sku=p.get("sku");const cat=p.get("cat");const inp=document.getElementById("skuSearch");if(sku&&inp){inp.value=sku;if(typeof filterCards==="function")filterCards();}else if(cat&&typeof setCat==="function"){setCat(cat);}});</script>"""
 # === END DEEPLINK ROUTER ===
 
+
+# === CHANNEL ATTRIBUTION (?src= -> STRIPE METADATA) ===
+ATTRIBUTION_JS = r"""<script>(function(){try{const p=new URLSearchParams(window.location.search);const s=p.get("src")||p.get("utm_source");if(s)sessionStorage.setItem("oracle_src",s.slice(0,40));}catch(e){}const _origFetch=window.fetch;window.fetch=function(u,opts){try{if(typeof u==="string"&&u.includes("/api/streams/checkout")&&opts&&typeof opts.body==="string"){const b=JSON.parse(opts.body);b.source=sessionStorage.getItem("oracle_src")||"direct";opts=Object.assign({},opts,{body:JSON.stringify(b)});}}catch(e){}return _origFetch.call(this,u,opts);};})();</script>"""
+# === END ATTRIBUTION ===
+
 @app.route("/")
 @app.route("/catalog")
 def web_catalog():
@@ -537,7 +545,7 @@ async function buy(sku) {{
     if 'id="skuFilterBar"' not in html and '<div id="msg"></div>' in html:
         html = html.replace('<div id="msg"></div>', '<div id="msg"></div>\n' + SKU_FILTER_BAR_HTML, 1)
     if "URLSearchParams" not in html and "</body>" in html:
-        html = html.replace("</body>", URL_DEEPLINK_JS + "</body>", 1)
+        html = html.replace("</body>", URL_DEEPLINK_JS + ATTRIBUTION_JS + "</body>", 1)
     return Response(html, mimetype="text/html")
 
 
