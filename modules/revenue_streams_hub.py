@@ -267,6 +267,29 @@ def _verify_paid_return() -> str:
     return ""
 
 
+@app.route("/api/orders/live")
+def api_orders_live():
+    sk, mode, _ = load_stripe_key()
+    if not sk:
+        return jsonify({"ok": False, "error": "stripe_unconfigured", "orders": []}), 503
+    try:
+        import stripe
+        stripe.api_key = sk
+        rows = []
+        for s in stripe.checkout.Session.list(limit=20).data:
+            if s.payment_status == "paid":
+                d = s.to_dict()
+                rows.append({
+                    "session_id": d.get("id"),
+                    "sku": (d.get("metadata") or {}).get("sku", "unknown"),
+                    "amount_usd": round((d.get("amount_total") or 0) / 100.0, 2),
+                    "created": d.get("created"),
+                })
+        return jsonify({"ok": True, "mode": mode, "paid_count": len(rows), "orders": rows})
+    except Exception as ex:
+        return jsonify({"ok": False, "error": str(ex)[:160]}), 500
+
+
 @app.route("/api/stripe/webhook", methods=["POST"])
 def api_stripe_webhook():
     payload = request.get_data(as_text=True)

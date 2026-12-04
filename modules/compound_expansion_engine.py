@@ -207,8 +207,7 @@ def repair_content_vault():
     return {"valid_mp4s": len(valid), "quarantined_0mb": quarantined_corrupt, "thumbnails_ready": len(thumbs)}
 
 
-def subprocess.run([sys.executable, os.path.join(ROOT, "modules", "stripe_order_fulfiller_443.py")], cwd=ROOT, creationflags=CREATE_NO_WINDOW, timeout=35)
-        wake_render():
+def wake_render():
     for path in ("/api/streams/status", "/catalog"):
         url = RENDER_BASE + path
         try:
@@ -283,6 +282,7 @@ def main():
     if keepalive_only:
         subprocess.run([sys.executable, os.path.join(ROOT, "modules", "monday_watchdog.py"), "--once"], cwd=ROOT, creationflags=CREATE_NO_WINDOW, timeout=25)
         subprocess.run([sys.executable, os.path.join(ROOT, "modules", "monday_sovereign_ops.py")], cwd=ROOT, creationflags=CREATE_NO_WINDOW, timeout=45)
+        subprocess.run([sys.executable, os.path.join(ROOT, "modules", "stripe_order_fulfiller_443.py")], cwd=ROOT, creationflags=CREATE_NO_WINDOW, timeout=35)
         wake_render()
         return
 
