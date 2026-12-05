@@ -284,6 +284,7 @@ def main():
         subprocess.run([sys.executable, os.path.join(ROOT, "modules", "monday_sovereign_ops.py")], cwd=ROOT, creationflags=CREATE_NO_WINDOW, timeout=45)
         subprocess.run([sys.executable, os.path.join(ROOT, "modules", "stripe_order_fulfiller_443.py")], cwd=ROOT, creationflags=CREATE_NO_WINDOW, timeout=35)
         subprocess.run([sys.executable, os.path.join(ROOT, "modules", "quant_strategy_backtester.py")], cwd=ROOT, creationflags=CREATE_NO_WINDOW, timeout=20)
+        subprocess.run([sys.executable, os.path.join(ROOT, "modules", "b2b_funnel_analytics.py")], cwd=ROOT, creationflags=CREATE_NO_WINDOW, timeout=20)
         subprocess.run([sys.executable, os.path.join(ROOT, "modules", "executive_hud_snapshot.py")], cwd=ROOT, creationflags=CREATE_NO_WINDOW, timeout=35)
         subprocess.run([sys.executable, os.path.join(ROOT, "modules", "quant_arb_paper_sim.py")], cwd=ROOT, creationflags=CREATE_NO_WINDOW, timeout=30)
         wake_render()

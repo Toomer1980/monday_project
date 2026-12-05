@@ -412,6 +412,7 @@ def api_hud_live():
         "paper_arb": paper_arb,
         "youtube_metrics": pub_sum.get("youtube_metrics") or {},
         "quant_backtest": pub_sum.get("quant_backtest") or {},
+        "b2b_funnel": pub_sum.get("b2b_funnel") or {},
     })
 
 

@@ -17,6 +17,7 @@ CAP_IDX = os.path.join(ROOT, "data", "assimilated_capability_index.json")
 PAPER_FP = os.path.join(ROOT, "data", "quant_paper_ledger.json")
 YT_FP = os.path.join(ROOT, "reports", "youtube_analytics_live.json")
 BT_FP = os.path.join(ROOT, "reports", "quant_backtest_summary.json")
+FN_FP = os.path.join(ROOT, "reports", "b2b_funnel_summary.json")
 OUT_JSON = os.path.join(ROOT, "reports", "executive_hud_live.json")
 PUB_SUMMARY = os.path.join(ROOT, "config", "hud_summary_public.json")
 
@@ -73,12 +74,21 @@ hud = {
     "paper_arb_summary": paper_sum,
     "youtube_metrics": yt_sum,
     "quant_backtest": bt_sum,
+    "b2b_funnel": fn_sum,
     "quant_spreads": quant,
 }
 
 os.makedirs(os.path.dirname(OUT_JSON), exist_ok=True)
 json.dump(hud, open(OUT_JSON, "w", encoding="utf-8", newline="\n"), indent=2)
 
+fn_raw = json.load(open(FN_FP, encoding="utf-8-sig")) if os.path.exists(FN_FP) else {}
+fn_sum = {
+    "runway_days": fn_raw.get("runway_days_at_5_per_day", 0),
+    "reply_rate_pct": fn_raw.get("reply_rate_pct", 0.0),
+    "top_vertical": fn_raw.get("top_vertical", "N/A"),
+    "touch_depth": fn_raw.get("touch_depth") or {},
+    "verticals": fn_raw.get("verticals") or {},
+}
 pub_payload = {
     "updated_utc": now_iso,
     "crm_pipeline": crm_counts,
@@ -87,6 +97,7 @@ pub_payload = {
     "paper_arb_summary": paper_sum,
     "youtube_metrics": yt_sum,
     "quant_backtest": bt_sum,
+    "b2b_funnel": fn_sum,
 }
 json.dump(pub_payload, open(PUB_SUMMARY, "w", encoding="utf-8", newline="\n"), indent=2)
 
