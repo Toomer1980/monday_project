@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-04T23:56:32.313399+00:00",
+  "updated_utc": "2026-12-05T00:59:40.495833+00:00",
   "crm_pipeline": {
     "ARCHIVED_SANDBOX": 1,
     "CONTACTED": 37,
@@ -80,6 +80,54 @@
         "net_pnl_usd": -2.42,
         "win_rate_pct": 0.0,
         "profitable_trades": 0
+      }
+    }
+  },
+  "b2b_funnel": {
+    "runway_days": 7.6,
+    "reply_rate_pct": 2.63,
+    "top_vertical": "3D / VFX",
+    "touch_depth": {
+      "0_touches": 65,
+      "1_touch": 10,
+      "2_plus_touches": 1
+    },
+    "verticals": {
+      "Video / Explainer": {
+        "total": 14,
+        "queued": 0,
+        "contacted": 14,
+        "replied": 0
+      },
+      "Podcast / Media": {
+        "total": 5,
+        "queued": 0,
+        "contacted": 5,
+        "replied": 0
+      },
+      "Animation / Motion": {
+        "total": 4,
+        "queued": 0,
+        "contacted": 4,
+        "replied": 0
+      },
+      "Brand / Creative Tech": {
+        "total": 6,
+        "queued": 0,
+        "contacted": 6,
+        "replied": 0
+      },
+      "3D / VFX": {
+        "total": 45,
+        "queued": 38,
+        "contacted": 6,
+        "replied": 1
+      },
+      "Other": {
+        "total": 2,
+        "queued": 0,
+        "contacted": 2,
+        "replied": 0
       }
     }
   }
