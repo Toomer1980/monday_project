@@ -298,6 +298,7 @@ th{color:#7dd3fc;font-size:11px;text-transform:uppercase}
   <div class="card"><div class="k">B2B Agency Pipeline</div><div id="crmVal" class="v">46 Total</div><div id="crmSub" class="sub">Loading CRM counts...</div></div>
   <div class="card"><div class="k">Next Scheduled Codex Drop</div><div id="cdxVal" class="v">CDX-002</div><div id="cdxSub" class="sub">2026-12-05 | $29 | Cap 233 | 09:05 AM</div></div>
   <div class="card"><div class="k">Quant Arb Paper Sim ($1k/Leg)</div><div id="arbVal" class="v">$0.00</div><div id="arbSub" class="sub">Fee-netted (25 bps hurdle) | 0 trades</div></div>
+  <div class="card"><div class="k">YouTube Channel Reach</div><div id="ytVal" class="v">0 Views</div><div id="ytSub" class="sub">Syncing primary channel...</div></div>
 </div>
 <div class="card" style="margin-bottom:16px">
   <div class="k">Live Multi-Exchange Crypto Quant Spread Telemetry (Kraken / Coinbase / Binance.US)</div>
@@ -331,6 +332,9 @@ async function refreshHud(){
     const pa = d.paper_arb || {};
     document.getElementById("arbVal").textContent = "$" + (pa.net_pnl_usd || 0).toFixed(2);
     document.getElementById("arbSub").textContent = "Trades: " + (pa.trades_count || 0) + " | Scans: " + (pa.scans || 0) + " | Hurdle: " + (pa.pro_hurdle_bps || 25) + " bps";
+    const yt = d.youtube_metrics || {};
+    document.getElementById("ytVal").textContent = (yt.tracked_views || 0).toLocaleString() + " Views";
+    document.getElementById("ytSub").textContent = "Videos: " + (yt.video_count || 0) + " | Likes: " + (yt.tracked_likes || 0) + " | Subs: " + (yt.subscribers || 0);
     const qa = (d.quant_spreads && d.quant_spreads.assets) ? d.quant_spreads.assets : {};
     const qRows = Object.keys(qa).map(sym=>{
       const x = qa[sym];
@@ -406,6 +410,8 @@ def api_hud_live():
         "next_codex_drop": pub_sum.get("next_codex_drop") or {"sku": "CDX-002", "date": "2026-12-05", "price_usd": 29, "cap": 233, "auto_time": "09:05 AM"},
         "quant_spreads": quant,
         "paper_arb": paper_arb,
+        "youtube_metrics": pub_sum.get("youtube_metrics") or {},
+        "quant_backtest": pub_sum.get("quant_backtest") or {},
     })
 
 

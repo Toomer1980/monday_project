@@ -40,6 +40,7 @@ def build_briefing():
             crm = dict(con.execute("SELECT stage, COUNT(*) FROM prospects GROUP BY stage").fetchall())
 
     nx = hud.get("next_codex_drop") or {}
+    yt = hud.get("youtube_metrics") or {}
     q_assets = ((hud.get("quant_spreads") or {}).get("assets")) or {}
     spread_lines = []
     for sym in ("BTC", "ETH", "SOL"):
@@ -60,6 +61,7 @@ def build_briefing():
         f"Recent Paid Revenue : ${hud.get('stripe_paid_usd', 0):,.2f} USD ({hud.get('stripe_paid_count', 0)} orders)",
         f"B2B CRM Pipeline    : Contacted={crm.get('CONTACTED', 0)} | Queued={crm.get('QUEUED_B2B', 0)} | Replied={crm.get('REPLIED', 0)}",
         f"Next Codex Drop     : {nx.get('sku', 'CDX-002')} on {nx.get('date', '2026-12-05')} (${nx.get('price_usd', 29)}, Cap {nx.get('cap', 233)})",
+        "YouTube Reach       : %s views | %s likes (%s videos, %s subs)" % (yt.get("tracked_views", 0), yt.get("tracked_likes", 0), yt.get("video_count", 0), yt.get("subscribers", 0)),
         "",
         "Multi-Exchange Quant Spreads (Kraken / Coinbase / Binance.US):",
         *(spread_lines or ["  - No live exchange quotes cached"]),
