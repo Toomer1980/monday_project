@@ -100,6 +100,12 @@ def main():
             "buyer_msg_id": buyer_msg_id, "owner_msg_id": owner_msg_id,
             "fulfilled_utc": datetime.now(timezone.utc).isoformat(),
         }
+        try:
+            from modules.printify_auto_fulfiller import is_physical_merch, fulfill_printify_order
+            if is_physical_merch(sku):
+                fulfill_printify_order(sid, sku, buyer, (s.get('shipping_details') or {}).get('address') or {})
+        except Exception:
+            pass
         newly_done += 1
 
     os.makedirs(os.path.dirname(STATE_FP), exist_ok=True)

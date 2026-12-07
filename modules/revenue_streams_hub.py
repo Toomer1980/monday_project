@@ -494,6 +494,99 @@ URL_DEEPLINK_JS = r"""<script>window.addEventListener("DOMContentLoaded",functio
 ATTRIBUTION_JS = r"""<script>(function(){try{const p=new URLSearchParams(window.location.search);const s=p.get("src")||p.get("utm_source");if(s)sessionStorage.setItem("oracle_src",s.slice(0,40));}catch(e){}const _origFetch=window.fetch;window.fetch=function(u,opts){try{if(typeof u==="string"&&u.includes("/api/streams/checkout")&&opts&&typeof opts.body==="string"){const b=JSON.parse(opts.body);b.source=sessionStorage.getItem("oracle_src")||"direct";opts=Object.assign({},opts,{body:JSON.stringify(b)});}}catch(e){}return _origFetch.call(this,u,opts);};})();</script>"""
 # === END ATTRIBUTION ===
 
+
+# === HIGH-ACUITY VECTOR SKU ARTWORK + STOREFRONT ENHANCER ===
+@app.route("/api/sku-art/<sku>.svg")
+def api_sku_art(sku):
+    cat = load_catalog()
+    streams = cat.get("streams") or []
+    item = next((x for x in streams if str(x.get("sku", "")).lower() == sku.lower()), None) or {}
+    name = (item.get("name") or sku).replace("&", "&amp;").replace("<", "").replace(">", "")[:34]
+    badge = (item.get("badge") or item.get("category") or "ORACLE LIVE").replace("&", "&amp;").replace("<", "").replace(">", "")[:26]
+    price = item.get("price_usd") or item.get("price") or 0
+    sk_up = sku.upper()
+
+    if sk_up.startswith("CDX-"):
+        c1, c2, c3, tag = "#020b18", "#38bdf8", "#34d399", "FIBONACCI COLLECTOR DROP"
+    elif any(k in (badge + name).lower() for k in ("tarot", "merch", "collector", "hoodie", "tee", "mug", "deck")):
+        c1, c2, c3, tag = "#120726", "#c084fc", "#facc15", "HIGH-ACUITY MERCH EDITION"
+    elif any(k in (badge + name).lower() for k in ("4d", "vault", "aura", "vfx", "creator")):
+        c1, c2, c3, tag = "#041624", "#2dd4bf", "#38bdf8", "4K UHD // 432Hz MASTER"
+    else:
+        c1, c2, c3, tag = "#071324", "#60a5fa", "#34d399", "AUTONOMOUS SOVEREIGN STACK"
+
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">'
+        f'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="{c1}"/><stop offset="100%" stop-color="#01040a"/></linearGradient></defs>'
+        '<rect width="640" height="320" rx="14" fill="url(#g)"/>'
+        f'<circle cx="495" cy="145" r="112" fill="none" stroke="{c2}" stroke-opacity="0.28" stroke-width="2"/>'
+        f'<circle cx="495" cy="145" r="78" fill="none" stroke="{c3}" stroke-opacity="0.45" stroke-width="2"/>'
+        f'<polygon points="495,55 572,145 495,235 418,145" fill="none" stroke="{c2}" stroke-width="2.5"/>'
+        f'<polygon points="495,88 545,145 495,202 445,145" fill="none" stroke="{c3}" stroke-width="2"/>'
+        f'<line x1="495" y1="55" x2="495" y2="88" stroke="{c2}" stroke-width="1.5"/>'
+        f'<line x1="572" y1="145" x2="545" y2="145" stroke="{c2}" stroke-width="1.5"/>'
+        f'<line x1="495" y1="235" x2="495" y2="202" stroke="{c2}" stroke-width="1.5"/>'
+        f'<line x1="418" y1="145" x2="445" y2="145" stroke="{c2}" stroke-width="1.5"/>'
+        f'<rect x="24" y="24" width="248" height="28" rx="14" fill="#062238" stroke="{c3}" stroke-width="1.2"/>'
+        f'<text x="38" y="42" fill="{c3}" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700" letter-spacing="1">{tag}</text>'
+        f'<text x="26" y="112" fill="#f0f9ff" font-family="Segoe UI,sans-serif" font-size="22" font-weight="800">{sk_up}</text>'
+        f'<text x="26" y="144" fill="{c2}" font-family="Segoe UI,sans-serif" font-size="14" font-weight="600">{name}</text>'
+        f'<text x="26" y="172" fill="#94a3b8" font-family="Segoe UI,sans-serif" font-size="11">{badge}</text>'
+        f'<rect x="26" y="246" width="136" height="42" rx="10" fill="#064e3b" stroke="{c3}" stroke-width="1.5"/>'
+        f'<text x="44" y="273" fill="#ffffff" font-family="Segoe UI,sans-serif" font-size="19" font-weight="800">${price}</text>'
+        '<text x="180" y="272" fill="#7dd3fc" font-family="Segoe UI,sans-serif" font-size="11" font-weight="600">INSTANT STRIPE LIVE</text>'
+        '</svg>'
+    )
+    resp = Response(svg, mimetype="image/svg+xml")
+    resp.headers["Cache-Control"] = "public, max-age=86400"
+    return resp
+
+
+STOREFRONT_VISUAL_ACUITY_JS = r"""
+<style>
+.card{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;overflow:hidden}
+.card:hover{transform:translateY(-4px);border-color:#34d399!important;box-shadow:0 10px 28px rgba(56,189,248,.18)}
+.sku-art-banner{width:100%;height:auto;border-radius:10px;margin-bottom:10px;border:1px solid #16324f;display:block}
+#orderBumpBar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(90deg,#062238,#064e3b);border:1px solid #34d399;border-radius:12px;padding:12px 16px;margin:0 0 16px 0}
+</style>
+<script>
+window.addEventListener("DOMContentLoaded",function(){
+  const fb=document.getElementById("skuFilterBar");
+  if(fb && !document.getElementById("orderBumpBar")){
+    const bump=document.createElement("div");
+    bump.id="orderBumpBar";
+    bump.innerHTML='<div><div style="font-size:11px;color:#34d399;font-weight:800;letter-spacing:.08em">FAST-TRACK ORDER BUMP // MOST POPULAR</div><div style="font-size:14px;color:#e2f1ff;font-weight:700">Add the $49 Aura 4D Visual &amp; 432Hz Starter Pack — Instant Live Delivery</div></div><button type="button" id="bumpBtn" style="padding:10px 16px;border-radius:8px;border:1px solid #34d399;background:#059669;color:#fff;font-weight:800;cursor:pointer">Claim $49 Pack Now</button>';
+    fb.insertAdjacentElement("afterend",bump);
+    document.getElementById("bumpBtn").onclick=function(){
+      const inp=document.getElementById("skuSearch");
+      if(inp){inp.value="aura";if(typeof filterCards==="function")filterCards();}
+    };
+  }
+  document.querySelectorAll(".card").forEach(function(el){
+    if(el.querySelector(".sku-art-banner")) return;
+    let sku="";
+    const btn=el.querySelector("button");
+    const oc=btn?(btn.getAttribute("onclick")||""):"";
+    const m=oc.match(/['"]([^'"]+)['"]/);
+    if(m) sku=m[1];
+    if(!sku){
+      const m2=(el.innerText||"").match(/CDX-\d+|STR-\d+/i);
+      if(m2) sku=m2[0];
+    }
+    if(sku){
+      const img=document.createElement("img");
+      img.className="sku-art-banner";
+      img.loading="lazy";
+      img.alt=sku+" high-acuity preview";
+      img.src="/api/sku-art/"+encodeURIComponent(sku)+".svg";
+      el.insertBefore(img,el.firstChild);
+    }
+  });
+});
+</script>
+"""
+# === END VISUAL ACUITY ===
+
 @app.route("/")
 @app.route("/catalog")
 def web_catalog():
@@ -529,7 +622,7 @@ def web_catalog():
   #msg {{ max-width:1180px; margin:0 auto 14px; color:#34d399; font-size:13px; }}
 </style></head><body>
   <div class="top">
-    <div><b style="color:#34d399;font-size:16px;">ORACLE SYSTEMS LLC // 10-STREAM REVENUE HUB</b> <span style="margin-left:10px;color:{badge_color};font-size:12px;font-weight:bold;">[STRIPE {mode}]</span></div>
+    <div><b style="color:#34d399;font-size:16px;">ORACLE SYSTEMS LLC // SOVEREIGN STOREFRONT // LIVE CATALOG</b> <span style="margin-left:10px;color:{badge_color};font-size:12px;font-weight:bold;">[STRIPE {mode}]</span></div>
     <div><input id="custEmail" placeholder="Customer email" value="Toomer1980@gmail.com" /></div>
   </div>
   <div id="msg"></div><div class="grid">{''.join(cards)}</div>
@@ -552,7 +645,7 @@ async function buy(sku) {{
     if 'id="skuFilterBar"' not in html and '<div id="msg"></div>' in html:
         html = html.replace('<div id="msg"></div>', '<div id="msg"></div>\n' + SKU_FILTER_BAR_HTML, 1)
     if "URLSearchParams" not in html and "</body>" in html:
-        html = html.replace("</body>", URL_DEEPLINK_JS + ATTRIBUTION_JS + "</body>", 1)
+        html = html.replace("</body>", URL_DEEPLINK_JS + ATTRIBUTION_JS + STOREFRONT_VISUAL_ACUITY_JS + "</body>", 1)
     return Response(html, mimetype="text/html")
 
 

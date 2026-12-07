@@ -75,6 +75,13 @@ def make_harmonic_wav(wav_path: str, base_hz: float, dur_sec: int = 30, sr: int 
 
 
 def render_week(wk: int):
+    # PRE_RENDERED_4K_REUSE
+    _stem = f"Week_{wk:02d}_Sovereign_Alignment"
+    _mp4 = os.path.join(VAULT_DIR, f"{_stem}.mp4")
+    _th = os.path.join(THUMB_DIR, f"{_stem}_THUMB.png")
+    _hz = FREQS[(wk - 1) % len(FREQS)]
+    if os.path.exists(_mp4) and os.path.getsize(_mp4) > 5_000_000 and os.path.exists(_th):
+        return _mp4, _th, _hz
     os.makedirs(VAULT_DIR, exist_ok=True)
     os.makedirs(THUMB_DIR, exist_ok=True)
     stem = f"Week_{wk:02d}_Sovereign_Alignment"

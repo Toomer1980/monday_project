@@ -1,7 +1,7 @@
 {
   "org": "Oracle Systems LLC",
   "version": "4.2-clean-deduped",
-  "updated_utc": "2026-12-04T18:12:56.022496+00:00",
+  "updated_utc": "2026-12-07T01:48:45.754513+00:00",
   "total_skus": 116,
   "streams": [
     {
@@ -111,8 +111,10 @@
       "mode": "payment",
       "interval": null,
       "badge": "FLAGSHIP CREATOR",
-      "desc": "Complete automated 4D/5D polytope & Mobius rendering + storefront stack.",
-      "tax_code": "txcd_10000000"
+      "desc": "Full 4K 60fps 4D/5D polytope & 432Hz/528Hz harmonic studio rendering pipeline with turnkey onboarding.",
+      "tax_code": "txcd_10000000",
+      "price_usd": 1500,
+      "price": 1500
     },
     {
       "sku": "podcast_intro_sonic_pack",

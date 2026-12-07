@@ -150,3 +150,10 @@ deliverables/agency_samples/*.mp4
 deliverables/tarot_shorts/*.mp4
 
 backups/state_snapshots/
+
+# 4K Media & Printify Queue Hygiene
+Content_Vault_52Weeks/*.mp4
+Content_Vault_52Weeks/thumbnails/*.png
+Content_Vault_52Weeks/thumbnails/audited/*.png
+deliverables/codex_launch/*.mp4
+deliverables/printify_queue/*.json

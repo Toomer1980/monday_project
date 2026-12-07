@@ -15,6 +15,12 @@ COMMANDS = {
     "brief": ("modules/daily_executive_briefing_443.py", []),
     "rollup": ("modules/weekly_sunday_rollup_443.py", []),
     "audit": ("modules/unattended_readiness_audit.py", []),
+    "autoclose": ("modules/b2b_auto_closer_443.py", ["--live"]),
+    "yt-audit": ("modules/youtube_self_auditor.py", ["--max-thumbs", "6"]),
+    "recover": ("modules/stripe_cart_recovery_443.py", []),
+    "printify": ("modules/printify_auto_fulfiller.py", []),
+    "syndicate": ("modules/short_syndicator_x_reels.py", ["--publish"]),
+    "batch": ("modules/prerender_unattended_batch.py", ["--verify"]),
 }
 
 
@@ -43,6 +49,10 @@ def main():
 
     cmd = sys.argv[1].lower().strip()
     extra = sys.argv[2:]
+
+    if cmd == "keys":
+        subprocess.run(["powershell", "-ExecutionPolicy", "Bypass", "-File", os.path.join(ROOT, "scripts", "Set-ApiKeys.ps1")], cwd=ROOT)
+        return
 
     if cmd == "sample":
         agency = " ".join(extra).strip() or "StudioPreview"
