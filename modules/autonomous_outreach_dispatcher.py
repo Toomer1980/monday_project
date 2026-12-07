@@ -129,12 +129,13 @@ def ensure_dispatch_table():
             CREATE TABLE IF NOT EXISTS dispatched_pitches (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 ts_utc TEXT NOT NULL,
-                recipient TEXT NOT NULL UNIQUE,
+                recipient TEXT NOT NULL,
                 subject TEXT NOT NULL,
                 source_file TEXT NOT NULL,
                 priority TEXT NOT NULL,
                 mode TEXT NOT NULL,
-                status TEXT NOT NULL
+                status TEXT NOT NULL,
+                UNIQUE(recipient, source_file)
             )
             """
         )
@@ -143,8 +144,8 @@ def ensure_dispatch_table():
 def already_sent_recipients() -> set:
     ensure_dispatch_table()
     with sqlite3.connect(LEARNING_DB) as con:
-        rows = con.execute("SELECT LOWER(recipient) FROM dispatched_pitches WHERE status IN ('SENT','LOGGED')").fetchall()
-    return {r[0] for r in rows if r[0]}
+        rows = con.execute("SELECT LOWER(recipient), source_file FROM dispatched_pitches WHERE status IN ('SENT','LOGGED')").fetchall()
+    return {(r[0], r[1]) for r in rows if r[0]}
 
 
 def record_dispatch(recipient: str, subject: str, source_file: str, priority: str, mode: str, status: str):
@@ -154,7 +155,7 @@ def record_dispatch(recipient: str, subject: str, source_file: str, priority: st
             """
             INSERT INTO dispatched_pitches (ts_utc, recipient, subject, source_file, priority, mode, status)
             VALUES (?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(recipient) DO UPDATE SET ts_utc=excluded.ts_utc, status=excluded.status, mode=excluded.mode
+            ON CONFLICT(recipient, source_file) DO UPDATE SET ts_utc=excluded.ts_utc, status=excluded.status, mode=excluded.mode
             """,
             (now, recipient.lower(), subject[:240], source_file, priority, mode, status),
         )
@@ -206,7 +207,7 @@ def collect_candidates(include_self: bool = False) -> list:
             em = (email_addr or "").strip()
             if not em or "@" not in em:
                 continue
-            if (not include_self and em.lower() in SELF_EMAILS) or em.lower() in sent or em.lower() in seen:
+            if (not include_self and em.lower() in SELF_EMAILS) or (em.lower(), "CRM_WARM_REPLY") in sent or em.lower() in seen:
                 continue
             seen.add(em.lower())
             co = (company or "your team").strip()
@@ -234,7 +235,7 @@ def collect_candidates(include_self: bool = False) -> list:
         if not parsed:
             continue
         em_low = parsed["recipient"].lower()
-        if (not include_self and em_low in SELF_EMAILS) or em_low in sent or em_low in seen:
+        if (not include_self and em_low in SELF_EMAILS) or (em_low, parsed["source_file"]) in sent or em_low in seen:
             continue
         seen.add(em_low)
         items.append(parsed)
@@ -281,7 +282,7 @@ def _decode_hdr(val: str) -> str:
 
 
 def check_imap_replies(sender: str, app_pass: str) -> dict:
-    tracked = set(already_sent_recipients())
+    tracked = {r[0] if isinstance(r, tuple) else r for r in already_sent_recipients()}
     if os.path.exists(CRM_DB):
         with sqlite3.connect(CRM_DB) as con:
             for (em,) in con.execute("SELECT LOWER(email) FROM prospects WHERE email IS NOT NULL").fetchall():
