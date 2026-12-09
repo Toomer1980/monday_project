@@ -164,3 +164,7 @@ config/*token*.json
 
 # Printify Art & OAuth Token Hygiene
 deliverables/printify_art/*.png
+
+# Local Reference Assets
+assets/tarot_deck/Porch-Shouting Poetry.html
+assets/tarot_deck/Porch-Shouting Poetry_files/

@@ -19,6 +19,7 @@ COMMANDS = {
     "yt-audit": ("modules/youtube_self_auditor.py", ["--max-thumbs", "6"]),
     "recover": ("modules/stripe_cart_recovery_443.py", []),
     "printify": ("modules/printify_auto_fulfiller.py", []),
+    "orders": ("modules/live_orders_monitor.py", []),
     "syndicate": ("modules/short_syndicator_x_reels.py", ["--publish"]),
     "batch": ("modules/prerender_unattended_batch.py", ["--verify"]),
 }

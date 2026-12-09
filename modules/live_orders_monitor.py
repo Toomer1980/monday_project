@@ -40,9 +40,12 @@ def main():
     print("=" * 74)
 
     # 1. STRIPE LIVE BALANCE & CHECKOUT SESSIONS
-    sk = env.get("STRIPE_SECRET_KEY", "")
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    from modules.stripe_key_resolver import resolve_stripe_live_key
+    sk, sk_src = resolve_stripe_live_key()
     print("\n[1. STRIPE LIVE]")
-    if not sk.startswith("sk_live_"):
+    if not sk.startswith(("sk_live_", "rk_live_")):
         print("  [WARN] STRIPE_SECRET_KEY missing or not in sk_live_ mode.")
     else:
         try:

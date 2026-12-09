@@ -1,3 +1,25 @@
+
+# YT_RESUMABLE_RETRY_HELPER
+def _resumable_upload_with_retry(req, max_retries=10):
+    import socket, time
+    socket.setdefaulttimeout(180)
+    resp = None
+    retries = 0
+    while resp is None:
+        try:
+            status, resp = req.next_chunk(num_retries=5)
+            retries = 0
+            if status:
+                print(f'  Upload progress: {int(status.progress() * 100)}%')
+        except Exception as ex:
+            retries += 1
+            if retries > max_retries:
+                raise
+            wait = min(60, 5 * retries)
+            print(f'  [YT RETRY {retries}/{max_retries}] {type(ex).__name__}: waiting {wait}s before resuming chunk...')
+            time.sleep(wait)
+    return resp
+
 import json
 import math
 import os
@@ -200,9 +222,7 @@ def main():
         "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False},
     }
     req = yt.videos().insert(part="snippet,status", body=body, media_body=MediaFileUpload(mp4_fp, mimetype="video/mp4", resumable=True))
-    resp = None
-    while resp is None:
-        _, resp = req.next_chunk()
+    resp = _resumable_upload_with_retry(req)
     vid = resp["id"]
     try:
         yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(thumb_fp, mimetype="image/png")).execute()

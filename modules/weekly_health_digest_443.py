@@ -66,8 +66,11 @@ def collect_metrics(env, gm_token):
     except Exception as ex:
         lines.append(f"[STOREFRONT] Check warning: {str(ex)[:90]}")
 
-    sk = env.get("STRIPE_SECRET_KEY", "")
-    if sk.startswith("sk_live_"):
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    from modules.stripe_key_resolver import resolve_stripe_live_key
+    sk, sk_src = resolve_stripe_live_key()
+    if sk.startswith(("sk_live_", "rk_live_")):
         try:
             sr = requests.get(
                 "https://api.stripe.com/v1/checkout/sessions",
