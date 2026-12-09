@@ -1,16 +1,17 @@
-import base64
-import hashlib
-import hmac
 import json
 import os
-import secrets
 import sys
 import time
-import urllib.parse
 from datetime import datetime, timezone
 import requests
 
+D = chr(36)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from modules.x_oauth2_client import is_x_oauth2_ready, post_tweet_oauth2  # noqa: E402
+
 ENV_FP = os.path.join(ROOT, ".env")
 OUT_DIR = os.path.join(ROOT, "deliverables", "syndication_ready")
 STATE_FP = os.path.join(ROOT, "data", "syndication_published_state.json")
@@ -19,16 +20,16 @@ TAROT_DIR = os.path.join(ROOT, "deliverables", "tarot_shorts")
 BASE_CAT = "https://sovereigncore-gateway.onrender.com/catalog"
 
 CODEX_META = [
-    ("CDX-001", "2026-12-04", 144, "$28", "S.T.F.U.A.M.Y.O.F.B.", "Before observation, every symbol holds infinite states."),
-    ("CDX-002", "2026-12-05", 233, "$29", "W.I.T.A.F.I.W.W.P.", "Until a boundary folds flat ink across space."),
-    ("CDX-003", "2026-12-06", 377, "$31", "D.F.W.M.A.I.W.F.W.Y.", "Turning silent geometry into a living signal."),
-    ("CDX-004", "2026-12-08", 610, "$34", "T.M.C.H.B.A.F.E.", "That travels through time at the speed of recognition."),
-    ("CDX-005", "2026-12-11", 987, "$39", "I.J.W.T.G.T.F.H.", "Inverting surface and meaning on a single continuous edge."),
-    ("CDX-006", "2026-12-16", 1597, "$47", "I.D.K.W.T.F.I.D.", "Where the observer creates the code and resets the loop."),
+    ("CDX-001", "2026-12-04", 144, D + "28", "S.T.F.U.A.M.Y.O.F.B.", "Before observation, every symbol holds infinite states."),
+    ("CDX-002", "2026-12-05", 233, D + "29", "W.I.T.A.F.I.W.W.P.", "Until a boundary folds flat ink across space."),
+    ("CDX-003", "2026-12-06", 377, D + "31", "D.F.W.M.A.I.W.F.W.Y.", "Turning silent geometry into a living signal."),
+    ("CDX-004", "2026-12-08", 610, D + "34", "T.M.C.H.B.A.F.E.", "That travels through time at the speed of recognition."),
+    ("CDX-005", "2026-12-11", 987, D + "39", "I.J.W.T.G.T.F.H.", "Inverting surface and meaning on a single continuous edge."),
+    ("CDX-006", "2026-12-16", 1597, D + "47", "I.D.K.W.T.F.I.D.", "Where the observer creates the code and resets the loop."),
 ]
 
 
-def load_env(name: str) -> str:
+def load_env(name):
     v = os.environ.get(name, "").strip()
     if v:
         return v
@@ -41,40 +42,7 @@ def load_env(name: str) -> str:
     return ""
 
 
-def _pct(s: str) -> str:
-    return urllib.parse.quote(str(s), safe="~-._")
-
-
-def post_to_x_v2(text: str) -> dict:
-    ck, cs = load_env("X_API_KEY"), load_env("X_API_SECRET")
-    at, ats = load_env("X_ACCESS_TOKEN"), load_env("X_ACCESS_SECRET")
-    if not (ck and cs and at and ats):
-        return {"ok": False, "status": "MISSING_X_KEYS"}
-
-    url = "https://api.x.com/2/tweets"
-    oauth_params = {
-        "oauth_consumer_key": ck,
-        "oauth_nonce": secrets.token_hex(16),
-        "oauth_signature_method": "HMAC-SHA1",
-        "oauth_timestamp": str(int(time.time())),
-        "oauth_token": at,
-        "oauth_version": "1.0",
-    }
-    param_str = "&".join(f"{_pct(k)}={_pct(v)}" for k, v in sorted(oauth_params.items()))
-    base_str = f"POST&{_pct(url)}&{_pct(param_str)}"
-    sig_key = f"{_pct(cs)}&{_pct(ats)}".encode("utf-8")
-    sig = base64.b64encode(hmac.new(sig_key, base_str.encode("utf-8"), hashlib.sha1).digest()).decode("ascii")
-    oauth_params["oauth_signature"] = sig
-    auth_hdr = "OAuth " + ", ".join(f'{_pct(k)}="{_pct(v)}"' for k, v in sorted(oauth_params.items()))
-
-    r = requests.post(url, headers={"Authorization": auth_hdr, "Content-Type": "application/json"}, json={"text": text[:280]}, timeout=20)
-    if r.status_code in (200, 201):
-        tid = (r.json().get("data") or {}).get("id", "")
-        return {"ok": True, "tweet_id": tid, "url": f"https://x.com/i/web/status/{tid}"}
-    return {"ok": False, "status": f"HTTP_{r.status_code}", "err": r.text[:140]}
-
-
-def publish_ig_reel(caption: str, public_video_url: str) -> dict:
+def publish_ig_reel(caption, public_video_url):
     ig_id, ig_tok = load_env("IG_USER_ID"), load_env("IG_ACCESS_TOKEN")
     if not (ig_id and ig_tok and public_video_url):
         return {"ok": False, "status": "MISSING_IG_KEYS_OR_PUBLIC_URL"}
@@ -106,7 +74,7 @@ def build_packets():
             "key": sku, "drop_date": dt, "video_file": vid_path,
             "x_post": f"{sku} [{code}] LIVE ({price}, Cap {cap}). {line}\nClaim 1-click -> {BASE_CAT}?sku={sku}&src=x_codex #CodexDrop #OracleSystems",
             "ig_reels_caption": f"{sku} // {code}\n{line}\nStrictly capped at {cap} units ({price}).\nLink in bio -> {BASE_CAT}?sku={sku}&src=ig_codex\n#Reels #4DArt #OracleSystems",
-            "tiktok_caption": f"Only {cap} units exist. {sku} [{code}] — {line} {BASE_CAT}?sku={sku}&src=tt_codex #Codex #4D",
+            "tiktok_caption": f"Only {cap} units exist. {sku} [{code}] - {line} {BASE_CAT}?sku={sku}&src=tt_codex #Codex #4D",
         })
     for fn in sorted([f for f in (os.listdir(TAROT_DIR) if os.path.isdir(TAROT_DIR) else []) if f.endswith(".mp4")]):
         k = fn.replace(".mp4", "")
@@ -127,7 +95,7 @@ def main():
     json.dump({"ts_utc": datetime.now(timezone.utc).isoformat(), "count": len(packets), "packets": packets},
               open(out_fp, "w", encoding="utf-8", newline="\n"), indent=2)
 
-    x_ready = bool(load_env("X_API_KEY") and load_env("X_API_SECRET") and load_env("X_ACCESS_TOKEN") and load_env("X_ACCESS_SECRET"))
+    x_ready = is_x_oauth2_ready()
     ig_ready = bool(load_env("IG_USER_ID") and load_env("IG_ACCESS_TOKEN"))
     state = json.load(open(STATE_FP, encoding="utf-8-sig")) if os.path.exists(STATE_FP) else {}
     x_posted, ig_posted = 0, 0
@@ -140,24 +108,24 @@ def main():
                 continue
             rec = state.get(k) or {}
             if x_ready and not rec.get("x_id") and x_posted < 1:
-                xr = post_to_x_v2(pkt["x_post"])
+                xr = post_tweet_oauth2(pkt["x_post"])
                 if xr.get("ok"):
-                    rec["x_id"] = xr["tweet_id"]
-                    rec["x_url"] = xr["url"]
+                    rec["x_id"], rec["x_url"] = xr["tweet_id"], xr["url"]
                     x_posted += 1
                     print(f"  [X LIVE POSTED] {k} -> {xr['url']}")
+                else:
+                    print(f"  [X POST ERR]    {k} -> {xr}")
             if ig_ready and not rec.get("ig_id") and ig_posted < 1 and load_env("IG_VIDEO_BASE_URL") and pkt["video_file"]:
                 pub_u = load_env("IG_VIDEO_BASE_URL").rstrip("/") + "/" + os.path.basename(pkt["video_file"])
                 igr = publish_ig_reel(pkt["ig_reels_caption"], pub_u)
                 if igr.get("ok"):
                     rec["ig_id"] = igr["media_id"]
                     ig_posted += 1
-                    print(f"  [IG REEL LIVE]  {k} -> id={igr['media_id']}")
             if rec:
                 state[k] = rec
         json.dump(state, open(STATE_FP, "w", encoding="utf-8", newline="\n"), indent=2)
 
-    print(f"[SYNDICATOR] Bundles={len(packets)} | X_API_Ready={x_ready} (Posted={x_posted}) | IG_API_Ready={ig_ready} (Posted={ig_posted})")
+    print(f"[SYNDICATOR] Bundles={len(packets)} | X_OAuth2_Ready={x_ready} (Posted={x_posted}) | IG_API_Ready={ig_ready} (Posted={ig_posted})")
 
 
 if __name__ == "__main__":
