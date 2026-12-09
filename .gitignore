@@ -168,3 +168,15 @@ deliverables/printify_art/*.png
 # Local Reference Assets
 assets/tarot_deck/Porch-Shouting Poetry.html
 assets/tarot_deck/Porch-Shouting Poetry_files/
+
+# Recurring Assimilated Core Runtime Copies
+modules/assimilated_core/codex_engine.py
+modules/assimilated_core/docopt.py
+modules/assimilated_core/google_auth_httplib2.py
+modules/assimilated_core/isympy.py
+modules/assimilated_core/pynvml.py
+modules/assimilated_core/pythoncom.py
+modules/assimilated_core/pywin32_postinstall.py
+modules/assimilated_core/pywin32_testall.py
+modules/assimilated_core/six.py
+modules/assimilated_core/typing_extensions.py

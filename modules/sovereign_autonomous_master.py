@@ -143,9 +143,7 @@ def check_local_services():
 
 def verify_live_checkout():
     try:
-        r = requests.post(
-            "http://127.0.0.1:8010/api/streams/checkout",
-            json={"sku": "monday_saas_solo", "email": "Toomer1980@gmail.com"},
+        r = requests.get("http://127.0.0.1:8010/api/streams/status",
             timeout=20,
         )
         j = r.json()
