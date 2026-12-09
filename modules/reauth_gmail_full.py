@@ -60,6 +60,6 @@ r = requests.get(
     timeout=15,
 )
 if r.status_code == 200:
-    print(f"[PASS] Gmail 443 Verified -> {r.json().get('emailAddress')} | RefreshToken={'YES' if td.get('refresh_token') else 'NO'}")
+    print(f"[PASS] Gmail 443 Verified: {r.json().get('emailAddress')} | RefreshToken={'YES' if td.get('refresh_token') else 'NO'}")
 else:
     print(f"[FAIL] Gmail 443 HTTP {r.status_code}: {r.text[:180]}")
