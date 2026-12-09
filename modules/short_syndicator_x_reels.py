@@ -115,6 +115,9 @@ def main():
                     print(f"  [X LIVE POSTED] {k} -> {xr['url']}")
                 else:
                     print(f"  [X POST ERR]    {k} -> {xr}")
+                    if xr.get("status") == "HTTP_402":
+                        print("  [X PAUSED]      Add credits at https://console.x.com -> Billing -> Credits")
+                        x_ready = False
             if ig_ready and not rec.get("ig_id") and ig_posted < 1 and load_env("IG_VIDEO_BASE_URL") and pkt["video_file"]:
                 pub_u = load_env("IG_VIDEO_BASE_URL").rstrip("/") + "/" + os.path.basename(pkt["video_file"])
                 igr = publish_ig_reel(pkt["ig_reels_caption"], pub_u)

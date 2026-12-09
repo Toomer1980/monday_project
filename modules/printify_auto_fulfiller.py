@@ -37,10 +37,17 @@ def fulfill_printify_order(session_id: str, sku: str, buyer_email: str, shipping
         return log[session_id]
 
     addr = shipping or {}
+    # PRINTIFY_SKU_MAP_HOOK
+    _map_fp = os.path.join(ROOT, "config", "printify_sku_map.json")
+    _li = {"sku": sku, "quantity": 1}
+    if os.path.exists(_map_fp):
+        _m = (json.load(open(_map_fp, encoding="utf-8-sig")).get("skus") or {}).get(sku.upper()) or {}
+        if _m.get("product_id") and _m.get("variant_id"):
+            _li = {"product_id": str(_m["product_id"]), "variant_id": int(_m["variant_id"]), "quantity": 1}
     payload = {
         "external_id": session_id,
         "label": f"Oracle-{sku}",
-        "line_items": [{"sku": sku, "quantity": 1}],
+        "line_items": [_li],
         "shipping_method": 1,
         "send_shipping_notification": True,
         "address_to": {
