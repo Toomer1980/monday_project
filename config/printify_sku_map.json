@@ -1,0 +1,79 @@
+{
+  "shop_id": "30053223",
+  "skus": {
+    "CDX-001": {
+      "product_id": "6b199773e4967a0e0202f62c",
+      "variant_id": 18532,
+      "title": "CDX-001 | Oracle Systems Codex Drop [S.T.F.U.A.M.Y.O.F.B.]"
+    },
+    "CDX-002": {
+      "product_id": "6b19977c1c3648ecd7081444",
+      "variant_id": 18532,
+      "title": "CDX-002 | Oracle Systems Codex Drop [W.I.T.A.F.I.W.W.P.]"
+    },
+    "CDX-003": {
+      "product_id": "6b199785e4967a0e0202f64d",
+      "variant_id": 18532,
+      "title": "CDX-003 | Oracle Systems Codex Drop [D.F.W.M.A.I.W.F.W.Y.]"
+    },
+    "CDX-004": {
+      "product_id": "6b19978ee58f10dede050ed9",
+      "variant_id": 18532,
+      "title": "CDX-004 | Oracle Systems Codex Drop [T.M.C.H.B.A.F.E.]"
+    },
+    "CDX-005": {
+      "product_id": "6b19979731ab4227c50e6360",
+      "variant_id": 18532,
+      "title": "CDX-005 | Oracle Systems Codex Drop [I.J.W.T.G.T.F.H.]"
+    },
+    "CDX-006": {
+      "product_id": "6b1997a89c8263f2090571e8",
+      "variant_id": 18532,
+      "title": "CDX-006 | Oracle Systems Codex Drop [I.D.K.W.T.F.I.D.]"
+    }
+  },
+  "shop_products": [
+    {
+      "product_id": "6b1997a89c8263f2090571e8",
+      "title": "CDX-006 | Oracle Systems Codex Drop [I.D.K.W.T.F.I.D.]",
+      "default_variant_id": 18532,
+      "default_sku": "15167213714446489481",
+      "enabled_variants": 5
+    },
+    {
+      "product_id": "6b19979731ab4227c50e6360",
+      "title": "CDX-005 | Oracle Systems Codex Drop [I.J.W.T.G.T.F.H.]",
+      "default_variant_id": 18532,
+      "default_sku": "14466314113929876640",
+      "enabled_variants": 5
+    },
+    {
+      "product_id": "6b19978ee58f10dede050ed9",
+      "title": "CDX-004 | Oracle Systems Codex Drop [T.M.C.H.B.A.F.E.]",
+      "default_variant_id": 18532,
+      "default_sku": "11243566349595033611",
+      "enabled_variants": 5
+    },
+    {
+      "product_id": "6b199785e4967a0e0202f64d",
+      "title": "CDX-003 | Oracle Systems Codex Drop [D.F.W.M.A.I.W.F.W.Y.]",
+      "default_variant_id": 18532,
+      "default_sku": "25140316889311881093",
+      "enabled_variants": 5
+    },
+    {
+      "product_id": "6b19977c1c3648ecd7081444",
+      "title": "CDX-002 | Oracle Systems Codex Drop [W.I.T.A.F.I.W.W.P.]",
+      "default_variant_id": 18532,
+      "default_sku": "25810775995385463102",
+      "enabled_variants": 5
+    },
+    {
+      "product_id": "6b199773e4967a0e0202f62c",
+      "title": "CDX-001 | Oracle Systems Codex Drop [S.T.F.U.A.M.Y.O.F.B.]",
+      "default_variant_id": 18532,
+      "default_sku": "31185637963900568297",
+      "enabled_variants": 5
+    }
+  ]
+}

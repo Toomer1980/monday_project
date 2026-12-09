@@ -161,3 +161,6 @@ deliverables/printify_queue/*.json
 # OAuth Token Protection
 config/x_oauth2_token.json
 config/*token*.json
+
+# Printify Art & OAuth Token Hygiene
+deliverables/printify_art/*.png
