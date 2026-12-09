@@ -239,11 +239,21 @@ def main():
             },
             media_body=media,
         )
-        resp = None
+        import socket, time
+        socket.setdefaulttimeout(180)
+        resp, retries = None, 0
         while resp is None:
-            status, resp = req.next_chunk()
-            if status:
-                print(f"  Upload progress: {int(status.progress() * 100)}%")
+            try:
+                status, resp = req.next_chunk(num_retries=5)
+                retries = 0
+                if status:
+                    print(f"  Upload progress: {int(status.progress() * 100)}%")
+            except Exception as ex:
+                retries += 1
+                if retries > 10:
+                    raise
+                print(f"  [YT RETRY {retries}/10] {type(ex).__name__}, waiting {min(60, 5*retries)}s...")
+                time.sleep(min(60, 5 * retries))
         new_id = resp["id"]
         print(f"[LIVE 4K PUBLISHED] https://youtu.be/{new_id}")
         if os.path.exists(th):

@@ -55,11 +55,14 @@ def read_secret_from_clipboard():
         ["powershell", "-NoProfile", "-Command", "Get-Clipboard -Raw"], text=True
     )
     sec = "".join(raw.split())
-    # Immediately wipe clipboard so secret cannot be pasted accidentally later
-    subprocess.run(
-        ["powershell", "-NoProfile", "-Command", "Set-Clipboard -Value ''"],
-        capture_output=True,
-    )
+    if any(bad in sec.lower() for bad in ("python", ".py", "--secret", "http://", "https://", "set-location")):
+        print("[ABORT] Clipboard still holds a command or URL, not the X OAuth 2.0 Client Secret.")
+        print("        Scroll down to 'OAuth 2.0 keys' in X Developer Console, copy the Client Secret, then re-run.")
+        sys.exit(1)
+    if len(sec) < 30 or len(sec) > 80:
+        print(f"[ABORT] Unexpected Client Secret length ({len(sec)}). X OAuth 2.0 Client Secrets are typically ~50 chars.")
+        sys.exit(1)
+    subprocess.run(["powershell", "-NoProfile", "-Command", "Set-Clipboard -Value ''"], capture_output=True)
     return sec
 
 
@@ -76,14 +79,12 @@ def main():
     if "--secret-from-clipboard" in sys.argv:
         mode = "c"
     else:
-        mode = input("  2) X Client Secret [c=Read silently from Clipboard & wipe, m=Masked type, Enter=Keep saved]: ").strip().lower()
+        mode = input("  2) X Client Secret [c=Copy now & read silently, m=Masked type, Enter=Keep saved]: ").strip().lower()
 
     if mode == "c":
+        input("  -> Now click Copy on your OAuth 2.0 Client Secret in X Console, then press Enter here...")
         csec = read_secret_from_clipboard()
-        if len(csec) < 12:
-            print("[ABORT] Clipboard did not hold a valid X Client Secret (len < 12). Copy it first and re-run.")
-            sys.exit(1)
-        print(f"  [OK] Captured Client Secret silently from clipboard (len={len(csec)}) and wiped clipboard.")
+        print(f"  [OK] Captured Client Secret silently (len={len(csec)}) and wiped clipboard.")
     elif mode == "m":
         csec = "".join(getpass.getpass("  Paste/type X Client Secret (hidden): ").split())
         if not csec:
@@ -91,8 +92,6 @@ def main():
     else:
         csec = env.get("X_CLIENT_SECRET", "")
         print("  [OK] Keeping existing saved X Client Secret.")
-
-    upsert_env({"X_CLIENT_ID": cid, "X_CLIENT_SECRET": csec})
 
     verifier = secrets.token_urlsafe(48)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode("ascii")).digest()).rstrip(b"=").decode("ascii")
@@ -160,6 +159,8 @@ def main():
         print(f"[FAIL] Token exchange HTTP {r.status_code}: {r.text[:200]}")
         sys.exit(1)
 
+    # Save to .env ONLY after X confirms the secret is valid
+    upsert_env({"X_CLIENT_ID": cid, "X_CLIENT_SECRET": csec})
     tok = r.json()
     save_token_data({
         "access_token": tok["access_token"],
