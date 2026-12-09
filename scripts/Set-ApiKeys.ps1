@@ -1,1 +1,1 @@
-python (Join-Path (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)) "modules\set_api_keys.py")
+python "C:\Users\toome\OneDrive\Desktop\SovereignCore\modules\set_api_keys.py"

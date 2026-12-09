@@ -157,3 +157,7 @@ Content_Vault_52Weeks/thumbnails/*.png
 Content_Vault_52Weeks/thumbnails/audited/*.png
 deliverables/codex_launch/*.mp4
 deliverables/printify_queue/*.json
+
+# OAuth Token Protection
+config/x_oauth2_token.json
+config/*token*.json
