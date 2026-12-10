@@ -131,6 +131,13 @@ def _legacy_public_base_url() -> str:
     return "http://127.0.0.1:8010"
 
 
+
+# SOVEREIGN_PREVIEW_ROUTE_V2
+@app.route('/static/previews/<path:filename>')
+def _serve_sovereign_previews(filename):
+    from flask import send_from_directory
+    return send_from_directory(os.path.join(ROOT, 'static', 'previews'), filename)
+
 @app.route("/favicon.ico")
 def favicon():
     svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#030712"/><circle cx="32" cy="32" r="20" fill="none" stroke="#34d399" stroke-width="5"/></svg>'
@@ -286,7 +293,42 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #12263f}
 th{color:#7dd3fc;font-size:11px;text-transform:uppercase}
 .sig-arb{color:#fbbf24;font-weight:700}.sig-ok{color:#34d399;font-weight:700}
-</style></head><body><div class="wrap">
+</style><style>
+/* SOVEREIGN_VISUAL_UPGRADE_V2 */
+body { background: radial-gradient(circle at 20% 0%, #0f1b2e 0%, #060913 60%, #03050a 100%) !important; color: #f1f5f9 !important; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important; }
+.sv-hero-strip { max-width: 1240px; margin: 18px auto 24px auto; padding: 20px; border-radius: 16px; background: linear-gradient(135deg, rgba(15,23,42,0.92), rgba(8,47,73,0.65)); border: 1px solid rgba(56,189,248,0.35); box-shadow: 0 20px 50px rgba(0,0,0,0.55); }
+.sv-hero-title { font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: #38bdf8; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+.sv-preview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.sv-prev-card { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid rgba(148,163,184,0.22); background: #0b1120; transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease; }
+.sv-prev-card:hover { transform: translateY(-4px); border-color: #38bdf8; box-shadow: 0 12px 30px rgba(56,189,248,0.25); }
+.sv-prev-card img { width: 100%; height: 150px; object-fit: cover; display: block; }
+.sv-prev-cap { padding: 10px 12px; font-size: 12px; font-weight: 600; color: #e2e8f0; display: flex; justify-content: space-between; }
+.sv-badge { background: rgba(52,211,153,0.16); color: #34d399; border: 1px solid rgba(52,211,153,0.4); padding: 2px 7px; border-radius: 999px; font-size: 10px; }
+.card, .sku-card, .product-card { background: rgba(15,23,42,0.78) !important; border: 1px solid rgba(56,189,248,0.22) !important; border-radius: 14px !important; backdrop-filter: blur(10px); transition: transform .2s ease, border-color .2s ease !important; }
+.card:hover, .sku-card:hover, .product-card:hover { transform: translateY(-3px); border-color: rgba(52,211,153,0.65) !important; box-shadow: 0 14px 34px rgba(0,0,0,0.45) !important; }
+</style>
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+  if (document.getElementById('sv4kHero')) return;
+  var sec = document.createElement('section');
+  sec.id = 'sv4kHero';
+  sec.className = 'sv-hero-strip';
+  sec.innerHTML = '<div class="sv-hero-title"><span>ORACLE SYSTEMS // 4K UHD &amp; FIBONACCI COLLECTOR PREVIEWS</span><span class="sv-badge">LIVE STRIPE + PRINTIFY</span></div>' +
+    '<div class="sv-preview-grid">' +
+    '<div class="sv-prev-card"><img src="/static/previews/vault_ep06.jpg" alt="4K Master Ep06"/><div class="sv-prev-cap"><span>4K UHD 4D Alignment</span><span class="sv-badge">3840x2160</span></div></div>' +
+    '<div class="sv-prev-card"><img src="/static/previews/vault_ep07.jpg" alt="4K Master Ep07"/><div class="sv-prev-cap"><span>Studio VFX Pack</span><span class="sv-badge">$499</span></div></div>' +
+    '<div class="sv-prev-card"><img src="/static/previews/CDX-001.jpg" alt="CDX-001 Drop"/><div class="sv-prev-cap"><span>CDX-001 Collector Tee</span><span class="sv-badge">Cap 144</span></div></div>' +
+    '<div class="sv-prev-card"><img src="/static/previews/CDX-006.jpg" alt="CDX-006 Drop"/><div class="sv-prev-cap"><span>CDX-006 Apex Edition</span><span class="sv-badge">Cap 1597</span></div></div>' +
+    '</div>';
+  var anchor = document.querySelector('main, .container, .catalog-grid, #catalog') || document.body.firstChild;
+  if (anchor && anchor.parentNode) { anchor.parentNode.insertBefore(sec, anchor); }
+  document.querySelectorAll('img').forEach(function(im){
+    var m = (im.src || '').match(/(CDX-00[1-6])/i);
+    if (m) { im.src = '/static/previews/' + m[1].toUpperCase() + '.jpg'; }
+  });
+});
+</script>
+</head><body><div class="wrap">
 <div class="top">
   <div><h2 style="margin:0;color:#38bdf8">ORACLE SYSTEMS LLC // EXECUTIVE COMMAND HUD</h2>
   <div id="ts" class="sub">Loading live telemetry...</div></div>
