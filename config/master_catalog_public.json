@@ -13,7 +13,10 @@
       "interval": null,
       "badge": "CODEX FIBONACCI DROP",
       "desc": "Cap 144 | 1D Point Anchor - Limited Fibonacci-Mobius collector drop.",
-      "tax_code": "txcd_10000000"
+      "tax_code": "txcd_10000000",
+      "price_usd": 28,
+      "price": 28,
+      "one_time_usd": 28
     },
     {
       "sku": "CDX-002",
@@ -24,7 +27,10 @@
       "interval": null,
       "badge": "CODEX FIBONACCI DROP",
       "desc": "Cap 233 | 2D Flat Plane - Limited Fibonacci-Mobius collector drop.",
-      "tax_code": "txcd_10000000"
+      "tax_code": "txcd_10000000",
+      "price_usd": 29,
+      "price": 29,
+      "one_time_usd": 29
     },
     {
       "sku": "CDX-003",
@@ -35,7 +41,10 @@
       "interval": null,
       "badge": "CODEX FIBONACCI DROP",
       "desc": "Cap 377 | 3D Volume Form - Limited Fibonacci-Mobius collector drop.",
-      "tax_code": "txcd_10000000"
+      "tax_code": "txcd_10000000",
+      "price_usd": 31,
+      "price": 31,
+      "one_time_usd": 31
     },
     {
       "sku": "CDX-004",
@@ -46,7 +55,10 @@
       "interval": null,
       "badge": "CODEX FIBONACCI DROP",
       "desc": "Cap 610 | 4D Spacetime Recognition - Limited Fibonacci-Mobius collector drop.",
-      "tax_code": "txcd_10000000"
+      "tax_code": "txcd_10000000",
+      "price_usd": 34,
+      "price": 34,
+      "one_time_usd": 34
     },
     {
       "sku": "CDX-005",
@@ -57,7 +69,10 @@
       "interval": null,
       "badge": "CODEX FIBONACCI DROP",
       "desc": "Cap 987 | Single-Sided Edge - Limited Fibonacci-Mobius collector drop.",
-      "tax_code": "txcd_10000000"
+      "tax_code": "txcd_10000000",
+      "price_usd": 39,
+      "price": 39,
+      "one_time_usd": 39
     },
     {
       "sku": "CDX-006",
@@ -68,7 +83,10 @@
       "interval": null,
       "badge": "CODEX FIBONACCI DROP",
       "desc": "Cap 1597 | Theory of Everything Loop - Limited Fibonacci-Mobius collector drop.",
-      "tax_code": "txcd_10000000"
+      "tax_code": "txcd_10000000",
+      "price_usd": 47,
+      "price": 47,
+      "one_time_usd": 47
     },
     {
       "sku": "assetpack15",
