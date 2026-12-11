@@ -128,12 +128,12 @@ def main():
         now_iso = datetime.now(timezone.utc).isoformat()
         sl = (subj + " " + snip).lower()
 
-        if any(k in sl for k in ("unsubscribe", "remove me", "stop emailing", "not interested", "opt out")):
+        if re.search(r"\b(stop|unsubscribe|opt[- ]?out|remove me|do not contact|not interested|no thanks)\b", sl):
             with sqlite3.connect(CRM_DB) as con:
                 con.execute("UPDATE prospects SET stage='DO_NOT_CONTACT', updated_utc=? WHERE id=?", (now_iso, pid))
             seen[mid] = {"company": company, "email": em, "intent": "UNSUBSCRIBE", "ts_utc": now_iso}
             continue
-        if any(k in sl for k in ("out of office", "automatic reply", "auto-reply", "vacation")):
+        if any(k in sl for k in ("out of office", "automatic reply", "auto-reply", "vacation", "thank you for reaching out", "will review the email", "get back to you shortly", "delivery status notification")):
             seen[mid] = {"company": company, "email": em, "intent": "OOO_AUTO", "ts_utc": now_iso}
             continue
 

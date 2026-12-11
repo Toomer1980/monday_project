@@ -221,7 +221,7 @@ def collect_candidates(include_self: bool = False) -> list:
                     "Geometric VFX & Reels Pack and custom AI production workflows:\n"
                     f"{RENDER_CATALOG}\n\n"
                     "Reply with your preferred slot for a 10-minute walkthrough, or activate directly from the link above.\n\n"
-                    "Best,\nThomas Toomer II\nFounder, Oracle Systems LLC\nToomer1980@gmail.com\n\n"
+                    "Best,\nThomas Toomer\nFounder, Oracle Systems LLC\nToomer1980@gmail.com\n\n"
                     "---\nOracle Systems LLC | Oxford, NY | Reply 'STOP' anytime to opt out."
                 ),
                 "source_file": "CRM_WARM_REPLY",
@@ -264,7 +264,7 @@ def open_smtp_connection(sender: str, app_pass: str):
 
 def build_email_msg(sender: str, item: dict) -> EmailMessage:
     msg = EmailMessage()
-    msg["From"] = f"Thomas Toomer II <{sender}>"
+    msg["From"] = f"Thomas Toomer <{sender}>"
     msg["To"] = item["recipient"]
     msg["Subject"] = item["subject"]
     msg["Reply-To"] = sender
