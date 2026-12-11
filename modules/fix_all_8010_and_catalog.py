@@ -1,4 +1,5 @@
 import ast
+import importlib
 import json
 import os
 import py_compile
@@ -11,21 +12,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HUB_FP = os.path.join(ROOT, "modules", "revenue_streams_hub.py")
 PUB_CAT = os.path.join(ROOT, "config", "master_catalog_public.json")
 MAS_CAT = os.path.join(ROOT, "data", "master_corporate_catalog.json")
-
-CODEX_PRICES = {
-    "CDX-001": 28, "CDX-002": 29, "CDX-003": 31,
-    "CDX-004": 34, "CDX-005": 39, "CDX-006": 47,
-}
+CODEX_PRICES = {"CDX-001": 28, "CDX-002": 29, "CDX-003": 31, "CDX-004": 34, "CDX-005": 39, "CDX-006": 47}
 
 print("=" * 74)
-print(" 1. RESTORING 116-SKU CATALOG & FIXING revenue_streams_hub.py")
+print(" [1/6] RESTORING 116-SKU CATALOG & REPAIRING revenue_streams_hub.py")
 print("=" * 74)
 
-# A. Restore config/master_catalog_public.json from commit 2b401903 if it has < 50 SKUs
 cur_streams = []
 if os.path.exists(PUB_CAT):
     try:
-        cur_streams = (json.load(open(PUB_CAT, encoding="utf-8-sig")).get("streams") or [])
+        cur_streams = json.load(open(PUB_CAT, encoding="utf-8-sig")).get("streams") or []
     except Exception:
         cur_streams = []
 
@@ -37,26 +33,23 @@ if len(cur_streams) < 50:
             obj = json.loads(raw)
             if len(obj.get("streams") or []) >= 50:
                 restored = obj
-                print(f"  [RESTORED CATALOG] Loaded {len(obj['streams'])} SKUs from git {ref}")
+                print(f"  [RESTORED] Loaded {len(obj['streams'])} SKUs from git {ref}")
                 break
         except Exception:
             pass
+    if restored is None and os.path.exists(r"C:\SovereignCore_Backup\config\master_catalog_public.json"):
+        obj = json.load(open(r"C:\SovereignCore_Backup\config\master_catalog_public.json", encoding="utf-8-sig"))
+        if len(obj.get("streams") or []) >= 50:
+            restored = obj
+            print(f"  [RESTORED] Loaded {len(obj['streams'])} SKUs from off-OneDrive backup")
     if restored is None:
-        bak_pub = r"C:\SovereignCore_Backup\config\master_catalog_public.json"
-        if os.path.exists(bak_pub):
-            obj = json.load(open(bak_pub, encoding="utf-8-sig"))
-            if len(obj.get("streams") or []) >= 50:
-                restored = obj
-                print(f"  [RESTORED CATALOG] Loaded {len(obj['streams'])} SKUs from off-OneDrive backup")
-    if restored is None:
-        print("  [ABORT] Could not find 116-SKU catalog backup in git or C:\\SovereignCore_Backup.")
+        print("  [ABORT] Could not locate 116-SKU catalog backup.")
         sys.exit(1)
     cat = restored
 else:
     cat = json.load(open(PUB_CAT, encoding="utf-8-sig"))
-    print(f"  [OK CATALOG] config/master_catalog_public.json already has {len(cur_streams)} SKUs")
+    print(f"  [OK] Catalog already has {len(cur_streams)} SKUs")
 
-# Ensure CDX-001..CDX-006 all have exact prices (fixes $0 SVG badges)
 for s in (cat.get("streams") or []):
     sku = str(s.get("sku") or "").upper()
     if sku in CODEX_PRICES:
@@ -70,20 +63,15 @@ os.makedirs(os.path.dirname(MAS_CAT), exist_ok=True)
 with open(PUB_CAT, "w", encoding="utf-8", newline="\n") as f:
     json.dump(cat, f, indent=2)
 shutil.copy2(PUB_CAT, MAS_CAT)
-print(f"  [SYNCED] Both public & master catalog locked at {cat['total_skus']} SKUs (CDX-001..006 priced $28-$47)")
 
-# B. Cleanly strip all prior hook blocks AND any orphan _register_sovereign_v3_hooks(app) calls
 src = open(HUB_FP, encoding="utf-8-sig").read()
 src = re.sub(r"<style>\s*/\*\s*SOVEREIGN_VISUAL_UPGRADE_V2\s*\*/[\s\S]*?</script>\s*", "", src)
 src = re.sub(r"\n?# === SOVEREIGN_SAFE_HOOKS_V3 ===[\s\S]*?# === END_SOVEREIGN_SAFE_HOOKS_V3 ===\n?", "\n", src)
 src = re.sub(r"\n?# CODEX_BUYER_SHIPPING_579[\s\S]*?return stripe_mod\.checkout\.Session\.create\(\*\*kwargs\)\n+", "\n", src)
 src = re.sub(r"^\s*_register_sovereign_v3_hooks\s*\([^)]*\)\s*$", "", src, flags=re.M)
 src = src.replace("_create_stripe_checkout_with_codex_shipping(stripe, ", "stripe.checkout.Session.create(")
-
-# Validate clean AST before reinserting
 ast.parse(src)
 
-# Fix SVG price fallback chain so CDX-004..006 always display exact price
 fallback_expr = (
     'item.get("price_usd") or item.get("one_time_usd") or item.get("price") '
     'or item.get("monthly_usd") or {"CDX-001":28,"CDX-002":29,"CDX-003":31,"CDX-004":34,"CDX-005":39,"CDX-006":47}.get(sku.upper(), 0)'
@@ -171,23 +159,18 @@ _register_sovereign_v3_hooks(app)
 # === END_SOVEREIGN_SAFE_HOOKS_V3 ===
 '''
 
-# Place block right before `if __name__ == "__main__":` (so `app` is guaranteed defined)
 main_match = re.search(r'^if\s+__name__\s*==\s*[\'"]__main__[\'"]\s*:', src, flags=re.M)
 if main_match:
-    idx = main_match.start()
-    patched = src[:idx] + safe_block + "\n" + src[idx:]
+    patched = src[:main_match.start()] + safe_block + "\n" + src[main_match.start():]
 else:
     patched = src + "\n" + safe_block + "\n"
-
 patched = patched.replace("stripe.checkout.Session.create(", "_create_stripe_checkout_with_codex_shipping(stripe, ")
+
 with open(HUB_FP, "w", encoding="utf-8", newline="\n") as f:
     f.write(patched)
-
 py_compile.compile(HUB_FP, doraise=True)
+
 sys.path.insert(0, ROOT)
-import importlib
 mod = importlib.import_module("modules.revenue_streams_hub")
-tc = mod.app.test_client()
-st = tc.get("/api/streams/status").get_json()
-print(f"  [IMPORT PASS] revenue_streams_hub loaded cleanly | SKUs={st.get('streams_count')} | Stripe={st.get('stripe_key_mode')}")
-print("=" * 74)
+st = mod.app.test_client().get("/api/streams/status").get_json()
+print(f"  [PASS] revenue_streams_hub verified | SKUs={st.get('streams_count')} | Stripe={st.get('stripe_key_mode')}")
