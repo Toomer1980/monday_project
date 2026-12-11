@@ -1,8 +1,9 @@
-import json
+import glob
 import os
 import shutil
+import stat
 import subprocess
-import sys
+import time
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -82,7 +83,6 @@ def make_reveal_png(badge, headline, body_line, cta_line, out_png, art_jpg=None)
 
     d.rounded_rectangle((55, card_y, 1025, card_y + 260), radius=28, fill=(5, 14, 30, 220), outline=(52, 211, 153, 255), width=4)
     draw_centered(d, headline, card_y + 30, font(60), (250, 204, 21, 255), sw=4)
-    # Word-wrap body_line cleanly into max 2 lines
     words, lines, cur = body_line.split(), [], ""
     for w in words:
         if len(cur + " " + w) <= 34:
@@ -100,8 +100,33 @@ def make_reveal_png(badge, headline, body_line, cta_line, out_png, art_jpg=None)
     img.save(out_png)
 
 
+def safe_replace(tmp_mp4, out_mp4):
+    for attempt in range(5):
+        try:
+            if os.path.exists(out_mp4):
+                os.chmod(out_mp4, stat.S_IWRITE)
+            os.replace(tmp_mp4, out_mp4)
+            return True
+        except PermissionError:
+            time.sleep(0.8 * (attempt + 1))
+    # Fallback if OneDrive or Explorer preview still holds rename handle
+    try:
+        with open(tmp_mp4, "rb") as src_f, open(out_mp4, "wb") as dst_f:
+            shutil.copyfileobj(src_f, dst_f)
+        os.remove(tmp_mp4)
+        return True
+    except Exception as ex:
+        print(f"  [WARN LOCKED] Could not overwrite {os.path.basename(out_mp4)}: {ex}")
+        return False
+
+
 def composite_short(src_mp4, hook_png, rev_png, out_mp4, ffmpeg):
-    tmp_mp4 = out_mp4 + ".tmp.mp4"
+    tmp_mp4 = os.path.join(TMP_DIR, os.path.basename(out_mp4) + ".tmp.mp4")
+    if os.path.exists(tmp_mp4):
+        try:
+            os.remove(tmp_mp4)
+        except Exception:
+            pass
     cmd = [
         ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
         "-i", src_mp4, "-i", hook_png, "-i", rev_png,
@@ -113,17 +138,27 @@ def composite_short(src_mp4, hook_png, rev_png, out_mp4, ffmpeg):
     ]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode == 0 and os.path.exists(tmp_mp4) and os.path.getsize(tmp_mp4) > 500_000:
-        shutil.move(tmp_mp4, out_mp4)
-        return True
+        return safe_replace(tmp_mp4, out_mp4)
     if os.path.exists(tmp_mp4):
-        os.remove(tmp_mp4)
+        try:
+            os.remove(tmp_mp4)
+        except Exception:
+            pass
     return False
 
 
 def main():
     print("=" * 74)
-    print(" [2/6] ADDING 2-SEC HOOKS, REVEALS & CTAs TO ALL 15 VIRAL SHORTS")
+    print(" [1/3] BUILDING ALL 15 VIRAL OVERLAYS (LOCK-SAFE MODE)")
     print("=" * 74)
+    # Close Windows Media Player if it is locking Tarot_Viral_00.mp4
+    subprocess.run(["taskkill", "/F", "/IM", "Microsoft.Media.Player.exe"], capture_output=True)
+    for stale in glob.glob(os.path.join(VIRAL_DIR, "*.tmp.mp4")):
+        try:
+            os.remove(stale)
+        except Exception:
+            pass
+
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         print("  [ABORT] ffmpeg missing in PATH.")
@@ -140,8 +175,8 @@ def main():
         make_reveal_png("ORACLE SYSTEMS // 432Hz TAROT", card, insight, "SHOP COLLECTOR DROPS - LINK IN BIO", p2)
         out_v = os.path.join(VIRAL_DIR, f"Tarot_Viral_{idx:02d}.mp4")
         if composite_short(src, p1, p2, out_v, ffmpeg):
-            shutil.copy2(out_v, src)
             ok_t += 1
+            print(f"  [OK TAROT {idx+1}/9] {os.path.basename(out_v)} ({round(os.path.getsize(out_v)/1048576, 1)} MB)")
 
     base_bg = os.path.join(TAROT_DIR, "Tarot_PreRendered_00.mp4")
     for idx, (sku, h1, code, line, price) in enumerate(CODEX_HOOKS):
@@ -158,8 +193,11 @@ def main():
         out_c = os.path.join(VIRAL_DIR, f"Codex_Viral_{sku}.mp4")
         if composite_short(bg_src, p1, p2, out_c, ffmpeg):
             ok_c += 1
+            print(f"  [OK CODEX {idx+1}/6] {os.path.basename(out_c)} ({round(os.path.getsize(out_c)/1048576, 1)} MB)")
 
-    print(f"  [PASS] Upgraded {ok_t}/9 Tarot Shorts + Created {ok_c}/6 Codex Product Shorts -> deliverables/viral_shorts/")
+    print("-" * 74)
+    print(f" [DONE] Finished {ok_t}/9 Tarot Shorts + {ok_c}/6 Codex Shorts ({ok_t + ok_c}/15 total) -> deliverables/viral_shorts/")
+    print("=" * 74)
 
 
 if __name__ == "__main__":

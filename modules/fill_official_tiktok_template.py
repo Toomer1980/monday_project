@@ -55,20 +55,50 @@ def find_official_template():
     return hits[0][1] if hits else ""
 
 
+def detect_exact_mens_tshirt_category(wb):
+    # 1. Inspect every worksheet (including hidden dropdown/data sheets) for Men's Short-sleeve T-shirts
+    best = ""
+    for sname in wb.sheetnames:
+        ws = wb[sname]
+        for row in ws.iter_rows(min_row=1, max_row=min(500, ws.max_row), max_col=min(20, ws.max_column), values_only=True):
+            for val in row:
+                if not isinstance(val, str):
+                    continue
+                s = val.strip()
+                low = s.lower()
+                if "dress" in low or "women" in low:
+                    continue
+                if "short-sleeve t-shirts" in low and ("/" in s or ">" in s):
+                    return s
+                if ("menswear" in low or "men's tops" in low) and "t-shirt" in low and not best:
+                    best = s
+
+    # 2. Check Template data validations for inline category dropdown string
+    ws_t = wb["Template"]
+    for dv in (ws_t.data_validations.dataValidation if ws_t.data_validations else []):
+        f1 = str(dv.formula1 or "").strip().strip('"')
+        low = f1.lower()
+        if "t-shirt" in low and "dress" not in low and "women" not in low and not f1.startswith("="):
+            return f1.split(",")[0].strip()
+
+    return best or "Menswear & Underwear/Men's Tops/Men's Short-sleeve T-shirts"
+
+
 def main():
     print("=" * 74)
-    print(" [3/6] POPULATING OFFICIAL TIKTOK SHOP EXCEL TEMPLATE (ZERO BLANK ROWS)")
+    print(" [2/3] FIXING CATEGORY IN OFFICIAL TIKTOK SHOP EXCEL TEMPLATE")
     print("=" * 74)
     tpl_fp = find_official_template()
     if not tpl_fp:
-        print("  [INFO] Official multi-tab TikTok template not found in Downloads/Desktop; using deliverables/tiktok_shop_cdx001_cdx006_variations_fixed.xlsx")
+        print("  [WARN] Official multi-tab TikTok template not found in Downloads/Desktop.")
         return
 
     print(f"  [FOUND TEMPLATE] {tpl_fp}")
     wb = openpyxl.load_workbook(tpl_fp)
     ws = wb["Template"]
 
-    # Detect header row containing 'Product name'
+    cat_val = detect_exact_mens_tshirt_category(wb)
+
     hdr_row = None
     cols = {}
     for r in range(1, min(10, ws.max_row + 1)):
@@ -76,7 +106,7 @@ def main():
         if any("product name" in v for v in vals.values()):
             hdr_row = r
             for c, low in vals.items():
-                if low == "category" or "category" in low and "cat" not in cols:
+                if low == "category" or ("category" in low and "cat" not in cols):
                     cols["cat"] = c
                 elif low == "brand" or ("brand" in low and "brand" not in cols):
                     cols["brand"] = c
@@ -116,30 +146,16 @@ def main():
         print("  [WARN] Could not locate 'Product name' header row inside Template sheet.")
         return
 
-    # Find first data row (skip TikTok's Required/Optional/Instruction rows below header)
+    # Skip instruction/guidance rows right below header; also remove any Women's dress example row
     start_row = hdr_row + 1
     while start_row <= min(hdr_row + 6, ws.max_row):
         row_blob = " ".join(str(ws.cell(start_row, c).value or "") for c in range(1, min(12, ws.max_column + 1))).lower()
-        if any(k in row_blob for k in ("required", "optional", "max ", "enter the", "example", "do not edit")):
+        if any(k in row_blob for k in ("required", "optional", "max ", "enter the", "do not edit", "example")):
             start_row += 1
         else:
             break
 
-    # Grab exact category string from TikTok's own row or Example sheet if available
-    cat_val = "Menswear & Underwear/Men's Tops/T-Shirts"
-    if "cat" in cols:
-        ex_cat = ws.cell(start_row, cols["cat"]).value
-        if ex_cat and "/" in str(ex_cat):
-            cat_val = str(ex_cat).strip()
-        elif "Example" in wb.sheetnames:
-            ex_ws = wb["Example"]
-            for rr in range(1, min(10, ex_ws.max_row + 1)):
-                cv = str(ex_ws.cell(rr, cols["cat"]).value or "").strip()
-                if "shirt" in cv.lower() or "top" in cv.lower():
-                    cat_val = cv
-                    break
-
-    # Delete all existing data/blank rows from start_row to end so zero empty rows trigger errors
+    # Purge ALL existing data/example rows from start_row downward (removes Women's dresses row cleanly)
     if ws.max_row >= start_row:
         ws.delete_rows(start_row, ws.max_row - start_row + 1)
 
@@ -190,8 +206,9 @@ def main():
             row_i += 1
 
     wb.save(OUT_FP)
-    print(f"  [PASS] Populated official TikTok template -> {OUT_FP}")
+    print(f"  [PASS] Rebuilt {OUT_FP}")
     print(f"         StartRow={start_row} | RowsWritten={row_i - start_row} | Category='{cat_val}'")
+    print("=" * 74)
 
 
 if __name__ == "__main__":
