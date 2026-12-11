@@ -85,7 +85,7 @@ def main():
 
     sku, pack_name, price = find_studio_sku()
     catalog_url = f"https://sovereigncore-gateway.onrender.com/catalog?sku={sku}&src=b2b_motionvillee"
-    yt_sample = "https://youtu.be/AgTOPUkW_qM"
+    yt_sample = "https://youtu.be/oyG6y1fFBy0"
 
     reply_subj = subj if subj.lower().startswith("re:") else f"Re: {subj}"
     reply_body = (
