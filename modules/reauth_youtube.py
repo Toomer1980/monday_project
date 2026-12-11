@@ -1,4 +1,5 @@
 import json, os, subprocess, sys
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOK_FP = os.path.join(ROOT, "config", "youtube_token.json")
 try:
@@ -13,7 +14,7 @@ scopes = td.get("scopes") or [
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube.force-ssl",
 ]
-cfg = {
+client_cfg = {
     "installed": {
         "client_id": td["client_id"],
         "client_secret": td["client_secret"],
@@ -22,11 +23,11 @@ cfg = {
         "redirect_uris": ["http://localhost"],
     }
 }
-print("=== OPENING GOOGLE SIGN-IN TO REFRESH YOUTUBE TOKEN ===")
-creds = InstalledAppFlow.from_client_config(cfg, scopes).run_local_server(port=0, access_type="offline", prompt="consent")
+print("=== OPENING GOOGLE OAUTH IN BROWSER TO REFRESH YOUTUBE TOKEN ===")
+creds = InstalledAppFlow.from_client_config(client_cfg, scopes).run_local_server(port=0, access_type="offline", prompt="consent")
 td["token"] = creds.token
 if creds.refresh_token:
     td["refresh_token"] = creds.refresh_token
 json.dump(td, open(TOK_FP, "w", encoding="utf-8", newline="\n"), indent=2)
-print("[OK] YouTube token refreshed and saved.")
+print("[YOUTUBE TOKEN REFRESHED] Saved to config/youtube_token.json")
 subprocess.run([sys.executable, os.path.join(ROOT, "modules", "youtube_self_auditor.py"), "--max-thumbs", "6"], cwd=ROOT)

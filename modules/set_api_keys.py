@@ -1,4 +1,4 @@
-import os, webbrowser
+import os, subprocess, sys, webbrowser, requests
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENV_FP = os.path.join(ROOT, ".env")
@@ -13,7 +13,7 @@ KEYS = [
     ("IG_ACCESS_TOKEN",    "8) Instagram Graph Access Token"),
 ]
 
-print("=== OPENING API TOKEN PORTALS IN BROWSER ===")
+print("=== OPENING API TOKEN PORTALS IN YOUR BROWSER ===")
 for url in (
     "https://printify.com/app/account/api",
     "https://developer.x.com/en/portal/dashboard",
@@ -22,7 +22,7 @@ for url in (
     webbrowser.open(url)
 
 lines = open(ENV_FP, encoding="utf-8-sig", errors="replace").read().splitlines() if os.path.exists(ENV_FP) else []
-print("\n=== LOCAL .env VAULT (GIT-IGNORED | PRESS ENTER TO SKIP/KEEP) ===")
+print("\n=== SECURE LOCAL .env VAULT (GIT-IGNORED | PRESS ENTER TO SKIP ANY KEY) ===")
 for key, label in KEYS:
     val = input(f"  {label}: ").strip()
     if not val:
@@ -39,3 +39,23 @@ for key, label in KEYS:
 
 with open(ENV_FP, "w", encoding="utf-8", newline="\n") as f:
     f.write("\n".join(lines) + "\n")
+
+env = {}
+for ln in lines:
+    if "=" in ln and not ln.strip().startswith("#"):
+        k, v = ln.split("=", 1)
+        env[k.strip()] = v.strip().strip('"').strip("'")
+
+print("\n=== LIVE API CONNECTION CHECKS ===")
+pt = env.get("PRINTIFY_API_TOKEN", "")
+if pt:
+    try:
+        r = requests.get("https://api.printify.com/v1/shops.json", headers={"Authorization": "Bearer " + pt}, timeout=15)
+        print("  [PRINTIFY API] HTTP", r.status_code, r.text[:160])
+    except Exception as ex:
+        print("  [PRINTIFY API] Error:", ex)
+else:
+    print("  [PRINTIFY API] Skipped (not set yet)")
+
+subprocess.run([sys.executable, os.path.join(ROOT, "modules", "printify_auto_fulfiller.py")], cwd=ROOT)
+subprocess.run([sys.executable, os.path.join(ROOT, "modules", "short_syndicator_x_reels.py"), "--publish"], cwd=ROOT)
