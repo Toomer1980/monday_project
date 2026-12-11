@@ -138,6 +138,10 @@ def _legacy_public_base_url() -> str:
 _register_sovereign_v3_hooks(app)
 
 
+
+_register_sovereign_v3_hooks(app)
+
+
 # === SOVEREIGN_SAFE_HOOKS_V3 ===
 def _create_stripe_checkout_with_codex_shipping(stripe_mod, **kwargs):
     meta = kwargs.get("metadata") or {}
