@@ -239,6 +239,9 @@ def make_4k_vertical_reveal_png(badge, headline, body_line, cta_line, out_png, a
     # Bottom CTA pill (safely above YouTube Shorts & TikTok bottom overlay)
     d.rounded_rectangle((170, 2940, 1990, 3165), radius=82, fill=(5, 150, 105, 248), outline=(167, 243, 208, 255), width=7)
     draw_centered_text(d, cta_line, 3006, load_font(72, bold=True), (255, 255, 255, 255), W, stroke_w=4)
+    # Full Engagement Reminder Bar (Safely inside Shorts/TikTok bottom margin)
+    d.rounded_rectangle((170, 3190, 1990, 3295), radius=48, fill=(5, 12, 28, 232), outline=(250, 204, 21, 220), width=4)
+    draw_centered_text(d, "LIKE | FOLLOW | SUBSCRIBE | SHARE | SAVE | COMMENT", 3218, load_font(44, bold=True), (250, 204, 21, 255), W, stroke_w=3)
     img.save(out_png)
 
 
