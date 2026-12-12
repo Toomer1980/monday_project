@@ -194,7 +194,12 @@ def make_4k_vertical_hook_png(top_line, sub_line, pill_line, out_png):
     # Top glassmorphic card inside safe zone (y=460..1040, left/right 150px margin)
     d.rounded_rectangle((140, 460, 2020, 1020), radius=56, fill=(5, 11, 26, 228), outline=(56, 189, 248, 255), width=8)
     d.rounded_rectangle((148, 468, 2012, 1012), radius=50, outline=(250, 204, 21, 95), width=3)
-    draw_centered_text(d, top_line, 530, load_font(148, bold=True), (250, 204, 21, 255), W, stroke_w=10)
+    hf = load_font(148, bold=True)
+    for sz in (148, 134, 122, 110, 98):
+        cand = load_font(sz, bold=True)
+        if d.textbbox((0, 0), top_line, font=cand)[2] <= 1740:
+            hf = cand; break
+    draw_centered_text(d, top_line, 545, hf, (250, 204, 21, 255), W, stroke_w=9)
     draw_centered_text(d, sub_line, 760, load_font(78, bold=True), (240, 249, 255, 255), W, stroke_w=6)
 
     # Bottom safe-zone retention pill (y=2920..3140, safely above Shorts/TikTok caption UI)

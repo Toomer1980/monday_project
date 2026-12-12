@@ -1302,25 +1302,35 @@
     },
     {
       "sku": "bespoke_4k_cinema_suite",
-      "name": "Bespoke 4K Cinema 4D VFX Master Suite (Custom Brand Colors + Stems)",
-      "category": "agency_luxury",
+      "name": "Bespoke 4K Cinema 4D VFX Master Suite",
+      "category": "B2B Assets",
+      "price_cents": 49900,
+      "mode": "payment",
+      "interval": null,
+      "badge": "W2 // STUDIO VFX",
+      "desc": "Extended commercial license for animation & reels studios (Motionvillee-tier agency production pack).",
+      "tax_code": "txcd_10000000",
+      "title": "Bespoke 4K Cinema 4D VFX Master Suite",
+      "description": "6 bespoke 3840x2160 4K bt709 volumetric loops in custom brand colors + 48kHz -14 LUFS harmonic stems + exclusive commercial rights.",
       "price_usd": 2500,
       "price": 2500,
-      "one_time_usd": 2500,
-      "billing": "one_time",
-      "deliverable": "6 bespoke 3840x2160 4K bt709 volumetric loops + 48kHz -14 LUFS harmonic stems + exclusive client rights",
-      "status": "ACTIVE"
+      "one_time_usd": 2500
     },
     {
       "sku": "sovereign_enterprise_retainer",
-      "name": "Sovereign Enterprise Autonomous Visual & Revenue Pipeline (White-Glove)",
-      "category": "agency_luxury",
+      "name": "Sovereign Enterprise Autonomous Visual Pipeline",
+      "category": "B2B Assets",
+      "price_cents": 49900,
+      "mode": "payment",
+      "interval": null,
+      "badge": "W2 // STUDIO VFX",
+      "desc": "Extended commercial license for animation & reels studios (Motionvillee-tier agency production pack).",
+      "tax_code": "txcd_10000000",
+      "title": "Sovereign Enterprise Autonomous Visual Pipeline",
+      "description": "White-glove custom 4K volumetric content engine, full commercial licensing, and automated multi-channel monetization deployment.",
       "price_usd": 5000,
       "price": 5000,
-      "one_time_usd": 5000,
-      "billing": "one_time",
-      "deliverable": "Full custom 4K volumetric content engine, commercial licensing, and automated multi-channel monetization deployment",
-      "status": "ACTIVE"
+      "one_time_usd": 5000
     }
   ]
 }
