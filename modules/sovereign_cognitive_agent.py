@@ -204,7 +204,7 @@ def ollama_rewrite_title(model, cur_title, arm_id, is_short):
                 txt = re.sub(r"[^\x20-\x7E]", "", txt).strip()
                 if is_short and "#shorts" not in txt.lower():
                     txt = (txt[:60].rstrip() + " #Shorts").strip()
-                if 16 <= len(txt) <= 85 and txt != cur_title:
+                if 38 <= len(txt) <= 88 and txt != cur_title:
                     return txt
         except Exception:
             pass
