@@ -495,7 +495,7 @@ def step2_heal_all_products_and_storefront():
 
     for img in ("CDX-001.jpg", "CDX-002.jpg", "CDX-003.jpg", "CDX-004.jpg", "CDX-005.jpg", "CDX-006.jpg", "vault_ep06.jpg", "vault_ep07.jpg"):
         try:
-            if requests.head(f"https://sovereigncore-gateway.onrender.com/static/previews/{img}", timeout=10).status_code == 200:
+            if requests.head(f"https://sovereigncore-gateway.onrender.com/previews/{img}", timeout=10).status_code == 200:
                 res["preview_imgs_ok"] += 1
         except Exception:
             pass
@@ -679,3 +679,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
