@@ -1,18 +1,13 @@
 {
-  "updated_utc": "2026-12-12T07:04:14.062995+00:00",
+  "updated_utc": "2026-12-12T12:26:31.166291+00:00",
   "crm_pipeline": {
     "BOUNCED": 1,
     "CONTACTED": 49,
     "INTERNAL_TEST": 1,
+    "QUEUED_B2B": 22,
     "REPLIED": 2
   },
-  "next_codex_drop": {
-    "sku": "CDX-002",
-    "date": "2026-12-05",
-    "price_usd": 29,
-    "cap": 233,
-    "auto_time": "09:05 AM"
-  },
+  "next_codex_drop": "CDX-001..CDX-006 LIVE | Daily Rotation 2026-12-13 09:05 AM",
   "assimilated_domains": {
     "ai_agents": 33,
     "crypto_quant": 16,
@@ -21,7 +16,7 @@
     "voice_hud": 12
   },
   "paper_arb_summary": {
-    "scans": 343,
+    "scans": 346,
     "trades_count": 10,
     "gross_pnl_usd": 36.74,
     "net_pnl_usd": 11.74,
@@ -84,18 +79,18 @@
     }
   },
   "b2b_funnel": {
-    "runway_days": 0.0,
+    "runway_days": 4.4,
     "reply_rate_pct": 3.92,
-    "top_vertical": "3D / VFX",
+    "top_vertical": "Other",
     "touch_depth": {
-      "0_touches": 33,
+      "0_touches": 55,
       "1_touch": 20,
       "2_plus_touches": 0
     },
     "verticals": {
       "Other": {
-        "total": 3,
-        "queued": 0,
+        "total": 25,
+        "queued": 22,
         "contacted": 1,
         "replied": 0
       },
@@ -130,5 +125,10 @@
         "replied": 1
       }
     }
-  }
+  },
+  "skus": 118,
+  "b2b_total": 73,
+  "b2b_contacted": 64,
+  "b2b_queued": 7,
+  "b2b_replied": 2
 }
