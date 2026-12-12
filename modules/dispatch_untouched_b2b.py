@@ -13,8 +13,12 @@ from google.auth.transport.requests import Request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CRM_DB = os.path.join(ROOT, "data", "pronode_crm.db")
 GM_TOK = os.path.join(ROOT, "config", "gmail_token.json")
-DISP_FP = os.path.join(ROOT, "modules", "autonomous_outreach_dispatcher.py")
-BLOCKED_EMAILS = {"toomer1980@gmail.com", "ttoomer1027@gmail.com", "rajan@kometmedia.com", "office@focuspocusmedia.com"}
+BLOCKED_EMAILS = {
+    "toomer1980@gmail.com",
+    "ttoomer1027@gmail.com",
+    "rajan@kometmedia.com",
+    "office@focuspocusmedia.com",
+}
 CATALOG_49 = "https://sovereigncore-gateway.onrender.com/catalog?cat=core&src=b2b_w5"
 CATALOG_499 = "https://sovereigncore-gateway.onrender.com/catalog?sku=animation_studio_4d_pack&src=b2b_w5"
 
