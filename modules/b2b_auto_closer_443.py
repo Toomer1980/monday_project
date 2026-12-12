@@ -133,7 +133,7 @@ def main():
                 con.execute("UPDATE prospects SET stage='DO_NOT_CONTACT', updated_utc=? WHERE id=?", (now_iso, pid))
             seen[mid] = {"company": company, "email": em, "intent": "UNSUBSCRIBE", "ts_utc": now_iso}
             continue
-        if any(k in sl for k in ("out of office", "automatic reply", "auto-reply", "vacation", "thank you for reaching out", "will review the email", "get back to you shortly", "delivery status notification")):
+        if any(k in sl for k in ("out of office", "out of the office", "automatic reply", "auto-reply", "vacation", "traveling today", "slower to respond", "up in the air", "away from my desk", "limited access to email", "thank you for reaching out", "will review the email", "get back to you shortly", "delivery status notification")):
             seen[mid] = {"company": company, "email": em, "intent": "OOO_AUTO", "ts_utc": now_iso}
             continue
 

@@ -1,10 +1,10 @@
 {
-  "updated_utc": "2026-12-05T01:00:14.054489+00:00",
+  "updated_utc": "2026-12-12T07:04:14.062995+00:00",
   "crm_pipeline": {
-    "ARCHIVED_SANDBOX": 1,
-    "CONTACTED": 37,
-    "QUEUED_B2B": 38,
-    "REPLIED": 1
+    "BOUNCED": 1,
+    "CONTACTED": 49,
+    "INTERNAL_TEST": 1,
+    "REPLIED": 2
   },
   "next_codex_drop": {
     "sku": "CDX-002",
@@ -21,78 +21,84 @@
     "voice_hud": 12
   },
   "paper_arb_summary": {
-    "scans": 3,
-    "trades_count": 2,
-    "gross_pnl_usd": 7.58,
-    "net_pnl_usd": 2.58,
+    "scans": 343,
+    "trades_count": 10,
+    "gross_pnl_usd": 36.74,
+    "net_pnl_usd": 11.74,
     "pro_hurdle_bps": 25
   },
   "youtube_metrics": {
-    "video_count": 25,
-    "tracked_views": 604,
-    "tracked_likes": 28,
+    "video_count": 30,
+    "tracked_views": 112,
+    "tracked_likes": 1,
     "subscribers": 10,
     "top_video": {
-      "id": "kBpD-10RNaQ",
-      "title": "#Shorts 4D PORTAL OPEN | Sudden Windfall - Watch Before This Shift Locks",
-      "views": 183
+      "id": "EJUD7rI5oYU",
+      "title": "CODEX DROP 001 LIVE | S.T.F.U.A.M.Y.O.F.B. (Cap 144) #Shorts",
+      "views": 76
     },
     "buckets": {
       "codex_drops": {
-        "videos": 1,
-        "views": 72
+        "videos": 9,
+        "views": 84
       },
       "vault_4d": {
-        "videos": 5,
-        "views": 1
+        "videos": 10,
+        "views": 19
       },
       "tarot_shorts": {
-        "videos": 16,
-        "views": 195
+        "videos": 6,
+        "views": 9
       },
       "other": {
-        "videos": 3,
-        "views": 336
+        "videos": 5,
+        "views": 0
       }
     }
   },
   "quant_backtest": {
-    "trades_analyzed": 2,
-    "avg_spread_bps": 37.9,
-    "best_corridor": "Kraken->Coinbase",
+    "trades_analyzed": 10,
+    "avg_spread_bps": 36.7,
+    "best_corridor": "Coinbase->BinanceUS",
     "fee_tier_sensitivity": {
       "10_bps": {
-        "net_pnl_usd": 5.58,
+        "net_pnl_usd": 26.74,
         "win_rate_pct": 100.0,
-        "profitable_trades": 2
+        "profitable_trades": 10
       },
       "25_bps": {
-        "net_pnl_usd": 2.58,
+        "net_pnl_usd": 11.74,
         "win_rate_pct": 100.0,
-        "profitable_trades": 2
+        "profitable_trades": 10
       },
       "35_bps": {
-        "net_pnl_usd": 0.58,
-        "win_rate_pct": 50.0,
-        "profitable_trades": 1
+        "net_pnl_usd": 1.74,
+        "win_rate_pct": 40.0,
+        "profitable_trades": 4
       },
       "50_bps": {
-        "net_pnl_usd": -2.42,
-        "win_rate_pct": 0.0,
-        "profitable_trades": 0
+        "net_pnl_usd": -13.26,
+        "win_rate_pct": 10.0,
+        "profitable_trades": 1
       }
     }
   },
   "b2b_funnel": {
-    "runway_days": 7.6,
-    "reply_rate_pct": 2.63,
+    "runway_days": 0.0,
+    "reply_rate_pct": 3.92,
     "top_vertical": "3D / VFX",
     "touch_depth": {
-      "0_touches": 65,
-      "1_touch": 10,
-      "2_plus_touches": 1
+      "0_touches": 33,
+      "1_touch": 20,
+      "2_plus_touches": 0
     },
     "verticals": {
+      "Other": {
+        "total": 3,
+        "queued": 0,
+        "contacted": 1,
+        "replied": 0
+      },
       "Video / Explainer": {
         "total": 14,
         "queued": 0,
@@ -102,8 +108,8 @@
       "Podcast / Media": {
         "total": 5,
         "queued": 0,
-        "contacted": 5,
-        "replied": 0
+        "contacted": 4,
+        "replied": 1
       },
       "Animation / Motion": {
         "total": 4,
@@ -118,16 +124,10 @@
         "replied": 0
       },
       "3D / VFX": {
-        "total": 45,
-        "queued": 38,
-        "contacted": 6,
-        "replied": 1
-      },
-      "Other": {
-        "total": 2,
+        "total": 21,
         "queued": 0,
-        "contacted": 2,
-        "replied": 0
+        "contacted": 20,
+        "replied": 1
       }
     }
   }
