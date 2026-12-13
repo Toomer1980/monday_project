@@ -12,7 +12,6 @@ if not os.path.exists(INJ_FP):
     sys.exit(1)
 
 html = open(INJ_FP, encoding="utf-8-sig").read()
-changed = False
 
 if "SOVEREIGN_APEX_V51" not in html:
     v51_addon = r'''
@@ -49,7 +48,6 @@ if "SOVEREIGN_APEX_V51" not in html:
   function bootV51() {
     if (!document.getElementById('svApexRoot')) { setTimeout(bootV51, 350); return; }
 
-    // 1. Add Embedded 4K Cinema Theatre Modal so viewers never leave checkout
     var cm = document.createElement('div');
     cm.id = 'svCinemaModal';
     cm.innerHTML =
@@ -83,14 +81,12 @@ if "SOVEREIGN_APEX_V51" not in html:
       if (window.svApexCheckout) window.svApexCheckout('animation_studio_4d_pack', 1, e.currentTarget);
     });
 
-    // Wire "Watch 4K Master" hero button to open embedded Theatre Modal
     document.querySelectorAll('a.sv-btn-ghost').forEach(function(a) {
       if ((a.getAttribute('href') || '').indexOf('youtu.be/GB62pokYJSs') !== -1) {
         a.addEventListener('click', function(ev) { ev.preventDefault(); openCinema(); });
       }
     });
 
-    // 2. Add Shopify Store link & 1-Click Share button to Floating Dock
     var dock = document.getElementById('svApexDock');
     if (dock && !document.getElementById('svDockShareBtn')) {
       var shopA = document.createElement('a');
@@ -126,12 +122,10 @@ if "SOVEREIGN_APEX_V51" not in html:
     with open(INJ_FP, "w", encoding="utf-8", newline="\n") as f:
         f.write(html)
     shutil.copy2(INJ_FP, MOD_INJ_FP)
-    changed = True
     print("  [UPGRADED] Sovereign Apex V5 -> V5.1 (Embedded 4K Theatre + Shopify Cross-Link + 1-Click Share).")
 else:
     print("  [OK] Sovereign Apex V5.1 already installed.")
 
-# Verify local Flask still serves /catalog HTTP 200 with V5.1 marker
 sys.path.insert(0, ROOT)
 mod = importlib.import_module("modules.revenue_streams_hub")
 tc = mod.app.test_client()
