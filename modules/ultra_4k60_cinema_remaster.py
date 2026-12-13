@@ -284,8 +284,8 @@ def codec_args(nv_preset, is_short):
         ]
     return [
         "-threads", "0",
-        "-c:v", "libx264", "-preset", "fast",
-        "-crf", "16", "-profile:v", "high", "-level:v", "5.2",
+        "-c:v", "libx264", "-preset", "veryfast",
+        "-crf", "17", "-profile:v", "high", "-level:v", "5.2",
     ]
 
 

@@ -111,7 +111,7 @@ def main():
                 break
             em = str(email or "").strip().lower()
             co = str(company or "").strip() or em.split("@")[1].split(".")[0].title()
-            if not em or "@" not in em or em in BLOCKED_EMAILS:
+            if not em or "@" not in em or em in BLOCKED_EMAILS or em.startswith(("user@", "john.doe@", "jane.doe@", "test@", "email@", "name@", "noreply", "no-reply")) or em.endswith(("@domain.com", "@yourdomain.com", "@example.com")) or "+noreply" in em:
                 continue
 
             if already_sent_in_gmail(tok, em):
