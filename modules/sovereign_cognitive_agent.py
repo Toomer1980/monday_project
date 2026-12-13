@@ -658,9 +658,9 @@ def main():
     print(f" SOVEREIGNCORE COGNITIVE JUGGERNAUT v3.0 | Ollama={model or 'HEURISTIC_MODE'}")
     print("=" * 78)
     # Auto-master up to 2 pending current or newly added videos in 4K bt709 + -14 LUFS
-    cm_fp = os.path.join(ROOT, "modules", "cinema_mastering_pipeline.py")
+    cm_fp = os.path.join(ROOT, "modules", "ultra_4k60_cinema_remaster.py")
     if os.path.exists(cm_fp):
-        subprocess.run([sys.executable, cm_fp, "--limit", "2"], cwd=ROOT, check=False)
+        subprocess.run([sys.executable, cm_fp, "--shorts", "2", "--vault", "1"], cwd=ROOT, check=False)
     # Auto-run Wave 6 studio harvester whenever QUEUED_B2B drops below 15
     if os.path.exists(CRM_DB):
         with sqlite3.connect(CRM_DB) as _con:
@@ -679,5 +679,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 
