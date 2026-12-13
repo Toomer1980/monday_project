@@ -1,0 +1,1204 @@
+<!-- SOVEREIGN_VISUAL_UPGRADE_V4 SOVEREIGN_APEX_V5 -->
+<style id="svApexStyles">
+:root {
+  --sv-bg: #02040a;
+  --sv-panel: rgba(8, 13, 28, 0.72);
+  --sv-panel-strong: rgba(7, 11, 24, 0.92);
+  --sv-border: rgba(56, 189, 248, 0.24);
+  --sv-border-hi: rgba(56, 189, 248, 0.75);
+  --sv-cyan: #38bdf8;
+  --sv-violet: #a855f7;
+  --sv-gold: #facc15;
+  --sv-emerald: #34d399;
+  --sv-text: #f8fafc;
+  --sv-muted: #94a3b8;
+}
+html, body {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: var(--sv-bg) !important;
+  color: var(--sv-text) !important;
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+body.sv-apex-active > *:not(#svApexBg):not(#svApexRoot):not(#svApexModal):not(#svApexDock):not(script):not(style) {
+  display: none !important;
+}
+#svApexBg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+#svApexRoot {
+  position: relative;
+  z-index: 2;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 20px 22px 110px 22px;
+}
+.sv-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  border-radius: 18px;
+  background: rgba(5, 10, 22, 0.76);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--sv-border);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  margin-bottom: 22px;
+}
+.sv-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sv-orb {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #facc15, #38bdf8 55%, #7e22ce 100%);
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.7), inset 0 0 10px rgba(255,255,255,0.6);
+  animation: svPulse 3.6s ease-in-out infinite;
+}
+@keyframes svPulse {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.08); filter: brightness(1.25); }
+}
+.sv-brand-title {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #f8fafc, #38bdf8, #facc15);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.sv-brand-sub {
+  font-size: 11px;
+  color: var(--sv-muted);
+  letter-spacing: 0.08em;
+}
+.sv-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sv-pill-btn {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.75);
+  color: #e2e8f0;
+  padding: 8px 13px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.sv-pill-btn:hover, .sv-pill-btn.active {
+  border-color: var(--sv-cyan);
+  background: rgba(14, 116, 144, 0.35);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.32);
+}
+.sv-pill-btn.gold.active, .sv-pill-btn.gold:hover {
+  border-color: var(--sv-gold);
+  background: rgba(161, 98, 7, 0.35);
+  color: #fef08a;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.32);
+}
+
+/* HERO INTERACTIVE 4D STAGE */
+.sv-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 24px;
+  padding: 30px;
+  border-radius: 26px;
+  background: linear-gradient(135deg, rgba(8, 15, 34, 0.86), rgba(15, 23, 42, 0.58) 55%, rgba(46, 16, 101, 0.38));
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255,255,255,0.08);
+  backdrop-filter: blur(16px);
+  margin-bottom: 28px;
+  overflow: hidden;
+}
+@media (max-width: 960px) {
+  .sv-hero { grid-template-columns: 1fr; padding: 20px; }
+}
+.sv-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.sv-hero h1 {
+  margin: 0 0 14px 0;
+  font-size: clamp(28px, 4vw, 48px);
+  line-height: 1.08;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  background: linear-gradient(110deg, #ffffff 10%, #7dd3fc 52%, #facc15 92%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.sv-hero p {
+  margin: 0 0 22px 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #cbd5e1;
+  max-width: 600px;
+}
+.sv-hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.sv-btn-primary {
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  padding: 13px 22px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #020617;
+  background: linear-gradient(135deg, #38bdf8, #34d399 55%, #facc15);
+  box-shadow: 0 12px 32px rgba(56, 189, 248, 0.35);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.sv-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 40px rgba(56, 189, 248, 0.55);
+}
+.sv-btn-ghost {
+  appearance: none;
+  cursor: pointer;
+  padding: 13px 20px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  transition: all 0.18s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.sv-btn-ghost:hover {
+  border-color: var(--sv-gold);
+  color: #fef08a;
+  transform: translateY(-2px);
+}
+.sv-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(90px, 1fr));
+  gap: 10px;
+}
+@media (max-width: 600px) { .sv-metrics { grid-template-columns: repeat(2, 1fr); } }
+.sv-metric {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(2, 6, 23, 0.58);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+.sv-metric b { display: block; font-size: 17px; color: #f8fafc; font-variant-numeric: tabular-nums; }
+.sv-metric span { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sv-muted); }
+
+.sv-stage-wrap {
+  position: relative;
+  min-height: 310px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 50%, rgba(14, 165, 233, 0.14), rgba(2, 6, 23, 0.88) 72%);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+.sv-stage-wrap:active { cursor: grabbing; }
+#svStageCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.sv-stage-hud {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  font-size: 11px;
+  color: #cbd5e1;
+  pointer-events: none;
+}
+
+/* FEATURED BENTO STRIP */
+.sv-sec-hdr {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 28px 0 14px 0;
+}
+.sv-sec-hdr h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e0f2fe;
+}
+.sv-sec-hdr span { font-size: 12px; color: var(--sv-muted); }
+
+.sv-bento {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 30px;
+}
+.sv-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: var(--sv-panel);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  transform-style: preserve-3d;
+  --mx: 50%;
+  --my: 50%;
+}
+.sv-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(320px circle at var(--mx) var(--my), rgba(56, 189, 248, 0.18), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.sv-card:hover::before { opacity: 1; }
+.sv-card:hover {
+  border-color: var(--sv-border-hi);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65), 0 0 28px rgba(56, 189, 248, 0.2);
+}
+.sv-card-media {
+  position: relative;
+  height: 188px;
+  overflow: hidden;
+  background: radial-gradient(circle at 30% 20%, rgba(56,189,248,0.22), #060b18 75%);
+  cursor: pointer;
+}
+.sv-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sv-card:hover .sv-card-media img { transform: scale(1.06); }
+.sv-card-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: rgba(2, 6, 23, 0.82);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #7dd3fc;
+}
+.sv-card-price-pill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: rgba(6, 78, 59, 0.9);
+  border: 1px solid rgba(52, 211, 153, 0.7);
+  color: #ecfdf5;
+}
+.sv-card-body {
+  padding: 15px 16px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.sv-card-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #f8fafc;
+  margin: 0 0 6px 0;
+  line-height: 1.3;
+}
+.sv-card-desc {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--sv-muted);
+  margin: 0 0 14px 0;
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sv-card-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.sv-btn-buy {
+  flex: 1;
+  appearance: none;
+  border: none;
+  border-radius: 11px;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #020617;
+  background: linear-gradient(135deg, #38bdf8, #34d399);
+  cursor: pointer;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+.sv-btn-buy.luxury {
+  background: linear-gradient(135deg, #facc15, #f59e0b 65%, #fb7185);
+}
+.sv-btn-buy:hover { transform: translateY(-1px); filter: brightness(1.1); }
+.sv-btn-inspect {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.75);
+  color: #e2e8f0;
+  border-radius: 11px;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sv-btn-inspect:hover { border-color: var(--sv-cyan); color: #fff; }
+
+/* MARKETPLACE FILTER TOOLBAR */
+.sv-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(6, 11, 24, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  backdrop-filter: blur(14px);
+  margin-bottom: 18px;
+}
+.sv-search {
+  flex: 1;
+  min-width: 220px;
+  padding: 10px 14px;
+  border-radius: 11px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: rgba(2, 6, 23, 0.85);
+  color: #f8fafc;
+  font-size: 13px;
+  outline: none;
+}
+.sv-search:focus { border-color: var(--sv-cyan); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18); }
+.sv-select {
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(2, 6, 23, 0.9);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+}
+.sv-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  width: 100%;
+}
+.sv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+}
+.sv-procedural-thumb {
+  height: 110px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 14px;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.38), transparent 55%),
+    radial-gradient(circle at 18% 85%, rgba(56, 189, 248, 0.32), transparent 58%),
+    linear-gradient(135deg, #050a18, #0f172a);
+  position: relative;
+  cursor: pointer;
+}
+.sv-procedural-sku {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #7dd3fc;
+  text-transform: uppercase;
+}
+
+/* CINEMA QUICK-INSPECT MODAL */
+#svApexModal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(2, 4, 12, 0.82);
+  backdrop-filter: blur(18px);
+}
+#svApexModal.open { display: flex; }
+.sv-modal-box {
+  width: 100%;
+  max-width: 760px;
+  border-radius: 24px;
+  background: var(--sv-panel-strong);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  box-shadow: 0 32px 100px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+}
+@media (max-width: 720px) { .sv-modal-box { grid-template-columns: 1fr; } }
+.sv-modal-media {
+  min-height: 260px;
+  background: radial-gradient(circle at 50% 40%, rgba(56, 189, 248, 0.28), #040814 78%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.sv-modal-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sv-modal-info { padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.sv-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.28);
+  background: rgba(2,6,23,0.75);
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+.sv-modal-price {
+  font-size: 32px;
+  font-weight: 900;
+  color: #34d399;
+  font-variant-numeric: tabular-nums;
+}
+.sv-qty-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+.sv-qty-row input {
+  width: 68px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(56,189,248,0.4);
+  background: #020617;
+  color: #fff;
+  font-weight: 700;
+}
+
+/* FLOATING ENGAGEMENT & SIGNAL DOCK */
+#svApexDock {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 9000;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(4, 9, 22, 0.88);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.75);
+  max-width: 94vw;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+#svApexDock a {
+  color: #fef08a;
+  text-decoration: none;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.12);
+  border: 1px solid rgba(250, 204, 21, 0.32);
+}
+#svApexDock a:hover { background: rgba(250, 204, 21, 0.25); }
+</style>
+
+<script id="svApexScript">
+(function() {
+  if (window.__SV_APEX_V5_LOADED__) return;
+  window.__SV_APEX_V5_LOADED__ = true;
+
+  var PREVIEW_MAP = {
+    'CDX-001': '/previews/CDX-001.jpg',
+    'CDX-002': '/previews/CDX-002.jpg',
+    'CDX-003': '/previews/CDX-003.jpg',
+    'CDX-004': '/previews/CDX-004.jpg',
+    'CDX-005': '/previews/CDX-005.jpg',
+    'CDX-006': '/previews/CDX-006.jpg',
+    'ANIMATION_STUDIO_4D_PACK': '/previews/vault_ep07.jpg',
+    'BESPOKE_4K_CINEMA_SUITE': '/previews/vault_ep06.jpg',
+    'SOVEREIGN_ENTERPRISE_RETAINER': '/previews/vault_ep08.jpg',
+    'FULLSTOREFRONT': '/previews/vault_ep09.jpg'
+  };
+
+  var state = {
+    mode: 'tesseract',
+    audioOn: false,
+    freq: 432,
+    audioCtx: null,
+    gainNode: null,
+    osc1: null,
+    osc2: null,
+    streams: [],
+    filter: 'all',
+    search: '',
+    sort: 'featured',
+    rotX: 0.35,
+    rotY: 0.45,
+    drag: false,
+    lastX: 0,
+    lastY: 0,
+    modalSku: null
+  };
+
+  function getPriceUsd(item) {
+    var pc = Number(item.price_cents || 0);
+    if (pc > 0) return pc / 100;
+    return Number(item.price_usd || item.one_time_usd || item.price || item.monthly_usd || 0);
+  }
+
+  function fmtUsd(v) {
+    return '$' + Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  }
+
+  function escHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function previewFor(sku) {
+    var up = String(sku || '').toUpperCase();
+    if (PREVIEW_MAP[up]) return PREVIEW_MAP[up];
+    if (up.indexOf('CDX-00') === 0) return '/previews/' + up + '.jpg';
+    return '';
+  }
+
+  window.svApexCheckout = async function(sku, qty, btnEl) {
+    var orig = btnEl ? btnEl.textContent : '';
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'SECURING STRIPE...'; }
+    try {
+      var r = await fetch('/api/streams/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sku: sku, quantity: Math.max(1, Number(qty || 1)) })
+      });
+      var d = await r.json();
+      var url = d.checkout_url || d.url || (d.data && d.data.url);
+      if (url) { window.location.href = url; return; }
+      alert(d.error || 'Checkout session unavailable for this SKU.');
+    } catch (err) {
+      alert('Network error starting checkout. Please try again.');
+    }
+    if (btnEl) { btnEl.disabled = false; btnEl.textContent = orig; }
+  };
+
+  function toggleAudio() {
+    var btn = document.getElementById('svAudioBtn');
+    if (!state.audioOn) {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!state.audioCtx) state.audioCtx = new AC();
+        if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+        var g = state.audioCtx.createGain();
+        g.gain.setValueAtTime(0.0001, state.audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.045, state.audioCtx.currentTime + 0.8);
+        var o1 = state.audioCtx.createOscillator();
+        var o2 = state.audioCtx.createOscillator();
+        o1.type = 'sine'; o2.type = 'triangle';
+        o1.frequency.setValueAtTime(state.freq, state.audioCtx.currentTime);
+        o2.frequency.setValueAtTime(state.freq * 1.5, state.audioCtx.currentTime);
+        var g2 = state.audioCtx.createGain(); g2.gain.value = 0.25;
+        o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(state.audioCtx.destination);
+        o1.start(); o2.start();
+        state.gainNode = g; state.osc1 = o1; state.osc2 = o2; state.audioOn = true;
+        if (btn) { btn.classList.add('active'); btn.textContent = 'AUDIO: ' + state.freq + 'Hz LIVE'; }
+      } catch (e) {}
+    } else {
+      try {
+        if (state.gainNode && state.audioCtx) {
+          state.gainNode.gain.exponentialRampToValueAtTime(0.0001, state.audioCtx.currentTime + 0.35);
+          setTimeout(function() {
+            try { state.osc1.stop(); state.osc2.stop(); } catch (e) {}
+          }, 380);
+        }
+      } catch (e) {}
+      state.audioOn = false;
+      if (btn) { btn.classList.remove('active'); btn.textContent = '432Hz SOUND: OFF'; }
+    }
+  }
+
+  function start4DManifold(canvas, isBg) {
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var verts = [];
+    for (var i = 0; i < 16; i++) {
+      verts.push([i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1, i & 8 ? 1 : -1]);
+    }
+    var edges = [];
+    for (var a = 0; a < 16; a++) {
+      for (var b = a + 1; b < 16; b++) {
+        var diff = a ^ b;
+        if (diff && (diff & (diff - 1)) === 0) edges.push([a, b]);
+      }
+    }
+    var isPrime = function(n) {
+      if (n < 2) return false;
+      for (var k = 2; k * k <= n; k++) if (n % k === 0) return false;
+      return true;
+    };
+    var fibPts = [];
+    var golden = 2.399963229728653;
+    for (var p = 1; p <= 340; p++) {
+      fibPts.push({ r: Math.sqrt(p / 340), th: p * golden, prime: isPrime(p), idx: p });
+    }
+
+    function resize() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var rect = isBg ? { width: window.innerWidth, height: window.innerHeight } : canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    var t0 = performance.now();
+    function frame(now) {
+      var t = (now - t0) * 0.001;
+      var w = canvas.clientWidth || window.innerWidth;
+      var h = canvas.clientHeight || window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      var cx = w * 0.5;
+      var cy = h * 0.5;
+      var pulse = state.audioOn ? (1 + Math.sin(t * 6.2) * 0.045) : 1;
+      var baseScale = Math.min(w, h) * (isBg ? 0.34 : 0.42) * pulse;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      // Ambient volumetric halo
+      var rg = ctx.createRadialGradient(cx, cy, 8, cx, cy, baseScale * 1.45);
+      rg.addColorStop(0, isBg ? 'rgba(56,189,248,0.08)' : 'rgba(56,189,248,0.22)');
+      rg.addColorStop(0.5, isBg ? 'rgba(168,85,247,0.05)' : 'rgba(168,85,247,0.12)');
+      rg.addColorStop(1, 'rgba(2,4,10,0)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, w, h);
+
+      var ax = state.rotY + t * (isBg ? 0.16 : 0.32);
+      var ay = state.rotX + t * (isBg ? 0.11 : 0.24);
+      var aw = t * (isBg ? 0.22 : 0.48);
+
+      if (state.mode === 'tesseract' || isBg) {
+        var c1 = Math.cos(aw), s1 = Math.sin(aw);
+        var c2 = Math.cos(ax), s2 = Math.sin(ax);
+        var c3 = Math.cos(ay), s3 = Math.sin(ay);
+        var proj = [];
+        for (var vi = 0; vi < 16; vi++) {
+          var v = verts[vi];
+          var x = v[0], y = v[1], z = v[2], ww = v[3];
+          // 4D XW and YZ rotations
+          var x1 = x * c1 - ww * s1;
+          var w1 = x * s1 + ww * c1;
+          var y1 = y * c3 - z * s3;
+          var z1 = y * s3 + z * c3;
+          // 3D Y rotation
+          var x2 = x1 * c2 - z1 * s2;
+          var z2 = x1 * s2 + z1 * c2;
+          var wPersp = 1.8 / (3.1 - w1);
+          var x3 = x2 * wPersp, y3 = y1 * wPersp, z3 = z2 * wPersp;
+          var p3 = 2.6 / (4.1 - z3);
+          proj.push([cx + x3 * baseScale * p3, cy + y3 * baseScale * p3, w1, z3]);
+        }
+        for (var ei = 0; ei < edges.length; ei++) {
+          var pa = proj[edges[ei][0]], pb = proj[edges[ei][1]];
+          var depth = (pa[2] + pb[2] + 2) * 0.25;
+          var alpha = isBg ? (0.08 + depth * 0.16) : (0.28 + depth * 0.65);
+          ctx.beginPath();
+          ctx.moveTo(pa[0], pa[1]);
+          ctx.lineTo(pb[0], pb[1]);
+          ctx.lineWidth = isBg ? 1.1 : (1.4 + depth * 1.8);
+          ctx.strokeStyle = depth > 0.55 ? ('rgba(56,189,248,' + alpha.toFixed(2) + ')') : ('rgba(168,85,247,' + alpha.toFixed(2) + ')');
+          ctx.stroke();
+        }
+        // Luminous vertex nodes + inner golden core
+        for (var ni = 0; ni < proj.length; ni++) {
+          var pn = proj[ni];
+          var rad = isBg ? 2.2 : (3.2 + (pn[2] + 1) * 1.6);
+          ctx.beginPath();
+          ctx.arc(pn[0], pn[1], rad, 0, Math.PI * 2);
+          ctx.fillStyle = ni % 3 === 0 ? 'rgba(250,204,21,0.92)' : 'rgba(125,211,252,0.9)';
+          ctx.fill();
+        }
+        if (!isBg) {
+          var core = ctx.createRadialGradient(cx, cy, 2, cx, cy, baseScale * 0.34);
+          core.addColorStop(0, 'rgba(254,240,138,0.92)');
+          core.addColorStop(0.45, 'rgba(250,204,21,0.34)');
+          core.addColorStop(1, 'rgba(250,204,21,0)');
+          ctx.fillStyle = core;
+          ctx.beginPath(); ctx.arc(cx, cy, baseScale * 0.34, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (state.mode === 'fibonacci') {
+        var c2f = Math.cos(ax), s2f = Math.sin(ax);
+        var c3f = Math.cos(ay), s3f = Math.sin(ay);
+        for (var fi = 0; fi < fibPts.length; fi++) {
+          var fp = fibPts[fi];
+          var radF = fp.r * 1.35;
+          var ang = fp.th + t * 0.35;
+          var fx = Math.cos(ang) * radF;
+          var fy = Math.sin(ang) * radF;
+          var fz = Math.sin(fp.r * 7.5 - t * 2.4) * 0.45;
+          var rx = fx * c2f - fz * s2f;
+          var rz = fx * s2f + fz * c2f;
+          var ry = fy * c3f - rz * s3f;
+          var rz2 = fy * s3f + rz * c3f;
+          var sc = 2.4 / (3.4 - rz2);
+          var sx = cx + rx * baseScale * sc;
+          var sy = cy + ry * baseScale * sc;
+          var dot = (fp.prime ? 3.2 : 1.7) * sc * 0.7;
+          ctx.beginPath();
+          ctx.arc(sx, sy, Math.max(0.9, dot), 0, Math.PI * 2);
+          ctx.fillStyle = fp.prime ? 'rgba(250,204,21,0.92)' : (fi % 2 ? 'rgba(56,189,248,0.72)' : 'rgba(168,85,247,0.68)');
+          ctx.fill();
+        }
+      } else if (state.mode === 'mobius') {
+        var cm2 = Math.cos(ax), sm2 = Math.sin(ax);
+        var cm3 = Math.cos(ay), sm3 = Math.sin(ay);
+        for (var uStep = 0; uStep < 72; uStep++) {
+          var u = (uStep / 72) * Math.PI * 2;
+          for (var vStep = -3; vStep <= 3; vStep++) {
+            var vv = vStep * 0.14;
+            var mx = (1.05 + vv * Math.cos(u * 0.5)) * Math.cos(u);
+            var my = (1.05 + vv * Math.cos(u * 0.5)) * Math.sin(u);
+            var mz = vv * Math.sin(u * 0.5) + Math.sin(u * 2 + t * 2) * 0.08;
+            var rxm = mx * cm2 - mz * sm2;
+            var rzm = mx * sm2 + mz * cm2;
+            var rym = my * cm3 - rzm * sm3;
+            var rzm2 = my * sm3 + rzm * cm3;
+            var scm = 2.5 / (3.6 - rzm2);
+            var pxm = cx + rxm * baseScale * scm * 0.78;
+            var pym = cy + rym * baseScale * scm * 0.78;
+            var glowPhase = (Math.sin(u * 3 - t * 3.5) + 1) * 0.5;
+            ctx.beginPath();
+            ctx.arc(pxm, pym, 1.5 + glowPhase * 1.9, 0, Math.PI * 2);
+            ctx.fillStyle = vStep === 0 ? 'rgba(250,204,21,0.85)' : (glowPhase > 0.5 ? 'rgba(56,189,248,0.75)' : 'rgba(168,85,247,0.7)');
+            ctx.fill();
+          }
+        }
+      }
+
+      ctx.restore();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function attachTilt(el) {
+    el.addEventListener('mousemove', function(e) {
+      var r = el.getBoundingClientRect();
+      var x = e.clientX - r.left, y = e.clientY - r.top;
+      el.style.setProperty('--mx', x + 'px');
+      el.style.setProperty('--my', y + 'px');
+      var rx = ((y / r.height) - 0.5) * -7;
+      var ry = ((x / r.width) - 0.5) * 7;
+      el.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-3px)';
+    });
+    el.addEventListener('mouseleave', function() {
+      el.style.transform = '';
+    });
+  }
+
+  function openModal(item) {
+    var modal = document.getElementById('svApexModal');
+    if (!modal || !item) return;
+    state.modalSku = item.sku;
+    var price = getPriceUsd(item);
+    var imgUrl = previewFor(item.sku);
+    var isCdx = String(item.sku || '').toUpperCase().indexOf('CDX-') === 0;
+    var mediaEl = document.getElementById('svModalMedia');
+    mediaEl.innerHTML = imgUrl
+      ? '<img src="' + escHtml(imgUrl) + '" alt="' + escHtml(item.name || item.sku) + '"/>'
+      : '<div style="padding:30px;text-align:center;"><div style="font-size:12px;letter-spacing:0.2em;color:#38bdf8;margin-bottom:8px;">ORACLE SYSTEMS // 4K ASSET</div><div style="font-size:24px;font-weight:900;color:#facc15;">' + escHtml(item.sku) + '</div></div>';
+    document.getElementById('svModalBadge').textContent = (item.badge || item.category || 'LIVE STRIPE').toUpperCase();
+    document.getElementById('svModalTitle').textContent = item.name || item.title || item.sku;
+    document.getElementById('svModalDesc').textContent = item.desc || item.description || 'Instant live Stripe fulfillment via Oracle Systems LLC.';
+    document.getElementById('svModalPrice').textContent = fmtUsd(price);
+    document.getElementById('svModalShip').textContent = isCdx
+      ? 'Includes US Printify fulfillment ($5.79 flat US shipping calculated cleanly at Stripe Checkout).'
+      : 'Instant commercial / digital fulfillment via Stripe Live Checkout.';
+    document.getElementById('svModalQty').value = 1;
+    var buyBtn = document.getElementById('svModalBuyBtn');
+    buyBtn.className = 'sv-btn-buy' + (price >= 499 ? ' luxury' : '');
+    buyBtn.textContent = 'CLAIM NOW -- ' + fmtUsd(price);
+    modal.classList.add('open');
+  }
+
+  function renderMarketplace() {
+    var grid = document.getElementById('svMarketGrid');
+    var countEl = document.getElementById('svResultCount');
+    if (!grid) return;
+    var q = state.search.trim().toLowerCase();
+    var list = state.streams.filter(function(item) {
+      var sku = String(item.sku || '').toUpperCase();
+      var cat = String(item.category || '').toLowerCase();
+      var price = getPriceUsd(item);
+      if (state.filter === 'merch' && sku.indexOf('CDX-') !== 0 && cat.indexOf('merch') === -1 && cat.indexOf('apparel') === -1) return false;
+      if (state.filter === 'luxury' && price < 499) return false;
+      if (state.filter === 'core' && (sku.indexOf('CDX-') === 0 || price >= 499)) return false;
+      if (state.filter === 'under50' && (price <= 0 || price > 50)) return false;
+      if (q) {
+        var blob = (sku + ' ' + (item.name || '') + ' ' + (item.desc || '') + ' ' + cat).toLowerCase();
+        if (blob.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    if (state.sort === 'price_desc') {
+      list.sort(function(a, b) { return getPriceUsd(b) - getPriceUsd(a); });
+    } else if (state.sort === 'price_asc') {
+      list.sort(function(a, b) { return getPriceUsd(a) - getPriceUsd(b); });
+    } else {
+      // Featured sort: Luxury anchors & CDX drops surfaced first
+      var rank = function(it) {
+        var s = String(it.sku || '').toUpperCase();
+        if (s === 'BESPOKE_4K_CINEMA_SUITE' || s === 'SOVEREIGN_ENTERPRISE_RETAINER') return 0;
+        if (s === 'ANIMATION_STUDIO_4D_PACK' || s === 'FULLSTOREFRONT') return 1;
+        if (s.indexOf('CDX-') === 0) return 2;
+        return 3;
+      };
+      list.sort(function(a, b) { return rank(a) - rank(b) || getPriceUsd(b) - getPriceUsd(a); });
+    }
+
+    if (countEl) countEl.textContent = list.length + ' of ' + state.streams.length + ' Live SKUs';
+    grid.innerHTML = '';
+    var frag = document.createDocumentFragment();
+    list.forEach(function(item) {
+      var price = getPriceUsd(item);
+      var imgUrl = previewFor(item.sku);
+      var card = document.createElement('article');
+      card.className = 'sv-card';
+      var mediaHtml = imgUrl
+        ? '<div class="sv-card-media" data-inspect="1"><img loading="lazy" src="' + escHtml(imgUrl) + '" alt="' + escHtml(item.name || item.sku) + '"/><span class="sv-card-tag">' + escHtml(item.badge || item.category || 'LIVE') + '</span><span class="sv-card-price-pill">' + fmtUsd(price) + '</span></div>'
+        : '<div class="sv-procedural-thumb" data-inspect="1"><span class="sv-card-tag">' + escHtml(item.badge || item.category || 'DIGITAL') + '</span><span class="sv-card-price-pill">' + fmtUsd(price) + '</span><div class="sv-procedural-sku">' + escHtml(item.sku) + '</div></div>';
+      card.innerHTML = mediaHtml +
+        '<div class="sv-card-body">' +
+          '<h3 class="sv-card-title">' + escHtml(item.name || item.title || item.sku) + '</h3>' +
+          '<p class="sv-card-desc">' + escHtml(item.desc || item.description || 'Instant Stripe checkout powered by Oracle Systems LLC.') + '</p>' +
+          '<div class="sv-card-actions">' +
+            '<button class="sv-btn-buy' + (price >= 499 ? ' luxury' : '') + '" type="button">Buy ' + fmtUsd(price) + '</button>' +
+            '<button class="sv-btn-inspect" type="button">Inspect</button>' +
+          '</div>' +
+        '</div>';
+      card.querySelector('[data-inspect]').addEventListener('click', function() { openModal(item); });
+      card.querySelector('.sv-btn-inspect').addEventListener('click', function() { openModal(item); });
+      card.querySelector('.sv-btn-buy').addEventListener('click', function(ev) { window.svApexCheckout(item.sku, 1, ev.currentTarget); });
+      attachTilt(card);
+      frag.appendChild(card);
+    });
+    grid.appendChild(frag);
+  }
+
+  async function mountApex() {
+    var resp;
+    try {
+      resp = await fetch('/api/apex/catalog');
+      if (!resp.ok) return;
+    } catch (e) { return; }
+    var data = await resp.json();
+    state.streams = data.streams || [];
+    if (!state.streams.length) return;
+
+    // Background 4D Canvas
+    var bgC = document.createElement('canvas');
+    bgC.id = 'svApexBg';
+    document.body.appendChild(bgC);
+
+    // Main Root
+    var root = document.createElement('div');
+    root.id = 'svApexRoot';
+    root.innerHTML =
+      '<header class="sv-topbar">' +
+        '<div class="sv-brand">' +
+          '<div class="sv-orb"></div>' +
+          '<div><div class="sv-brand-title">ORACLE SYSTEMS // SOVEREIGN APEX</div><div class="sv-brand-sub">4K 60FPS VOLUMETRIC VISUALS  |  FIBONACCI CODEX  |  LIVE STRIPE + PRINTIFY</div></div>' +
+        '</div>' +
+        '<div class="sv-controls">' +
+          '<button class="sv-pill-btn active" data-mode="tesseract">4D TESSERACT</button>' +
+          '<button class="sv-pill-btn" data-mode="fibonacci">FIBONACCI VORTEX</button>' +
+          '<button class="sv-pill-btn" data-mode="mobius">MOBIUS FLUX</button>' +
+          '<button class="sv-pill-btn gold" id="svAudioBtn">432Hz SOUND: OFF</button>' +
+        '</div>' +
+      '</header>' +
+
+      '<section class="sv-hero">' +
+        '<div>' +
+          '<div class="sv-kicker">LIVE COMMERCE ENGINE  |  118 VERIFIED SKUs</div>' +
+          '<h1>4D Volumetric Art, Cinema 4K VFX &amp; Limited Fibonacci Drops</h1>' +
+          '<p>Engineered natively in 4K 60fps BT.709 with broadcast -14 LUFS harmonic audio. Explore the interactive 4D manifold on the right, audition our flagship studio tiers, or claim capped US-fulfilled collector drops in one click.</p>' +
+          '<div class="sv-hero-ctas">' +
+            '<a class="sv-btn-primary" href="#svMarketAnchor">Explore All ' + state.streams.length + ' Products</a>' +
+            '<button class="sv-btn-ghost" type="button" id="svHeroFlagshipBtn">Flagship 4K Suite ($2,500)</button>' +
+            '<a class="sv-btn-ghost" href="https://youtu.be/GB62pokYJSs" target="_blank" rel="noopener">Watch 4K Master</a>' +
+          '</div>' +
+          '<div class="sv-metrics">' +
+            '<div class="sv-metric"><b>' + state.streams.length + '</b><span>Live SKUs</span></div>' +
+            '<div class="sv-metric"><b>4K 60fps</b><span>BT.709 Cinema</span></div>' +
+            '<div class="sv-metric"><b>$5.79</b><span>US Tee Ship</span></div>' +
+            '<div class="sv-metric"><b>STRIPE</b><span>Live Checkout</span></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sv-stage-wrap" id="svStageWrap">' +
+          '<canvas id="svStageCanvas"></canvas>' +
+          '<div class="sv-stage-hud"><span id="svModeReadout">MODE: 4D TESSERACT HYPERCUBE</span><span>DRAG TO ORBIT 4D SPACE</span></div>' +
+        '</div>' +
+      '</section>' +
+
+      '<div class="sv-sec-hdr"><h2>Flagship Drops &amp; Cinema Studio Tiers</h2><span>Click any showcase to inspect or launch instant Stripe Checkout</span></div>' +
+      '<section class="sv-bento" id="svHeroBento"></section>' +
+
+      '<div id="svMarketAnchor" class="sv-sec-hdr"><h2>Complete Sovereign Marketplace</h2><span id="svResultCount"></span></div>' +
+      '<section class="sv-toolbar">' +
+        '<input id="svSearchInput" class="sv-search" type="search" placeholder="Search all 118 products, CDX drops, 4K VFX packs, AI stacks..." />' +
+        '<select id="svSortSelect" class="sv-select">' +
+          '<option value="featured">Sort: Featured Flagship</option>' +
+          '<option value="price_desc">Price: High to Low</option>' +
+          '<option value="price_asc">Price: Low to High</option>' +
+        '</select>' +
+        '<div class="sv-tabs">' +
+          '<button class="sv-pill-btn active" data-filter="all">All ' + state.streams.length + ' SKUs</button>' +
+          '<button class="sv-pill-btn" data-filter="merch">Fibonacci Codex Tees ($28-$47)</button>' +
+          '<button class="sv-pill-btn" data-filter="core">4K Visuals &amp; Packs</button>' +
+          '<button class="sv-pill-btn gold" data-filter="luxury">Studio &amp; Flagship ($499-$5,000)</button>' +
+          '<button class="sv-pill-btn" data-filter="under50">Instant Under $50</button>' +
+        '</div>' +
+      '</section>' +
+      '<section class="sv-grid" id="svMarketGrid"></section>';
+    document.body.appendChild(root);
+
+    // Quick-Inspect Modal
+    var modal = document.createElement('div');
+    modal.id = 'svApexModal';
+    modal.innerHTML =
+      '<div class="sv-modal-box">' +
+        '<div class="sv-modal-media" id="svModalMedia"></div>' +
+        '<div class="sv-modal-info" style="position:relative;">' +
+          '<button class="sv-modal-close" id="svModalClose" type="button">x</button>' +
+          '<div class="sv-kicker" id="svModalBadge" style="margin-bottom:0;width:fit-content;">LIVE</div>' +
+          '<h2 id="svModalTitle" style="margin:0;font-size:22px;line-height:1.25;"></h2>' +
+          '<div class="sv-modal-price" id="svModalPrice"></div>' +
+          '<p id="svModalDesc" style="margin:0;font-size:13.5px;line-height:1.6;color:#cbd5e1;"></p>' +
+          '<div id="svModalShip" style="font-size:11.5px;color:#7dd3fc;"></div>' +
+          '<div class="sv-qty-row"><span>Quantity:</span><input id="svModalQty" type="number" min="1" max="50" value="1" /></div>' +
+          '<div style="display:flex;gap:10px;margin-top:6px;">' +
+            '<button class="sv-btn-buy" id="svModalBuyBtn" type="button">CLAIM NOW</button>' +
+            '<button class="sv-btn-inspect" id="svModalShareBtn" type="button">Copy Link</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(modal);
+
+    // Floating Engagement & Channel Dock
+    var dock = document.createElement('div');
+    dock.id = 'svApexDock';
+    dock.innerHTML =
+      '<span style="color:#f8fafc;">LIKE | FOLLOW | SUBSCRIBE | SHARE | SAVE | COMMENT</span>' +
+      '<a href="https://youtube.com/channel/UCa-c8zShp_fB8o36nG2zolA" target="_blank" rel="noopener">YouTube 4K</a>' +
+      '<a href="https://x.com/ttoomer1027" target="_blank" rel="noopener">X @ttoomer1027</a>';
+    document.body.appendChild(dock);
+
+    // Activate Apex view cleanly after DOM is ready
+    document.body.classList.add('sv-apex-active');
+
+    // Populate Flagship Bento (4 high-impact offerings)
+    var bentoSkus = ['CDX-001', 'CDX-006', 'animation_studio_4d_pack', 'bespoke_4k_cinema_suite'];
+    var bentoEl = document.getElementById('svHeroBento');
+    bentoSkus.forEach(function(bsku) {
+      var item = state.streams.find(function(x) { return String(x.sku || '').toLowerCase() === bsku.toLowerCase(); });
+      if (!item) return;
+      var price = getPriceUsd(item);
+      var card = document.createElement('article');
+      card.className = 'sv-card';
+      card.innerHTML =
+        '<div class="sv-card-media" data-inspect="1"><img src="' + escHtml(previewFor(item.sku)) + '" alt="' + escHtml(item.name || item.sku) + '"/><span class="sv-card-tag">' + escHtml(item.badge || 'FLAGSHIP') + '</span><span class="sv-card-price-pill">' + fmtUsd(price) + '</span></div>' +
+        '<div class="sv-card-body">' +
+          '<h3 class="sv-card-title">' + escHtml(item.name || item.sku) + '</h3>' +
+          '<p class="sv-card-desc">' + escHtml(item.desc || '') + '</p>' +
+          '<div class="sv-card-actions">' +
+            '<button class="sv-btn-buy' + (price >= 499 ? ' luxury' : '') + '" type="button">Claim ' + fmtUsd(price) + '</button>' +
+            '<button class="sv-btn-inspect" type="button">Inspect</button>' +
+          '</div>' +
+        '</div>';
+      card.querySelector('[data-inspect]').addEventListener('click', function() { openModal(item); });
+      card.querySelector('.sv-btn-inspect').addEventListener('click', function() { openModal(item); });
+      card.querySelector('.sv-btn-buy').addEventListener('click', function(ev) { window.svApexCheckout(item.sku, 1, ev.currentTarget); });
+      attachTilt(card);
+      bentoEl.appendChild(card);
+    });
+
+    // Wire interactive controls
+    document.querySelectorAll('[data-mode]').forEach(function(b) {
+      b.addEventListener('click', function() {
+        state.mode = b.getAttribute('data-mode');
+        document.querySelectorAll('[data-mode]').forEach(function(x) { x.classList.remove('active'); });
+        b.classList.add('active');
+        var lbl = state.mode === 'tesseract' ? 'MODE: 4D TESSERACT HYPERCUBE' : (state.mode === 'fibonacci' ? 'MODE: FIBONACCI PRIME VORTEX' : 'MODE: 4D MOBIUS FLUX RIBBON');
+        document.getElementById('svModeReadout').textContent = lbl;
+      });
+    });
+    document.getElementById('svAudioBtn').addEventListener('click', toggleAudio);
+    document.getElementById('svHeroFlagshipBtn').addEventListener('click', function() {
+      var fl = state.streams.find(function(x) { return String(x.sku || '').toLowerCase() === 'bespoke_4k_cinema_suite'; });
+      if (fl) openModal(fl);
+    });
+
+    // Drag-to-orbit 4D Stage
+    var sw = document.getElementById('svStageWrap');
+    sw.addEventListener('pointerdown', function(e) { state.drag = true; state.lastX = e.clientX; state.lastY = e.clientY; });
+    window.addEventListener('pointerup', function() { state.drag = false; });
+    window.addEventListener('pointermove', function(e) {
+      if (!state.drag) return;
+      state.rotY += (e.clientX - state.lastX) * 0.012;
+      state.rotX += (e.clientY - state.lastY) * 0.012;
+      state.lastX = e.clientX; state.lastY = e.clientY;
+    });
+
+    // Search, Filter & Sort
+    document.getElementById('svSearchInput').addEventListener('input', function(e) { state.search = e.target.value; renderMarketplace(); });
+    document.getElementById('svSortSelect').addEventListener('change', function(e) { state.sort = e.target.value; renderMarketplace(); });
+    document.querySelectorAll('[data-filter]').forEach(function(b) {
+      b.addEventListener('click', function() {
+        state.filter = b.getAttribute('data-filter');
+        document.querySelectorAll('[data-filter]').forEach(function(x) { x.classList.remove('active'); });
+        b.classList.add('active');
+        renderMarketplace();
+      });
+    });
+
+    // Modal Controls
+    document.getElementById('svModalClose').addEventListener('click', function() { modal.classList.remove('open'); });
+    modal.addEventListener('click', function(e) { if (e.target === modal) modal.classList.remove('open'); });
+    document.getElementById('svModalBuyBtn').addEventListener('click', function(e) {
+      var qty = Number(document.getElementById('svModalQty').value || 1);
+      window.svApexCheckout(state.modalSku, qty, e.currentTarget);
+    });
+    document.getElementById('svModalShareBtn').addEventListener('click', function(e) {
+      var link = window.location.origin + '/catalog?sku=' + encodeURIComponent(state.modalSku);
+      if (navigator.clipboard) navigator.clipboard.writeText(link);
+      e.currentTarget.textContent = 'Copied!';
+      setTimeout(function() { e.currentTarget.textContent = 'Copy Link'; }, 1600);
+    });
+
+    // Honor ?cat= and ?sku= deep links from YouTube / X / B2B Emails
+    var params = new URLSearchParams(window.location.search);
+    var catParam = (params.get('cat') || '').toLowerCase();
+    if (catParam === 'merch' || catParam === 'core' || catParam === 'luxury') {
+      state.filter = catParam;
+      document.querySelectorAll('[data-filter]').forEach(function(x) {
+        x.classList.toggle('active', x.getAttribute('data-filter') === catParam);
+      });
+    }
+    renderMarketplace();
+
+    var skuParam = params.get('sku');
+    if (skuParam) {
+      var hit = state.streams.find(function(x) { return String(x.sku || '').toLowerCase() === skuParam.toLowerCase(); });
+      if (hit) openModal(hit);
+    }
+
+    // Launch both 60/120fps 4D Manifold Canvases
+    start4DManifold(bgC, true);
+    start4DManifold(document.getElementById('svStageCanvas'), false);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountApex);
+  } else {
+    mountApex();
+  }
+})();
+</script>
