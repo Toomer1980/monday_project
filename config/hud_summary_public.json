@@ -1,12 +1,12 @@
 {
-  "updated_utc": "2026-12-13T02:52:18.126280+00:00",
+  "updated_utc": "2026-12-13T03:15:14.914683+00:00",
   "crm_pipeline": {
     "BOUNCED": 2,
-    "CONTACTED": 69,
+    "CONTACTED": 83,
     "DO_NOT_CONTACT": 1,
     "INTERNAL_TEST": 1,
-    "QUEUED_B2B": 24,
-    "REPLIED": 2
+    "QUEUED_B2B": 9,
+    "REPLIED": 3
   },
   "next_codex_drop": {
     "sku": "CDX-002",
@@ -23,7 +23,7 @@
     "voice_hud": 12
   },
   "paper_arb_summary": {
-    "scans": 354,
+    "scans": 355,
     "trades_count": 10,
     "gross_pnl_usd": 36.74,
     "net_pnl_usd": 11.74,
@@ -86,8 +86,8 @@
     }
   },
   "b2b_funnel": {
-    "runway_days": 4.8,
-    "reply_rate_pct": 2.82,
+    "runway_days": 1.8,
+    "reply_rate_pct": 3.49,
     "top_vertical": "Other",
     "touch_depth": {
       "0_touches": 69,
@@ -97,9 +97,9 @@
     "verticals": {
       "Other": {
         "total": 49,
-        "queued": 24,
-        "contacted": 21,
-        "replied": 1
+        "queued": 9,
+        "contacted": 35,
+        "replied": 2
       },
       "Video / Explainer": {
         "total": 14,
@@ -137,7 +137,7 @@
   "stripe_pending_usd": 0.0,
   "stripe_paid_30d_usd": 49.0,
   "printify_orders": 0,
-  "ultra_4k60_done": "18/24",
+  "ultra_4k60_done": "19/24",
   "youtube_clean_4k_live": "5/24",
   "b2b_queued": 9,
   "b2b_contacted": 83
