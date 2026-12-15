@@ -1,30 +1,27 @@
 # M.O.N.D.A.Y. Live Production Ops Brief
-Generated: 2026-12-15T06:14:02.484437+00:00
+Generated: 2026-12-15T06:34:02.432427+00:00
 
 **Executive Operations Brief**
 
-**Date:** 2026-12-15
-**Time:** 06:14:02 UTC
-**Environment:** Production
+**Top 2 Revenue Actions:**
 
-**Key Operations:**
+1. **Reactivated Deal with Apex Media Agency**: The deal value of $1500.0 with Apex Media Agency has been reactivated, with a notes section indicating an internal sandbox test for Pro_Node sprint and a 3-day follow-up email sent on 2026-11-21.
+2. **New Deal with Dress Code**: A new deal of $1500.0 with Dress Code has been identified, with a notes section outlining a design and commercial film studio, ideal for a turnkey 4D/5D VFX and Creator Stack.
 
-1. **Verify Stripe Live Ledger Status**: Confirm that the Stripe Live Ledger is in a LIVE mode with the correct source (STRIPE_SECRET_KEY) and no errors.
-2. **Review CRM Real Pipeline**: Review the CRM real pipeline data, including the total real deals (104), contacted count (91), and replied deals with their respective company, email, deal value, and notes.
+**Current Status:**
 
-**Top Revenue Actions:**
+* All services are online: ollama_11434, sovereign_daemon_8000, monday_holo_8008, and revenue_hub_8010.
+* Stripe live ledger is in LIVE mode with a balance of $0.0.
+* CRM real pipeline has 104 total real deals, with 91 contacted and 3 replied.
 
-* **Deal Value:** $1500.0 (4 deals)
-* **Deal Value Distribution:**
-	+ Apex Media Agency: $1500.0
-	+ Dress Code: $1500.0
-	+ Gander: $1500.0
-	+ Builders Club: $1500.0
+**Recommendations:**
+
+1. Follow up with Apex Media Agency to confirm the deal
 
 ## Verified Ledger
 ```json
 {
-  "ts_utc": "2026-12-15T06:14:02.484437+00:00",
+  "ts_utc": "2026-12-15T06:34:02.432427+00:00",
   "org": "Oracle Systems LLC",
   "env_mode": "production",
   "simulation_mode": false,
