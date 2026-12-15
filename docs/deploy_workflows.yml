@@ -1,0 +1,23 @@
+name: SovereignCore Enterprise CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Syntax-check core gateway and cognitive modules
+        run: |
+          python -m py_compile modules/revenue_streams_hub.py modules/sovereign_cognitive_agent.py modules/dispatch_untouched_b2b.py
+          python -c "import json; d=json.load(open('config/master_catalog_public.json', encoding='utf-8-sig')); assert len(d.get('streams') or []) >= 100, 'Catalog under 100 SKUs'; print('CI PASS: SKUs =', len(d['streams']))"

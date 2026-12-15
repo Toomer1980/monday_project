@@ -1,0 +1,41 @@
+# SovereignCore Batch 21-40 & First-20 Repair Report
+
+## Log
+
+- [START] Local=2026-11-29 06:16:24 | UTC=2026-11-29T11:16:24Z | StartIdx=20 | Count=20
+- [REPAIR pronode_proposal_gen.py] Patched and compiled cleanly.
+- [REPAIR block10_treasury_engine.py] Added safe .get fallback for charges_fees_usd.
+- [VAULT DISK] Full MP4s=54 | Shorts MP4s=52
+- [UPLOAD JSON] uploaded_files=5 | unlisted_old_ids=7
+- [VAULT QUEUE FILTERS] 33 relevant line(s) in auto_publish_vault_queue.py.
+-   L13: VAULT_STATE = os.path.join(PDIR, "data", "ultra_4d5d_vault_progress.json")
+-   L14: FULL_DIR = os.path.join(PDIR, "Content_Vault_4D_Full")
+-   L15: SHORTS_DIR = os.path.join(PDIR, "Content_Vault_4D_Shorts")
+-   L19: base = re.sub(r"(?i)^(week|short)_\d+_", "", fname)
+-   L20: base = re.sub(r"(?i)(_4d_max|_real_full)?\.mp4$", "", base)
+-   L24: def latest_live_full_url(st, pub_url):
+-   L25: uploaded = st.get("uploaded_files") or {}
+-   L32: def run_auto_publish(mode="short", max_uploads=1):
+-   L37: vault = json.load(open(VAULT_STATE, "r", encoding="utf-8")) if os.path.exists(VAULT_STATE) else {}
+-   L39: uploaded = st.setdefault("uploaded_files", {})
+- [BATCH 21-40] Eligible=80 | Slice=20..39 (20 modules).
+- [21 Modules\google_mail_engine.py] rc=1 | err:            ~~~~~~~~^^^ | IndexError: list index out of range
+- [22 Modules\learning_curve_engine.py] rc=1 | err:             ~~~~~~~~^^^ | IndexError: list index out of range
+- [23 Modules\legacy_monday_bridge.py] rc=0 | [LEGACY BRIDGE PASS] Indexed 553 scripts | AIGIS Audit Block: fabb3831d8590183...
+- [24 Modules\license_fulfillment_engine.py] rc=0 | [PHASE 33 PASS] Cryptographic License Ledger ready -> sample token: ORCL-ASSETP-4bf8434f8e6e18e6ee0085e5
+- [25 Modules\merch_store_engine.py] rc=0 | [PHASE 48 PASS] Branded Merch Catalog (4 SKUs) & Printful/Printify fulfillment DB ready -> C:\Users\toome\Desktop\SovereignCore\config\merch_catalog.json
+- [26 Modules\multi_stream_promo_publisher.py] rc=0 | [YT-PROMO] No YouTube OAuth token found; skipping live comment boost. | [MULTI-STREAM PROMO PASS] Broadcast saved -> C:\Users\toome\Desktop\SovereignCore\reports\Live_Revenue_Promo_Broadcast.md | Live YT Comments: 0 | Command Center -> C:\Users\toome\Desktop\SovereignCore\reports\Oracle_Revenue_Lead_Command_Center.html
+- [27 Modules\multiplatform_publisher.py] rc=0 | [PHASE 47 PASS] Multi-platform distribution hub staged 4 channels -> C:\Users\toome\Desktop\SovereignCore\deliverables\social_queue\social_dispatch_20261129.json (live API posts: 0)
+- [28 Modules\nurture_sequence_engine.py] rc=0 |   [NURTURE PREVIEW] Step 1/3 -> toomer1980@gmail.com | Welcome to the Living 3D Tarot Portal - Oracle Systems LLC | [PHASE 34 PASS] Processed 1 due nurture record(s) (sent: 0)
+- [29 Modules\omega_5d_upgrade.py] rc=0
+- [30 Modules\omega_port8000_store_gmail_fix.py] rc=0 | [5/6 LIVE ROUTES] /store=200 | /static/tarot_deck/the_sun.png=200 | /static/phase32_interactive_audio.js=200 | /api/exec-telemetry=404 | /api/live-pulse=404 | [6/6 GMAIL] Token valid with send + readonly scopes (C:\Users\toome\Desktop\SovereignCore\config\gmail_token.json)
+- [31 Modules\omega_viral_algo_uploader.py] rc=0 | [ALGO UPLOAD] Publishing Full 16:9 slot 1/1 via pure-HTTP 308... | [ALGO ENGINE PASS] Wrote C:\Users\toome\Desktop\SovereignCore\reports\AI_Viral_Algorithm_Growth_Report.md
+- [32 Modules\omega_visual_and_merch_rollout.py] rc=0 | [MERCH ART PASS] Exported 4 300-DPI print-ready merch designs -> C:\Users\toome\Desktop\SovereignCore\deliverables\merch_print_ready | [MERCH STORE PASS] Mounted 5-SKU Merch Showcase directly onto /store!
+- [33 Modules\one_click_sovereign_engine.py] rc=0 | [DONE] Report written to C:\Users\toome\Desktop\SovereignCore\reports\One_Click_Master_Report.md
+- [34 Modules\oracle_4d_vault_upgrader.py] rc=1 | err:                   ~~~~~~~~^^^ | IndexError: list index out of range
+- [35 Modules\patch_store_hud_and_watchdog.py] rc=0 | [2/4 STORE] Patched oracle_webgl_store.html (ray-traced faces + lowered 4D Tesseract) | [4/4 LIVE] /store=200 | /api/live-pulse=404
+- [36 Modules\phase17_cinema_upgrade.py] rc=0
+- [37 Modules\phase17_holo_cards_and_vault.py] rc=0 | [VIDEO REMASTERED] Short_06_Hidden_Blessings_4D_MAX.mp4 -> Microsoft Neural (en-US-AndrewMultilingualNeural) + 3-Card Holographic Spread Intro (libx264) | [VIDEOS DONE] Remastered 3 video(s) this pass | Total Studio-Voice Vault Videos: 6
+- [38 Modules\phase22_fix_webgl.py] rc=0 | [VENDOR PASS] Local three.min.js already cached (589 KB) | [STORE 3D FIX PASS] Live /store Verified: False | Local Three.js Served: True
+- [39 Modules\phase32_install_audio.py] rc=0 | [PHASE 32 PASS] Mounted 432Hz Web Audio Synth + Custom Intention Draw Bar onto /store (non-destructive)!
+- [40 Modules\phase38_telemetry_router.py] rc=0 | [PHASE 38 PASS] /api/exec-telemetry Live: False | /static/phase32_interactive_audio.js Live: False | /download/<token> Armed

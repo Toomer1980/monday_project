@@ -1,0 +1,56 @@
+# SovereignCore Clean Fix, Vault Audit & Modules 41-60 Report
+
+## Log
+
+- [START] Local=2026-11-29 06:46:14 | UTC=2026-11-29T11:46:14Z | StartIdx=40 | Count=20
+- [PRIOR REPORT SovereignCore_Batch21_40_Clean_Report.md] Logged=20 | rc=0: 17 | non-zero/err: 3
+-   NON_ZERO: - [21 Modules\google_mail_engine.py] rc=1 | err:            ~~~~~~~~^^^ | IndexError: list index out of range
+-   NON_ZERO: - [22 Modules\learning_curve_engine.py] rc=1 | err:             ~~~~~~~~^^^ | IndexError: list index out of range
+-   NON_ZERO: - [34 Modules\oracle_4d_vault_upgrader.py] rc=1 | err:                   ~~~~~~~~^^^ | IndexError: list index out of range
+- [PRIOR REPORT SovereignCore_Mods_21_40_Report.md] Not found on disk.
+- [PRIOR REPORT SovereignCore_DeepFix_41_60_Report.md] Not found on disk.
+- [FIX pronode_proposal_gen.py] Patched XPos/YPos/fpdf.enums and compiled cleanly.
+- [FIX block10_treasury_engine.py] Added safe .get fallback for charges_fees_usd.
+- [AUDIT Modules/aura49_custom_renderer.py] rc=1 | IndexError: list index out of range
+- [AUDIT Modules/create_stripe_fast_tiers.py] rc=1 | IndexError: list index out of range
+- [AUDIT Modules/funnel_dashboard_engine.py] rc=1 | IndexError: list index out of range
+- [AUDIT Modules/sovereign_production_daemon.py] Not found.
+- [AUDIT Modules/sovereign_revenue_engine.py] Not found.
+- [VAULT INVENTORY] Full=54 MP4(s) | Shorts=52 MP4(s)
+- [UPLOAD TRACKER] uploaded_files=5 | unlisted_old_ids=7
+- [VAULT PUBLISHER] Found 33 queue/filter line(s) in auto_publish_vault_queue.py.
+-   L13: VAULT_STATE = os.path.join(PDIR, "data", "ultra_4d5d_vault_progress.json")
+-   L14: FULL_DIR = os.path.join(PDIR, "Content_Vault_4D_Full")
+-   L15: SHORTS_DIR = os.path.join(PDIR, "Content_Vault_4D_Shorts")
+-   L19: base = re.sub(r"(?i)^(week|short)_\d+_", "", fname)
+-   L20: base = re.sub(r"(?i)(_4d_max|_real_full)?\.mp4$", "", base)
+-   L24: def latest_live_full_url(st, pub_url):
+-   L25: uploaded = st.get("uploaded_files") or {}
+-   L32: def run_auto_publish(mode="short", max_uploads=1):
+-   L37: vault = json.load(open(VAULT_STATE, "r", encoding="utf-8")) if os.path.exists(VAULT_STATE) else {}
+-   L39: uploaded = st.setdefault("uploaded_files", {})
+-   L42: p36_path = os.path.join(PDIR, "data", "living_shorts_rendered.json")
+-   L43: p36_shorts = json.load(open(p36_path, "r", encoding="utf-8")) if os.path.exists(p36_path) else []
+-   L45: if mode == "full":
+-   L46: candidates = list(vault.get("full_done") or [])
+- [MODS 41-60] Eligible=81 | Indices=40..59 (20 modules).
+- [41 Modules\phase42_full_deck_sync.py] TIMEOUT_20S (stayed open past 20s window).
+- [42 Modules\phase43_do_cutover_helper.py] rc=0 | [PHASE 43 PASS] Created Run_Nov27_Cloud_Cutover.ps1 & verified 7/7 cloud preflight gates!
+- [43 Modules\plugins.py] rc=0
+- [44 Modules\pronode_crm_engine.py] rc=1 | [ERROR] Usage: pronode_crm_engine.py <db_path> <action> <b64_json>
+- [45 Modules\pronode_followup_engine.py] rc=1 | err:            ~~~~~~~~^^^ | IndexError: list index out of range
+- [46 Modules\pronode_lead_formatter.py] rc=1 | err:            ~~~~~~~~^^^ | IndexError: list index out of range
+- [47 Modules\pronode_outreach_engine.py] rc=1 | err:               ~~~~~~~~^^^ | IndexError: list index out of range
+- [48 Modules\pronode_proposal_gen.py] rc=1 | err:     raise TypeError(f"{value} cannot be converted to a {cls.__name__}") | TypeError: 10 cannot be converted to a XPos
+- [49 Modules\pronode_provisioning_kit.py] rc=0 | [PHASE 49 PASS] Packaged Pro_Node Client Provisioning Kit -> C:\Users\toome\Desktop\SovereignCore\deliverables\pronode_client_kit & initialized pronode_fleet.db
+- [50 Modules\pronode_sprint_engine.py] rc=1 | err:            ~~~~~~~~^^^ | IndexError: list index out of range
+- [51 Modules\publish_real_4d5d_youtube.py] rc=1 | err:     raise exceptions.RefreshError( | google.auth.exceptions.RefreshError: ('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})
+- [52 Modules\qa_deep_audit.py] rc=0 | - **Verified Ray-Traced 3D Cards Active:** 10 -> the_magician.png (687x1024), wheel_of_fortune.png (687x1024), the_star.png (687x1024), the_sun.png (687x1024), the_world.png (687x1024), ace_of_pentacles.png (687x1024), the_empress.png (687x1024), the_emperor.png (687x1024), the_high_priestess.png (687x1024), the_chariot.png (687x1024) | - **Old 600x960 Cartoon Cards Quarantined:** 0 (none)
+- [53 Modules\rebuild_raytraced_thumbs.py] TIMEOUT_20S (stayed open past 20s window).
+- [54 Modules\render_cinema_short.py] TIMEOUT_20S (stayed open past 20s window).
+- [55 Modules\render_real_full_reading.py] TIMEOUT_20S (stayed open past 20s window).
+- [56 Modules\revenue_engine.py] rc=0
+- [57 Modules\revenue_velocity_engine.py] rc=0 | [REVENUE VELOCITY PASS] Updated C:\Users\toome\Desktop\SovereignCore\reports\Revenue_Velocity_Action_Plan.md | Gap: $999,951.00 | Days to Jan 1: 33
+- [58 Modules\self_healing_supervisor.py] rc=0 | [2026-11-29 06:47:48] [SELF-HEAL POST-RESTART] Health: False (/api/exec-telemetry unreachable: HTTP Error 404: NOT FOUND) | [2026-11-29 06:47:48] [SQLITE PASS] 13/13 databases healthy
+- [59 Modules\smtp_test_sender.py] rc=1 | err:            ~~~~~~~~^^^ | IndexError: list index out of range
+- [60 Modules\sovereign_fix_render_sync.py] rc=1 | err:          ^^^^^^^^ | NameError: name 'argparse' is not defined

@@ -1,0 +1,1 @@
+$p = "C:\Users\toome\LocalAI_Core\Scripts\Sovereign-MasterSetup.ps1"; New-Item -ItemType Directory -Path (Split-Path $p) -Force | Out-Null; [System.IO.File]::WriteAllText($p, (Get-Clipboard -Raw), (New-Object System.Text.UTF8Encoding($false))); Unblock-File $p; Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; & $p
