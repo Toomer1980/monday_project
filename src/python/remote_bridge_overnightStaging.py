@@ -1,1 +1,0 @@
-print("Remote Bridge Initialized.")

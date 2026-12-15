@@ -1,1 +1,0 @@
-print("Drafting Engine Ready.")
