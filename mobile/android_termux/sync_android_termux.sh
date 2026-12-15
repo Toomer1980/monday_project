@@ -34,7 +34,7 @@ for SRC in "$HOME" "$HOME/scripts" "$HOME/storage/downloads" "$HOME/storage/shar
             esac
             cp -f "$f" "mobile/android_termux/$bn"
             COPIED=$((COPIED + 1))
-        done < <(find "$SRC" -maxdepth 2 -type f \( -name "*.py" -o -name "*.sh" \) -size +0c 2>/dev/null)
+        done < <(find "$SRC" -maxdepth 2 -not -path "$REPO_DIR/*" -not -path "*/.git/*" -type f \( -name "*.py" -o -name "*.sh" \) -size +0c 2>/dev/null)
     fi
 done
 

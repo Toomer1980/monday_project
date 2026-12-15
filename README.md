@@ -12,59 +12,59 @@ Part of the **Oracle Systems / SovereignCore** autonomous engineering portfolio 
 
 | Metric | Value |
 | :--- | :--- |
-| **Deduplicated Verified Files** | `711` (`371` Python / `69` PowerShell / `17` Linux-Bash / `229` Web-GLSL / `0` Android-Termux) |
+| **Deduplicated Verified Files** | `578` (`368` Python / `68` PowerShell / `17` Linux-Bash / `100` Web-GLSL / `9` Android-Termux) |
 | **Core Stack** | Python 3.11+, PowerShell 5.1, Ollama, PyTorch, OpenAI Whisper, WebGL/GLSL, Android Termux |
 | **Security Posture** | Automated pre-commit secret firewall (`.env`, API keys, tokens, and SQLite databases excluded by design) |
 | **Quality Gate** | 100% Python AST compile-verified + PowerShell AST verified + GitHub Actions CI |
-| **Last Verified Sync** | `2026-12-15 10:57:00 EST` |
+| **Last Verified Sync** | `2026-12-15 13:18:29 EST` |
 
 ## Key Python Modules
 
-- `src/python/action_plan_debug_dryrun - Copy.py`
-- `src/python/ai_bridge - Copy.py`
+- `src/python/action_plan_debug_dryrun.py`
+- `src/python/ai_bridge.py`
 - `src/python/ai_reply_triage_ollama.py`
 - `src/python/alert_daemon.py`
-- `src/python/auto_publish_vault_queue - Copy.py`
+- `src/python/auto_publish_vault_queue.py`
 - `src/python/auto_resolve_gmail.py`
 - `src/python/autonomous_outreach_dispatcher.py`
-- `src/python/batch_v2_001 - Copy.py`
-- `src/python/batch_v2_002 - Copy.py`
-- `src/python/batch_v2_003 - Copy.py`
-- `src/python/batch_v2_004 - Copy.py`
-- `src/python/batch_v2_005 - Copy.py`
-- `src/python/batch_v2_006 - Copy.py`
-- `src/python/batch_v2_007 - Copy.py`
-- `src/python/batch_v2_008 - Copy.py`
-- `src/python/batch_v2_009 - Copy.py`
-- `src/python/batch_v2_010 - Copy.py`
-- `src/python/batch_v2_011 - Copy.py`
-- `src/python/batch_v2_012 - Copy.py`
-- `src/python/batch_v2_013 - Copy.py`
-- `src/python/batch_v2_014 - Copy.py`
-- `src/python/batch_v2_015 - Copy.py`
-- `src/python/batch_v2_016 - Copy.py`
-- `src/python/batch_v2_017 - Copy.py`
-- `src/python/batch_v2_018 - Copy.py`
-- *...and 346 additional verified Python modules under `src/python/`.*
+- `src/python/batch_v2_001.py`
+- `src/python/batch_v2_002.py`
+- `src/python/batch_v2_003.py`
+- `src/python/batch_v2_004.py`
+- `src/python/batch_v2_005.py`
+- `src/python/batch_v2_006.py`
+- `src/python/batch_v2_007.py`
+- `src/python/batch_v2_008.py`
+- `src/python/batch_v2_009.py`
+- `src/python/batch_v2_010.py`
+- `src/python/batch_v2_011.py`
+- `src/python/batch_v2_012.py`
+- `src/python/batch_v2_013.py`
+- `src/python/batch_v2_014.py`
+- `src/python/batch_v2_015.py`
+- `src/python/batch_v2_016.py`
+- `src/python/batch_v2_017.py`
+- `src/python/batch_v2_018.py`
+- *...and 343 additional verified Python modules under `src/python/`.*
 
 ## PowerShell Automation Scripts
 
 - `scripts/powershell/DTS_executor.ps1`
 - `scripts/powershell/DTS_install_executor.ps1`
-- `scripts/powershell/Deploy_10_Revenue_Streams - Copy.ps1`
-- `scripts/powershell/Deploy_LeadGen_Promo_Revenue_Engine - Copy.ps1`
-- `scripts/powershell/Deploy_Omega_AllInOne_Master - Copy.ps1`
-- `scripts/powershell/Deploy_Phase_31_Living3D - Copy.ps1`
-- `scripts/powershell/Deploy_Phases_21_to_30 - Copy.ps1`
-- `scripts/powershell/Deploy_Phases_32_to_41_Master - Copy.ps1`
-- `scripts/powershell/Deploy_Phases_42_to_50_Master - Copy.ps1`
+- `scripts/powershell/Deploy_10_Revenue_Streams.ps1`
+- `scripts/powershell/Deploy_LeadGen_Promo_Revenue_Engine.ps1`
+- `scripts/powershell/Deploy_Omega_AllInOne_Master.ps1`
+- `scripts/powershell/Deploy_Phase_31_Living3D.ps1`
+- `scripts/powershell/Deploy_Phases_21_to_30.ps1`
+- `scripts/powershell/Deploy_Phases_32_to_41_Master.ps1`
+- `scripts/powershell/Deploy_Phases_42_to_50_Master.ps1`
 - `scripts/powershell/Export-24hSchedule.ps1`
 - `scripts/powershell/Fix-And-Verify.ps1`
 - `scripts/powershell/Launch-Batch1.ps1`
 - `scripts/powershell/Microsoft.PowerShell_profile.ps1`
 - `scripts/powershell/Monday_Daemon.ps1`
 - `scripts/powershell/Register-RenderKeepAliveAndExport.ps1`
-- *...and 54 additional PowerShell automation scripts under `scripts/powershell/`.*
+- *...and 53 additional PowerShell automation scripts under `scripts/powershell/`.*
 
 ## Web, Storefront & 4D/5D Shader Assets
 
@@ -73,16 +73,28 @@ Part of the **Oracle Systems / SovereignCore** autonomous engineering portfolio 
 - `web/03_Hightouch_Enterprise_Account_Executive_Midwest_Resume.html`
 - `web/04_Pallet_Sales_Engineer_Ocean_Carriers_Industry_Resume.html`
 - `web/08_The_Zebra_Senior_Quality_Engineer_Resume.html`
-- `web/429-bundle-16930.js`
-- `web/429-bundle-4b408.js`
-- `web/620-bundle-16930.js`
-- `web/745-bundle-16930.js`
-- `web/847-bundle-16930.js`
 - `web/Freebitco.in AutoBot.user.js`
 - `web/Freebitco.in_Auto_Faucet.user.js`
 - `web/Oracle_Revenue_Lead_Command_Center.html`
 - `web/Post_Offer_NY_Rehab_Letter.html`
 - `web/RotateCookiesPage.html`
+- `web/SovereignCore_10D_Visual_And_Merch_Board.html`
+- `web/SovereignCore_Pipeline_Expansion_Board.html`
+- `web/SovereignCore_Visual_Status_Board.html`
+- `web/admin.controller.ts`
+- `web/admin.e2e-spec.ts`
+
+## Android & Termux Mobile Scripts
+
+- `mobile/android_termux/MONDAY.sh`
+- `mobile/android_termux/beacon_daemon.py`
+- `mobile/android_termux/main.py`
+- `mobile/android_termux/monday.py`
+- `mobile/android_termux/monday_core.py`
+- `mobile/android_termux/monday_listener.py`
+- `mobile/android_termux/sovereign_daemon.py`
+- `mobile/android_termux/sync_android_termux.sh`
+- `mobile/android_termux/test_monday_ui.py`
 
 ## Local Quick Start
 

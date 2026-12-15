@@ -1,5 +1,3 @@
-@echo off
-cd /d "%~dp0"
-ROGLiveServiceSetup.exe /x
-ROGLiveServiceSetup.exe
-ROGLiveServiceSetup.exe /Content
+cd "%~dp0"
+pnputil.exe /add-driver "%~dp0*.inf" /install /subdirs
+timeout 3
