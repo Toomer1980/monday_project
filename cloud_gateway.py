@@ -3,6 +3,7 @@
 SovereignCore Cloud Gateway (Render Production Web Service)
 - Entrypoint: gunicorn cloud_gateway:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
 - Health Check: GET /api/health -> HTTP 200 JSON
+- Unattended Audit Endpoint: GET /api/streams/status -> HTTP 200 JSON (streams_count + real stripe_key_mode)
 - Public Catalog: GET /catalog (and /) -> Oracle Systems 4D/5D & SovereignCore Portfolio Storefront
 """
 
@@ -78,6 +79,16 @@ REPOS = [
 ]
 
 
+def detect_stripe_mode() -> str:
+    for env_name in ("STRIPE_SECRET_KEY", "STRIPE_API_KEY", "STRIPE_KEY"):
+        val = (os.environ.get(env_name) or "").strip()
+        if val.startswith(("sk_live_", "rk_live_")):
+            return "LIVE"
+        if val.startswith(("sk_test_", "rk_test_")):
+            return "TEST"
+    return "UNCONFIGURED"
+
+
 @app.route("/health")
 @app.route("/api/health")
 def api_health():
@@ -86,7 +97,23 @@ def api_health():
         "service": "sovereigncore-gateway",
         "env": SOVEREIGN_ENV,
         "simulation_mode": SIMULATION_MODE,
+        "stripe_key_mode": detect_stripe_mode(),
         "boot_utc": BOOT_UTC,
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+    }), 200
+
+
+@app.route("/api/streams/status")
+def api_streams_status():
+    mode = detect_stripe_mode()
+    return jsonify({
+        "status": "ok",
+        "service": "sovereigncore-gateway",
+        "env": SOVEREIGN_ENV,
+        "streams_count": len(CATALOG),
+        "verified_repos": len(REPOS),
+        "stripe_key_mode": mode,
+        "simulation_mode": SIMULATION_MODE,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
     }), 200
 
@@ -98,10 +125,11 @@ def api_telemetry():
         "status": "ONLINE",
         "service": "sovereigncore-gateway",
         "organization": "Oracle Systems",
-        "architect": "Thomas Toomer II",
+        "architect": "Thomas Toomer",
         "github_hub": "https://github.com/Toomer1980",
         "catalog_items": len(CATALOG),
         "verified_repositories": len(REPOS),
+        "stripe_key_mode": detect_stripe_mode(),
         "boot_utc": BOOT_UTC,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
     }), 200
@@ -177,20 +205,18 @@ def catalog_page():
   <div class="hero">
     <div>
       <h1>ORACLE SYSTEMS &middot; SOVEREIGNCORE GATEWAY</h1>
-      <p class="sub">Autonomous Local AI, 4D/5D Creative Pipelines, Telemetry &amp; Self-Healing Infrastructure &mdash; Architected by Thomas Toomer II</p>
+      <p class="sub">Autonomous Local AI, 4D/5D Creative Pipelines, Telemetry &amp; Self-Healing Infrastructure &mdash; Architected by Thomas Toomer</p>
     </div>
     <div class="badge">&#9679; GATEWAY ONLINE &middot; {html.escape(SOVEREIGN_ENV.upper())}</div>
   </div>
-  <div class="grid">
-    {''.join(cards)}
-  </div>
+  <div class="grid">{''.join(cards)}</div>
   <div class="repos">
     <h2>Verified Public GitHub Architecture Hub (v1.0.0 Releases)</h2>
     <ul>{repo_links}</ul>
   </div>
   <div class="footer">
     <span>Contact: <a href="mailto:Toomer1980@gmail.com">Toomer1980@gmail.com</a> &middot; Oxford, NY</span>
-    <span><a href="/api/health">API Health</a> &middot; <a href="/api/telemetry">Telemetry JSON</a> &middot; <a href="/api/catalog">Catalog JSON</a> &middot; <a href="https://github.com/Toomer1980" target="_blank" rel="noopener">GitHub Hub</a></span>
+    <span><a href="/api/health">API Health</a> &middot; <a href="/api/streams/status">Streams Status</a> &middot; <a href="/api/telemetry">Telemetry JSON</a> &middot; <a href="https://github.com/Toomer1980" target="_blank" rel="noopener">GitHub Hub</a></span>
   </div>
 </div>
 </body>
