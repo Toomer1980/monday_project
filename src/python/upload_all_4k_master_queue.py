@@ -37,7 +37,7 @@ VALUE_LADDER = (
     "============================================================\n"
     "ORACLE SYSTEMS LLC // OFFICIAL 4K STOREFRONT & COLLECTOR DROPS\n"
     "------------------------------------------------------------\n"
-    f"- Fibonacci Collector Apparel (CDX-001 to CDX-006, $28-$47, US Printed):\n  {BASE_CAT}?cat=merch&src=yt_4k_master\n\n"
+    f"- Fibonacci Collector Apparel (CDX-001 to CDX-006 ? Use code APEX10 for 10% OFF at https://d71auv-1c.myshopify.com):\n  {BASE_CAT}?cat=merch&src=yt_4k_master\n\n"
     f"- Aura 4D Volumetric & 432Hz Starter Pack ($49, Instant Download):\n  {BASE_CAT}?cat=core&src=yt_4k_master\n\n"
     f"- Studio Commercial 4K VFX Pack ($499, Full Agency Rights):\n  {BASE_CAT}?sku=animation_studio_4d_pack&src=yt_4k_master\n\n"
     f"- Bespoke 4K Cinema 4D Master Suite ($2,500, Custom Brand Colors + Stems):\n  {BASE_CAT}?sku=bespoke_4k_cinema_suite&src=yt_4k_master\n\n"
