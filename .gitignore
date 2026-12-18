@@ -40,3 +40,5 @@ dist/
 build/
 .DS_Store
 Thumbs.db
+config/*token*.json
+*.bak
