@@ -1,3 +1,4 @@
+_NO_WIN_FLAG = getattr(__import__('subprocess'), 'CREATE_NO_WINDOW', 0)
 import os
 import py_compile
 import re
@@ -80,7 +81,7 @@ def valid_mp4(fp):
         return False
     if not ffprobe:
         return True
-    r = subprocess.run([ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width", "-of", "csv=p=0", fp], capture_output=True, text=True, timeout=12)
+    r = subprocess.run([ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width", "-of", "csv=p=0", fp], capture_output=True, text=True, timeout=12, creationflags=_NO_WIN_FLAG)
     return r.returncode == 0 and bool((r.stdout or "").strip())
 
 if not valid_mp4(wk06):
