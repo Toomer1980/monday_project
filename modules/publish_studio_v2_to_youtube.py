@@ -10,7 +10,7 @@ YT_TOK = os.path.join(ROOT, "config", "youtube_token.json")
 STUDIO_DIR = os.path.join(ROOT, "deliverables", "studio_4k_v1")
 STATE_FP = os.path.join(ROOT, "data", "studio_v2_yt_published.json")
 
-CHUNK_SIZE = 2 * 1024 * 1024  # 2 MB (multiple of 256 KB; ideal for Frontier DSL)
+CHUNK_SIZE = 512 * 1024  # 2 MB (multiple of 256 KB; ideal for Frontier DSL)
 
 # PERMANENTLY LOCKED TO WARM IRISH FEMALE VOICE (en-IE-EmilyNeural)
 UPLOADS = [
@@ -203,3 +203,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

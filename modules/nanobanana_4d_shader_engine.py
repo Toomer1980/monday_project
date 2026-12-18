@@ -289,8 +289,8 @@ def detect_video_codec(ffmpeg):
         capture_output=True, text=True, timeout=15,
     )
     if t.returncode == 0:
-        return ["-c:v", "h264_nvenc", "-preset", "p5", "-tune", "hq", "-rc", "vbr", "-cq", "16", "-b:v", "0", "-profile:v", "high"], "RTX_NVENC"
-    return ["-threads", "6", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-profile:v", "high"], "CPU_x264_veryfast"
+        return ["-c:v", "h264_nvenc", "-preset", "p5", "-tune", "hq", "-rc", "vbr", "-cq", "19", "-b:v", "0", "-profile:v", "high"], "RTX_NVENC"
+    return ["-threads", "6", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-profile:v", "high"], "CPU_x264_veryfast"
 
 
 def maybe_generate_nanobanana3_thumb(out_png):
@@ -465,3 +465,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
