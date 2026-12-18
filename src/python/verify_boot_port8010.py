@@ -1,3 +1,4 @@
+_NO_WIN_FLAG = getattr(__import__('subprocess'), 'CREATE_NO_WINDOW', 0)
 import json
 import os
 import re
@@ -42,7 +43,7 @@ os.makedirs(os.path.dirname(SNAP_FP), exist_ok=True)
 with open(PS_FP, "w", encoding="ascii", newline="\n") as f:
     f.write("\n".join(inspect_ps) + "\n")
 
-subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", PS_FP], check=False)
+subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", PS_FP], check=False, creationflags=_NO_WIN_FLAG)
 info = json.load(open(SNAP_FP, encoding="utf-8-sig")) if os.path.exists(SNAP_FP) else {}
 
 orig_exe = info.get("Execute", "")
@@ -75,11 +76,11 @@ upd_ps = [
 with open(PS_FP, "w", encoding="ascii", newline="\n") as f:
     f.write("\n".join(upd_ps) + "\n")
 
-res = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", PS_FP], capture_output=True, text=True)
+res = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", PS_FP], capture_output=True, text=True, creationflags=_NO_WIN_FLAG)
 print(" ", res.stdout.strip())
 if res.stderr.strip():
     print("  [WARN]", res.stderr.strip()[:200])
 
 # Step C: Run the Port 8010 Guard live right now to prove HTTP 200 recovery
-subprocess.run([sys.executable, GUARD_FP], cwd=ROOT, check=False)
+subprocess.run([sys.executable, GUARD_FP], cwd=ROOT, check=False, creationflags=_NO_WIN_FLAG)
 print("=" * 72)

@@ -1,3 +1,4 @@
+_NO_WIN_FLAG = getattr(__import__('subprocess'), 'CREATE_NO_WINDOW', 0)
 import base64
 import getpass
 import hashlib
@@ -53,7 +54,7 @@ def upsert_env(updates):
 def read_secret_from_clipboard():
     raw = subprocess.check_output(
         ["powershell", "-NoProfile", "-Command", "Get-Clipboard -Raw"], text=True
-    )
+    , creationflags=_NO_WIN_FLAG)
     sec = "".join(raw.split())
     if any(bad in sec.lower() for bad in ("python", ".py", "--secret", "http://", "https://", "set-location")):
         print("[ABORT] Clipboard still holds a command or URL, not the X OAuth 2.0 Client Secret.")
@@ -62,7 +63,7 @@ def read_secret_from_clipboard():
     if len(sec) < 30 or len(sec) > 80:
         print(f"[ABORT] Unexpected Client Secret length ({len(sec)}). X OAuth 2.0 Client Secrets are typically ~50 chars.")
         sys.exit(1)
-    subprocess.run(["powershell", "-NoProfile", "-Command", "Set-Clipboard -Value ''"], capture_output=True)
+    subprocess.run(["powershell", "-NoProfile", "-Command", "Set-Clipboard -Value ''"], capture_output=True, creationflags=_NO_WIN_FLAG)
     return sec
 
 

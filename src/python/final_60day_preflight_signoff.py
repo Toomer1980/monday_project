@@ -1,3 +1,4 @@
+_NO_WIN_FLAG = getattr(__import__('subprocess'), 'CREATE_NO_WINDOW', 0)
 import json
 import os
 import re
@@ -46,10 +47,10 @@ os.makedirs(os.path.dirname(SNAP_FP), exist_ok=True)
 with open(PS_FP, "w", encoding="ascii", newline="\n") as f:
     f.write("\n".join(ps_lines) + "\n")
 
-subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", PS_FP], check=False)
+subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", PS_FP], check=False, creationflags=_NO_WIN_FLAG)
 
 # Step B: Run live ping once right now
-subprocess.run([sys.executable, PING_FP], cwd=ROOT, check=False)
+subprocess.run([sys.executable, PING_FP], cwd=ROOT, check=False, creationflags=_NO_WIN_FLAG)
 
 # Step C: Full 10-Point 60-Day Pre-Flight Sign-Off
 print("\n" + "=" * 74)
@@ -86,7 +87,7 @@ record(1, "Scheduled Tasks", (len(bare) == 0 and len(missing) == 0 and has_ka an
        f"Active={len(active)} | BareExe={len(bare)} | MissingScripts={len(missing)} | BadWorkDir={len(bad_wd)} | KeepAlive={has_ka}")
 
 # 2. Windows AC Power Settings
-pwr_out = subprocess.check_output(["powercfg", "/query", "SCHEME_CURRENT", "SUB_SLEEP"], text=True, errors="replace")
+pwr_out = subprocess.check_output(["powercfg", "/query", "SCHEME_CURRENT", "SUB_SLEEP"], text=True, errors="replace", creationflags=_NO_WIN_FLAG)
 sleep_zero = bool(re.search(r"STANDBYIDLE[\s\S]{0,400}Current AC Power Setting Index:\s*0x00000000", pwr_out, re.I))
 wake_on = bool(re.search(r"RTCWAKE[\s\S]{0,400}Current AC Power Setting Index:\s*0x00000001", pwr_out, re.I))
 record(2, "Windows AC Power", (sleep_zero and wake_on),

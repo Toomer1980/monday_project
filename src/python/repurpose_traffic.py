@@ -14,7 +14,7 @@ def get_public_url():
         u = open(p, "r", encoding="utf-8").read().strip().rstrip("/")
         if u.startswith("http"):
             return u
-    return "https://marsh-wonder-governments-solve.trycloudflare.com"
+    return "https://sovereigncore-gateway.onrender.com/catalog?src=b2b_live"
 
 
 def get_next_video_meta():

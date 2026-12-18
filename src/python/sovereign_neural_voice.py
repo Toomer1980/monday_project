@@ -1,3 +1,4 @@
+_NO_WIN_FLAG = getattr(__import__('subprocess'), 'CREATE_NO_WINDOW', 0)
 import asyncio
 import glob
 import json
@@ -137,7 +138,7 @@ def master_studio_audio(raw_mp3, out_mp3, with_432hz_bed=True):
             "-c:a", "libmp3lame", "-b:a", "192k",
             out_mp3,
         ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    res = subprocess.run(cmd, capture_output=True, text=True, creationflags=_NO_WIN_FLAG)
     if res.returncode != 0 or not os.path.exists(out_mp3) or os.path.getsize(out_mp3) < 500:
         shutil.copy2(raw_mp3, out_mp3)
 

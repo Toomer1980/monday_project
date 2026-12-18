@@ -1,3 +1,4 @@
+_NO_WIN_FLAG = getattr(__import__('subprocess'), 'CREATE_NO_WINDOW', 0)
 import os
 import subprocess
 import sys
@@ -58,7 +59,7 @@ def main():
     if cmd == "sample":
         agency = " ".join(extra).strip() or "StudioPreview"
         fp = os.path.join(ROOT, "modules", "render_agency_sample.py")
-        subprocess.run([sys.executable, fp, agency, "--res", "1080p", "--sec", "15"], cwd=ROOT)
+        subprocess.run([sys.executable, fp, agency, "--res", "1080p", "--sec", "15"], cwd=ROOT, creationflags=_NO_WIN_FLAG)
         return
 
     if cmd not in COMMANDS:
@@ -70,7 +71,7 @@ def main():
     if not os.path.exists(fp):
         print("[MISSING MODULE]", fp)
         return
-    subprocess.run([sys.executable, fp, *base_args, *extra], cwd=ROOT)
+    subprocess.run([sys.executable, fp, *base_args, *extra], cwd=ROOT, creationflags=_NO_WIN_FLAG)
 
 
 if __name__ == "__main__":

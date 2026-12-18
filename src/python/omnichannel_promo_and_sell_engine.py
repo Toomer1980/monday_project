@@ -44,7 +44,7 @@ VALUE_LADDER_BLOCK = (
     ENGAGEMENT_BLOCK
     + "\n"
     + "ORACLE SYSTEMS LLC // SHOP ALL 4K VISUALS, COLLECTOR APPAREL & STUDIO PACKS\n"
-    + f"- Limited Fibonacci Collector Tees (CDX-001 to CDX-006, $28-$47, US Shipped):\n  {BASE_CAT}?cat=merch&src=omni_yt\n\n"
+    + f"- Limited Fibonacci Collector Tees (CDX-001 to CDX-006, $28-$47 ? Use code APEX10 for 10% OFF at https://d71auv-1c.myshopify.com):\n  {BASE_CAT}?cat=merch&src=omni_yt\n\n"
     + f"- Aura 4D Volumetric & 432Hz Starter Pack ($49, Instant Download):\n  {BASE_CAT}?cat=core&src=omni_yt\n\n"
     + f"- Studio Commercial 4K VFX Pack ($499, Full Agency Rights):\n  {BASE_CAT}?sku=animation_studio_4d_pack&src=omni_yt\n\n"
     + f"- Turnkey 4D Creator & Revenue Stack ($1,500):\n  {BASE_CAT}?sku=fullstorefront&src=omni_yt\n\n"
@@ -55,6 +55,7 @@ VALUE_LADDER_BLOCK = (
 )
 
 PROMO_SLOTS = [
+    ("APEX10-LAUNCH", "LAUNCH OFFER: Take 10% OFF all capped Fibonacci Codex collector apparel (CDX-001 to CDX-006) with code APEX10 -> https://d71auv-1c.myshopify.com | 4K VFX Catalog -> https://sovereigncore-gateway.onrender.com/catalog\nLIKE, FOLLOW, SUBSCRIBE, SHARE, SAVE & COMMENT! #Streetwear #4DArt"),
     ("CDX-001", f"Only 144 will ever exist. Collector Tee CDX-001 ($28, Vintage Black, printed in USA) is LIVE -> {BASE_CAT}?sku=CDX-001&src=x_omni\nLIKE, FOLLOW, SHARE, SAVE & COMMENT your size! #4DArt #Streetwear #SacredGeometry"),
     ("PACK-49", f"Upgrade your visuals instantly: 4K Volumetric 4D Geometry + 432Hz Starter Pack ($49 instant download) -> {BASE_CAT}?cat=core&src=x_omni\nPreview 4K: https://youtu.be/GB62pokYJSs\nLIKE, FOLLOW, SUBSCRIBE, SHARE, SAVE & COMMENT! #4K #VFX"),
     ("CDX-002", f"Fibonacci Drop CDX-002 ($29, strictly capped at 233 units) -- Until a boundary folds flat ink across space. Claim now -> {BASE_CAT}?sku=CDX-002&src=x_omni\nLIKE, FOLLOW, SHARE, SAVE & COMMENT! #Fibonacci #OracleSystems"),
@@ -264,9 +265,13 @@ def get_yt():
         scopes=td.get("scopes"),
     )
     if c.refresh_token:
-        c.refresh(Request())
-        td["token"] = c.token
-        save_json(YT_TOK, td)
+        try:
+            c.refresh(Request())
+            td["token"] = c.token
+            save_json(YT_TOK, td)
+        except Exception as ex:
+            print(f"  [YT AUTH EXPIRED] Run modules\\reauth_youtube_oauth.py ({str(ex)[:110]})")
+            return None
     return build("youtube", "v3", credentials=c)
 
 

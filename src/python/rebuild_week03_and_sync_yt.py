@@ -1,3 +1,4 @@
+_NO_WIN_FLAG = getattr(__import__('subprocess'), 'CREATE_NO_WINDOW', 0)
 import json
 import math
 import os
@@ -94,7 +95,7 @@ def build_week03_mp4():
         WK3_MP4,
     ]
     print(f"[RENDER] Building Week_03_Sovereign_Alignment.mp4 (4D Tesseract + 432Hz, {total_frames} frames)...")
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, creationflags=_NO_WIN_FLAG)
     for fidx in range(total_frames):
         t = fidx / fps
         img = Image.new("RGB", (w, h), (3, 9, 22))

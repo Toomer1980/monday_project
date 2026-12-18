@@ -1,3 +1,4 @@
+_NO_WIN_FLAG = getattr(__import__('subprocess'), 'CREATE_NO_WINDOW', 0)
 import glob
 import json
 import os
@@ -143,7 +144,7 @@ def build_clean_backgrounds(ffmpeg):
             "-movflags", "+faststart",
             tmp,
         ]
-        r = subprocess.run(cmd, capture_output=True, text=True)
+        r = subprocess.run(cmd, capture_output=True, text=True, creationflags=_NO_WIN_FLAG)
         if r.returncode == 0 and os.path.exists(tmp):
             safe_replace(tmp, bg_fp)
             print(f"  [CLEAN BG {i+1}/9] Extracted text-free 9:16 background from {os.path.basename(src)}")
@@ -163,7 +164,7 @@ def composite(bg_mp4, hook_png, rev_png, out_mp4, ffmpeg):
         "-c:a", "copy", "-movflags", "+faststart",
         tmp,
     ]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, creationflags=_NO_WIN_FLAG)
     if r.returncode == 0 and os.path.exists(tmp) and os.path.getsize(tmp) > 500_000:
         return safe_replace(tmp, out_mp4)
     return False
@@ -173,7 +174,7 @@ def main():
     print("\n" + "=" * 78)
     print(" [2/3] REBUILDING ALL 15 SHORTS FROM CLEAN 4K VAULT (ELIMINATES GHOST TEXT)")
     print("=" * 78)
-    subprocess.run(["taskkill", "/F", "/IM", "Microsoft.Media.Player.exe"], capture_output=True)
+    subprocess.run(["taskkill", "/F", "/IM", "Microsoft.Media.Player.exe"], capture_output=True, creationflags=_NO_WIN_FLAG)
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         print("  [ABORT] ffmpeg missing in PATH.")

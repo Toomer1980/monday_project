@@ -1,3 +1,4 @@
+_NO_WIN_FLAG = getattr(__import__('subprocess'), 'CREATE_NO_WINDOW', 0)
 import glob
 import os
 import shutil
@@ -136,7 +137,7 @@ def composite_short(src_mp4, hook_png, rev_png, out_mp4, ffmpeg):
         "-c:a", "copy", "-movflags", "+faststart",
         tmp_mp4,
     ]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, creationflags=_NO_WIN_FLAG)
     if r.returncode == 0 and os.path.exists(tmp_mp4) and os.path.getsize(tmp_mp4) > 500_000:
         return safe_replace(tmp_mp4, out_mp4)
     if os.path.exists(tmp_mp4):
@@ -152,7 +153,7 @@ def main():
     print(" [1/3] BUILDING ALL 15 VIRAL OVERLAYS (LOCK-SAFE MODE)")
     print("=" * 74)
     # Close Windows Media Player if it is locking Tarot_Viral_00.mp4
-    subprocess.run(["taskkill", "/F", "/IM", "Microsoft.Media.Player.exe"], capture_output=True)
+    subprocess.run(["taskkill", "/F", "/IM", "Microsoft.Media.Player.exe"], capture_output=True, creationflags=_NO_WIN_FLAG)
     for stale in glob.glob(os.path.join(VIRAL_DIR, "*.tmp.mp4")):
         try:
             os.remove(stale)

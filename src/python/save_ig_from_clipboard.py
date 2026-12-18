@@ -1,3 +1,4 @@
+_NO_WIN_FLAG = getattr(__import__('subprocess'), 'CREATE_NO_WINDOW', 0)
 import os
 import subprocess
 import sys
@@ -8,7 +9,7 @@ ENV_FP = os.path.join(ROOT, ".env")
 
 raw = subprocess.check_output(
     ["powershell", "-NoProfile", "-Command", "Get-Clipboard -Raw"], text=True
-)
+, creationflags=_NO_WIN_FLAG)
 tok = "".join(raw.split())
 if not tok.startswith("EAA"):
     print("[ERR] Clipboard does not contain a Meta Access Token (starts with EAA).")

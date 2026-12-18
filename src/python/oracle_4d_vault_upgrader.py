@@ -1,3 +1,4 @@
+_NO_WIN_FLAG = getattr(__import__('subprocess'), 'CREATE_NO_WINDOW', 0)
 import base64
 import csv
 import datetime as dt
@@ -53,12 +54,12 @@ def load_font(size):
 
 def detect_nvenc():
     try:
-        res = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True, timeout=8)
+        res = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True, timeout=8, creationflags=_NO_WIN_FLAG)
         if "h264_nvenc" in res.stdout:
             test = subprocess.run(
                 ["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=black:s=128x128:d=0.1", "-c:v", "h264_nvenc", "-f", "null", "-"],
                 capture_output=True, timeout=8
-            )
+            , creationflags=_NO_WIN_FLAG)
             if test.returncode == 0:
                 return "h264_nvenc"
     except Exception:
@@ -238,7 +239,7 @@ def build_master_4d_loop(out_mp4, width, height, encoder, seconds=8, fps=20):
         cmd += ["-preset", "fast", "-crf", "23"]
     cmd.append(out_mp4)
 
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, creationflags=_NO_WIN_FLAG)
     for fi in range(total_frames):
         phase = (2.0 * math.pi * fi) / total_frames
         frame = render_4d_frame(width, height, phase)
@@ -268,7 +269,7 @@ def build_movie_thumbnail(out_mp4, topic, badge_top, encoder):
         cmd += ["-preset", "fast", "-crf", "24"]
     cmd.append(out_mp4)
 
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, creationflags=_NO_WIN_FLAG)
     for fi in range(total_frames):
         phase = (2.0 * math.pi * fi) / total_frames
         frame = render_4d_frame(width, height, phase, title_top=badge_top, title_main=topic, is_thumb=True)
@@ -336,7 +337,7 @@ def render_upgraded_video(src_mp4, loop_mp4, dst_mp4, width, height, target_sec,
         cmd += ["-preset", "veryfast", "-crf", "24"]
     cmd += ["-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", dst_mp4]
 
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    res = subprocess.run(cmd, capture_output=True, text=True, creationflags=_NO_WIN_FLAG)
     if res.returncode != 0:
         raise RuntimeError(f"FFmpeg encode failed for {os.path.basename(src_mp4)}: {res.stderr[:300]}")
 

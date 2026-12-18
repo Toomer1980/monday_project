@@ -1,3 +1,4 @@
+_NO_WIN_FLAG = getattr(__import__('subprocess'), 'CREATE_NO_WINDOW', 0)
 import os
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
 os.environ["OMP_NUM_THREADS"] = "1"
@@ -60,7 +61,7 @@ def synth_warm_female(text, out_mp3, accent="Irish"):
         "-af", "highpass=f=75,equalizer=f=220:width_type=o:w=1.3:g=1.6,equalizer=f=3200:width_type=o:w=1.4:g=-1.2,loudnorm=I=-16:TP=-1.5:LRA=11",
         "-c:a", "libmp3lame", "-b:a", "192k", tmp_out,
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    res = subprocess.run(cmd, capture_output=True, text=True, creationflags=_NO_WIN_FLAG)
     if res.returncode == 0 and os.path.exists(tmp_out) and os.path.getsize(tmp_out) > 2000:
         os.replace(tmp_out, out_mp3)
     else:

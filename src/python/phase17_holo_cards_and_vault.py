@@ -1,3 +1,4 @@
+_NO_WIN_FLAG = getattr(__import__('subprocess'), 'CREATE_NO_WINDOW', 0)
 import argparse
 import datetime as dt
 import glob
@@ -686,9 +687,9 @@ def upgrade_all_104_thumbnails():
 
 def detect_encoder():
     try:
-        res = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True, timeout=8)
+        res = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True, timeout=8, creationflags=_NO_WIN_FLAG)
         if "h264_nvenc" in res.stdout:
-            t = subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=black:s=128x128:d=0.1", "-c:v", "h264_nvenc", "-f", "null", "-"], capture_output=True, timeout=8)
+            t = subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=black:s=128x128:d=0.1", "-c:v", "h264_nvenc", "-f", "null", "-"], capture_output=True, timeout=8, creationflags=_NO_WIN_FLAG)
             if t.returncode == 0:
                 return "h264_nvenc"
     except Exception:
@@ -749,7 +750,7 @@ def remaster_vault_videos(limit_count=3):
             ]
             cmd += (["-preset", "p4", "-b:v", "2800k"] if enc == "h264_nvenc" else ["-preset", "veryfast", "-crf", "23"])
             cmd += ["-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", tmp_mp4]
-            res = subprocess.run(cmd, capture_output=True, text=True)
+            res = subprocess.run(cmd, capture_output=True, text=True, creationflags=_NO_WIN_FLAG)
             if res.returncode == 0 and os.path.exists(tmp_mp4) and os.path.getsize(tmp_mp4) > 100000:
                 shutil.move(tmp_mp4, mp4)
                 done.add(bname)
@@ -834,10 +835,10 @@ def update_all_live_youtube_metadata():
 
 def restart_port_8000():
     dp = os.path.join(PDIR, "sovereign_daemon.py")
-    ns = subprocess.run(["netstat", "-ano"], capture_output=True, text=True).stdout
+    ns = subprocess.run(["netstat", "-ano"], capture_output=True, text=True, creationflags=_NO_WIN_FLAG).stdout
     pids = {ln.split()[-1] for ln in ns.splitlines() if ":8000 " in ln and "LISTENING" in ln.upper() and ln.split()[-1].isdigit()}
     for pid in pids:
-        subprocess.run(["taskkill", "/F", "/PID", pid], capture_output=True)
+        subprocess.run(["taskkill", "/F", "/PID", pid], capture_output=True, creationflags=_NO_WIN_FLAG)
     time.sleep(2)
     boot_log = open(os.path.join(PDIR, "logs", "daemon_boot.log"), "w", encoding="utf-8")
     subprocess.Popen([sys.executable, dp], cwd=PDIR, stdout=boot_log, stderr=boot_log, creationflags=0x08000000)
