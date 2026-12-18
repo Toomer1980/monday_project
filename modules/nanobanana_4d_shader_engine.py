@@ -63,6 +63,7 @@ uniform float u_time;
 uniform vec2 u_res;
 uniform float u_audio;
 uniform int u_mode;
+uniform float u_hue;
 
 mat2 rot2(float a) {
     float c = cos(a), s = sin(a);
@@ -193,7 +194,7 @@ void main() {
         float d = mapScene(p, hitMat);
         // Volumetric halo emission around the manifold & golden core
         float gFactor = 0.012 / (0.045 + abs(d) * 1.65);
-        vec3 gTint = hitMat > 0.5 ? vec3(1.0, 0.76, 0.24) : iridescent(tRay * 0.18 + u_time * 0.08 + length(p) * 0.25);
+        vec3 gTint = hitMat > 0.5 ? vec3(1.0, 0.76, 0.24) : iridescent(tRay * 0.18 + u_time * 0.08 + length(p) * 0.25 + u_hue);
         glowAcc += gTint * gFactor * (0.024 + 0.018 * u_audio);
         if (d < 0.0028) {
             hit = true;
@@ -223,9 +224,9 @@ void main() {
         } else {
             // Obsidian glass + thin-film pearlescent iridescence
             float phase = ndv * 1.45 + length(p) * 0.35 + u_time * 0.11 + u_audio * 0.15;
-            vec3 film = iridescent(phase);
+            vec3 film = iridescent(phase + u_hue);
             vec3 baseObs = vec3(0.025, 0.032, 0.065);
-            vec3 rimCol = iridescent(phase + 0.28);
+            vec3 rimCol = iridescent(phase + 0.28 + u_hue);
             col = mix(baseObs, film * 0.65, 0.28 + 0.55 * fres);
             col += film * (diff1 * 0.42 + diff2 * 0.22);
             col += rimCol * (fres * (1.45 + 0.45 * u_audio));
@@ -332,7 +333,7 @@ def maybe_generate_nanobanana3_thumb(out_png):
     return False
 
 
-def render_4k_shader_video(width, height, fps, mode, voice_wav, out_mp4, out_thumb=None, max_sec=None):
+def render_4k_shader_video(width, height, fps, mode, voice_wav, out_mp4, out_thumb=None, max_sec=None, hue_shift=0.0):
     ffmpeg = shutil.which("ffmpeg")
     ffprobe = shutil.which("ffprobe")
     if not ffmpeg or not ffprobe:
@@ -363,6 +364,8 @@ def render_4k_shader_video(width, height, fps, mode, voice_wav, out_mp4, out_thu
         prog["u_res"].value = (float(width), float(height))
     if "u_mode" in prog:
         prog["u_mode"].value = int(mode)
+    if "u_hue" in prog:
+        prog["u_hue"].value = float(hue_shift)
 
     cmd = [
         ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
