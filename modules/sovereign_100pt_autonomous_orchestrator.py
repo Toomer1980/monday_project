@@ -674,9 +674,9 @@ def domain9_windows_tasks_and_power():
         ps = subprocess.check_output(
             [
                 "powershell", "-NoProfile", "-Command",
-                "$t = Get-ScheduledTask -TaskName 'SovereignCore*' -ErrorAction SilentlyContinue; "
-                "$bare = ($t | Where-Object { $_.Actions.Execute -match '^(python|pythonw)(\\.exe)?$' }).Count; "
-                "$en = ($t | Where-Object { $_.State -ne 'Disabled' }).Count; "
+                "$t = @(Get-ScheduledTask -TaskName 'SovereignCore*' -ErrorAction SilentlyContinue); "
+                "$bare = @($t | Where-Object { $_.Actions.Execute -match '^(python|pythonw)(\\.exe)?$' }).Count; "
+                "$en = @($t | Where-Object { $_.State -ne 'Disabled' }).Count; "
                 "Write-Output \"$($t.Count)|$en|$bare\"",
             ],
             text=True, timeout=15,
