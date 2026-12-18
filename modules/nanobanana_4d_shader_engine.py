@@ -1,3 +1,4 @@
+import gc
 import array
 import base64
 import json
@@ -289,7 +290,7 @@ def detect_video_codec(ffmpeg):
     )
     if t.returncode == 0:
         return ["-c:v", "h264_nvenc", "-preset", "p5", "-tune", "hq", "-rc", "vbr", "-cq", "16", "-b:v", "0", "-profile:v", "high"], "RTX_NVENC"
-    return ["-threads", "0", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-profile:v", "high"], "CPU_x264_veryfast"
+    return ["-threads", "6", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-profile:v", "high"], "CPU_x264_veryfast"
 
 
 def maybe_generate_nanobanana3_thumb(out_png):
@@ -406,6 +407,7 @@ def render_4k_shader_video(width, height, fps, mode, voice_wav, out_mp4, out_thu
         vbo.release()
         prog.release()
         ctx.release()
+        gc.collect()
 
     mb = os.path.getsize(out_mp4) / 1048576.0 if os.path.exists(out_mp4) else 0.0
     print(f"  [COMPLETE] {out_mp4} ({mb:.1f} MB in {time.time()-t0:.1f}s)")
