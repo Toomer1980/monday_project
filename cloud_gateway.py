@@ -16,7 +16,7 @@ try:
 except Exception as _ex:
     BOOT_MODE = "standalone_apex_v51"
     HUB_IMPORT_ERROR = f"{type(_ex).__name__}: {_ex}"
-    print(f"[cloud_gateway] Hub import fallback active: {HUB_IMPORT_ERROR}", file=sys.stderr)
+    print(f"[cloud_gateway] Hub fallback active: {HUB_IMPORT_ERROR}", file=sys.stderr)
     traceback.print_exc()
 
     from flask import Flask, jsonify, request, send_from_directory
@@ -62,14 +62,12 @@ except Exception as _ex:
 
     @app.route("/api/apex/catalog")
     def _api_apex_catalog():
-        cat = _load_catalog()
-        streams = cat.get("streams") or []
+        streams = _load_catalog().get("streams") or []
         return jsonify({"status": "ok", "apex": "v5.1", "total_skus": len(streams), "streams": streams})
 
     @app.route("/api/streams/status")
     def _api_streams_status():
-        cat = _load_catalog()
-        streams = cat.get("streams") or []
+        streams = _load_catalog().get("streams") or []
         sk = (os.environ.get("STRIPE_SECRET_KEY") or os.environ.get("STRIPE_LIVE_SECRET_KEY") or "").strip()
         mode = "LIVE" if sk.startswith(("sk_live_", "rk_live_")) else ("TEST" if sk else "UNSET")
         return jsonify({
@@ -95,22 +93,21 @@ except Exception as _ex:
         payload = request.get_json(silent=True) or {}
         sku = str(payload.get("sku") or "").strip().lower()
         qty = max(1, int(payload.get("quantity") or 1))
-        cat = _load_catalog()
-        item = next((s for s in (cat.get("streams") or []) if str(s.get("sku") or "").lower() == sku), None)
+        item = next((s for s in (_load_catalog().get("streams") or []) if str(s.get("sku") or "").lower() == sku), None)
         if not item:
             return jsonify({"error": f"SKU not found: {sku}"}), 404
         cents = int(item.get("price_cents") or int(round(float(item.get("price_usd") or item.get("price") or 49) * 100)))
         base = request.host_url.rstrip("/")
-        sess_kwargs = {
+        kw = {
             "mode": "payment",
             "line_items": [{"price_data": {"currency": "usd", "product_data": {"name": item.get("name") or sku}, "unit_amount": cents}, "quantity": qty}],
             "success_url": f"{base}/catalog?paid=1&sku={sku}",
             "cancel_url": f"{base}/catalog?canceled=1&sku={sku}",
         }
         if sku.startswith("cdx-"):
-            sess_kwargs["shipping_address_collection"] = {"allowed_countries": ["US"]}
-            sess_kwargs["shipping_options"] = [{"shipping_rate_data": {"type": "fixed_amount", "fixed_amount": {"amount": 579, "currency": "usd"}, "display_name": "US Standard Shipping"}}]
-        sess = stripe.checkout.Session.create(**sess_kwargs)
+            kw["shipping_address_collection"] = {"allowed_countries": ["US"]}
+            kw["shipping_options"] = [{"shipping_rate_data": {"type": "fixed_amount", "fixed_amount": {"amount": 579, "currency": "usd"}, "display_name": "US Standard Shipping"}}]
+        sess = stripe.checkout.Session.create(**kw)
         return jsonify({"url": sess.url, "id": sess.id})
 
 _rules = {r.rule for r in app.url_map.iter_rules()}

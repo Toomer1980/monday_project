@@ -1,4 +1,10 @@
-_NO_WIN_FLAG = getattr(__import__('subprocess'), 'CREATE_NO_WINDOW', 0)
+import subprocess as _sv_sp
+_SV_NOWIN = getattr(_sv_sp, 'CREATE_NO_WINDOW', 0)
+if _SV_NOWIN and not getattr(_sv_sp, '_sv_nowin_patched', False):
+    _orig_run, _orig_co = _sv_sp.run, _sv_sp.check_output
+    _sv_sp.run = lambda *a, **kw: _orig_run(*a, **{**kw, 'creationflags': kw.get('creationflags', _SV_NOWIN)})
+    _sv_sp.check_output = lambda *a, **kw: _orig_co(*a, **{**kw, 'creationflags': kw.get('creationflags', _SV_NOWIN)})
+    _sv_sp._sv_nowin_patched = True
 import ast
 import glob
 import importlib
@@ -545,7 +551,7 @@ def domain7_media_and_social():
         fp = sorted(pats)[0]
         ok = os.path.getsize(fp) > 2_000_000
         if ok and ffprobe:
-            r = subprocess.run([ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width", "-of", "csv=p=0", fp], capture_output=True, text=True, timeout=10, creationflags=_NO_WIN_FLAG)
+            r = subprocess.run([ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width", "-of", "csv=p=0", fp], capture_output=True, text=True, timeout=10)
             ok = r.returncode == 0 and bool((r.stdout or "").strip())
         if ok:
             valid_vault += 1
@@ -565,7 +571,7 @@ def domain7_media_and_social():
     # Check RTX 2050 h264_nvenc availability
     nv_ok = False
     if ffmpeg:
-        t = subprocess.run([ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=1280x720:r=60:d=0.1", "-c:v", "h264_nvenc", "-f", "null", "-"], capture_output=True, text=True, timeout=15, creationflags=_NO_WIN_FLAG)
+        t = subprocess.run([ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=1280x720:r=60:d=0.1", "-c:v", "h264_nvenc", "-f", "null", "-"], capture_output=True, text=True, timeout=15)
         nv_ok = t.returncode == 0
     record(d, "D7-66", "RTX 2050 h264_nvenc hardware acceleration", nv_ok, "GPU NVENC active" if nv_ok else "CPU veryfast fallback active (install latest NVIDIA Studio Driver for 5x speed)")
 
@@ -675,7 +681,7 @@ def domain9_windows_tasks_and_power():
         ps = subprocess.check_output(
             [
                 "powershell", "-NoProfile", "-Command",
-                "$t = @(Get-ScheduledTask -TaskName 'SovereignCore*' -ErrorAction SilentlyContinue, creationflags=_NO_WIN_FLAG); "
+                "$t = @(Get-ScheduledTask -TaskName 'SovereignCore*' -ErrorAction SilentlyContinue); "
                 "$bare = @($t | Where-Object { $_.Actions.Execute -match '^(python|pythonw)(\\.exe)?$' }).Count; "
                 "$en = @($t | Where-Object { $_.State -ne 'Disabled' }).Count; "
                 "Write-Output \"$($t.Count)|$en|$bare\"",
@@ -700,7 +706,7 @@ def domain9_windows_tasks_and_power():
     )
     try:
         names = set(subprocess.check_output(
-            ["powershell", "-NoProfile", "-Command", "(Get-ScheduledTask -TaskName 'SovereignCore*' -ErrorAction SilentlyContinue, creationflags=_NO_WIN_FLAG).TaskName"],
+            ["powershell", "-NoProfile", "-Command", "(Get-ScheduledTask -TaskName 'SovereignCore*' -ErrorAction SilentlyContinue).TaskName"],
             text=True, timeout=12,
         ).splitlines())
     except Exception:
@@ -730,7 +736,7 @@ def domain10_backup_and_dr():
     git_ok = False
     branch = ""
     try:
-        branch = subprocess.check_output(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=ROOT, text=True, timeout=8, creationflags=_NO_WIN_FLAG).strip()
+        branch = subprocess.check_output(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=ROOT, text=True, timeout=8).strip()
         git_ok = branch == "main"
     except Exception:
         pass
