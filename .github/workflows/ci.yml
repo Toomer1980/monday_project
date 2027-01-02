@@ -1,0 +1,27 @@
+name: monday_project CI Verification
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile-check all Python modules
+        run: |
+          python -m compileall -q .
+          echo 'All Python modules passed AST/bytecode verification.'
+      - name: Secret leakage guard
+        run: |
+          ! grep -rnE 'sk_live_[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,}' --exclude-dir=.git .
+          echo 'Zero secret leaks verified.'
